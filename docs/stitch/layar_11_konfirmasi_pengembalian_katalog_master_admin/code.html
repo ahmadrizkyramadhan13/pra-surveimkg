@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BMKG Survei - Layar 11: Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master (ADMIN)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: "#4F46E5",
+              hover: "#4338CA",
+              light: "#EEF2FF",
+              subtle: "#E0E7FF"
+            },
+            canto: {
+              bg: "#F4F5F7",
+              card: "#FFFFFF",
+              border: "#ECEEF2",
+              text: "#1E293B",
+              muted: "#64748B",
+              subtle: "#94A3B8"
+            }
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"]
+          },
+          borderRadius: {
+            '2xl': '1rem'
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        background-color: #F4F5F7;
+        color: #1E293B;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #CBD5E1;
+        border-radius: 9999px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: #94A3B8;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#1E293B] antialiased">
+<!-- BEGIN: Top Navigation Bar (Canto Light Mode) -->
+<header class="fixed top-0 left-0 right-0 h-16 z-40 bg-white border-b border-[#ECEEF2] flex items-center justify-between px-6">
+<!-- Left Section: Module Switcher & Title -->
+<div class="flex items-center gap-4">
+<!-- Module Switcher -->
+<div class="inline-flex items-center p-1 bg-[#F4F5F7] rounded-xl border border-[#ECEEF2] text-xs font-semibold">
+<button class="px-3 py-1 bg-white text-[#4F46E5] rounded-lg shadow-xs font-bold transition-all">
+          Pra-Survei (Aktif)
+        </button>
+<button class="px-3 py-1 text-[#64748B] hover:text-[#1E293B] rounded-lg transition-all">
+          Pasca-Survei
+        </button>
+</div>
+<div class="h-5 w-px bg-[#ECEEF2]"></div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-[#4F46E5] flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div>
+<span class="font-bold text-sm tracking-tight text-[#1E293B] block leading-tight">Sistem Pra-Survei Lapangan</span>
+<span class="text-[11px] text-[#64748B] block leading-tight font-medium">BMKG Panel Verifikasi &amp; Manajemen Logistik</span>
+</div>
+</div>
+</div>
+<!-- Center Section: Search Bar -->
+<div class="flex-1 max-w-md mx-6 hidden md:block">
+<div class="relative">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</span>
+<input class="w-full pl-9 pr-4 py-1.5 text-xs bg-[#F4F5F7] border border-[#ECEEF2] rounded-xl text-[#1E293B] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 focus:border-[#4F46E5] transition-all" placeholder="Cari tiket, inventaris, kode alat..." type="text"/>
+</div>
+</div>
+<!-- Right Section: Server Telemetry Status & Admin User Profile -->
+<div class="flex items-center gap-4">
+<!-- Server Telemetry Status Indicator -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-xs font-medium">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-medium text-[11px]">Server Telemetri: Online</span>
+</div>
+<div class="h-5 w-px bg-[#ECEEF2]"></div>
+<!-- User Profile (Admin) -->
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-[#EEF2FF] border border-[#E0E7FF] text-[#4F46E5] font-bold flex items-center justify-center text-xs">
+          AH
+        </div>
+<div class="hidden lg:block text-left">
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-xs text-[#1E293B]">Ahmad Hendro Kusumo, S.Sos.</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#EEF2FF] text-[#4F46E5]">
+              ADMIN
+            </span>
+</div>
+<div class="text-[10px] text-[#64748B] flex items-center gap-1">
+<span>Verifikator &amp; Pengelola Katalog</span>
+<span>•</span>
+<span class="font-mono">NIP: 198006152005011002</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- END: Top Navigation Bar -->
+<!-- BEGIN: Left Sidebar Navigation -->
+<aside class="fixed top-16 bottom-0 left-0 w-64 bg-white border-r border-[#ECEEF2] flex flex-col justify-between z-30">
+<div class="p-4 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+<!-- Breadcrumb indicator inside sidebar -->
+<div class="px-2 py-1.5 bg-[#F4F5F7] rounded-xl border border-[#ECEEF2] text-[11px] text-[#64748B]">
+<div class="flex items-center gap-1 text-[#4F46E5] font-semibold mb-0.5">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+<span>Panel Kontrol Admin</span>
+</div>
+<div class="truncate text-[10px] text-[#64748B]">Tiket: <span class="font-mono font-bold text-[#1E293B]">SRV-2026-001</span></div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] hover:bg-[#F4F5F7] hover:text-[#1E293B] transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span>Beranda Survei</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] hover:bg-[#F4F5F7] hover:text-[#1E293B] transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">assignment</span>
+<span>Validasi &amp; Penugasan</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#EEF2FF] text-[#4F46E5] border border-[#E0E7FF]" href="#">
+<span class="material-symbols-outlined text-[18px]">assignment_turned_in</span>
+<span>Konfirmasi Pengembalian</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] hover:bg-[#F4F5F7] hover:text-[#1E293B] transition-colors" href="#panel-master-katalog">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>Katalog Master Instrumen</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] hover:bg-[#F4F5F7] hover:text-[#1E293B] transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">build</span>
+<span>Perbaikan &amp; Servis Lab</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] hover:bg-[#F4F5F7] hover:text-[#1E293B] transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>Log Audit Transaksi</span>
+</a>
+</nav>
+<!-- Quick Context Box -->
+<div class="p-3 bg-[#F4F5F7] rounded-xl border border-[#ECEEF2] space-y-1.5 text-[11px]">
+<div class="flex items-center gap-1.5 font-bold text-[#1E293B]">
+<span class="material-symbols-outlined text-[15px] text-[#4F46E5]">database</span>
+<span>Status db_presurvei</span>
+</div>
+<p class="text-[#64748B] leading-relaxed">
+          Koneksi PostgreSQL &amp; Prisma ORM terhubung. Transaksi atomik siap dieksekusi saat konfirmasi.
+        </p>
+</div>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3 border-t border-[#ECEEF2] bg-white">
+<div class="flex items-center justify-between text-[11px] text-[#64748B]">
+<span>BMKG Presurvei v2.0</span>
+<span class="font-mono text-[#94A3B8]">SEC-5.9/6.4</span>
+</div>
+</div>
+</aside>
+<!-- END: Left Sidebar -->
+<!-- BEGIN: Main Page Content -->
+<main class="pt-16 pl-64 min-h-screen pb-16">
+<div class="p-8 max-w-7xl mx-auto space-y-8">
+<!-- Breadcrumbs & Navigation Path -->
+<nav class="flex items-center gap-2 text-xs text-[#64748B]">
+<a class="hover:text-[#4F46E5] transition-colors" href="#">Beranda Survei</a>
+<span class="material-symbols-outlined text-[13px] text-[#94A3B8]">chevron_right</span>
+<a class="hover:text-[#4F46E5] transition-colors" href="#">Validasi &amp; Penugasan</a>
+<span class="material-symbols-outlined text-[13px] text-[#94A3B8]">chevron_right</span>
+<span class="font-mono font-medium text-[#1E293B]">SRV-2026-001</span>
+<span class="material-symbols-outlined text-[13px] text-[#94A3B8]">chevron_right</span>
+<span class="text-[#4F46E5] font-semibold">Konfirmasi Pengembalian Alat &amp; Manajemen Katalog</span>
+</nav>
+<!-- Page Title & Ticket Header -->
+<div class="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-3">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="space-y-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EEF2FF] text-[#4F46E5]">LAYAR 11</span>
+<h1 class="text-xl font-bold text-[#1E293B] tracking-tight">
+                Panel Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master
+              </h1>
+</div>
+<p class="text-xs text-[#64748B] max-w-4xl leading-relaxed">
+              Pemeriksaan fisik peralatan tiba di kantor, eksekusi transaksi pembaruan kuota stok otomatis ke database <code class="font-mono bg-[#F4F5F7] px-1 py-0.5 rounded text-[#4F46E5]">db_presurvei</code>, dan kelola master katalog instrumen.
+            </p>
+</div>
+<!-- Status Badge -->
+<div class="shrink-0">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-xs">
+<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+<span>STATUS TIKET: RETURN_CHECKED (Menunggu Konfirmasi Admin)</span>
+</div>
+</div>
+</div>
+<!-- Ticket Key Meta Bar -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-[#ECEEF2]">
+<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+<span class="material-symbols-outlined text-[#4F46E5] text-[20px]">confirmation_number</span>
+<div>
+<div class="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">Kode Tiket Survei</div>
+<div class="font-mono text-xs font-bold text-[#1E293B]">SRV-2026-001</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+<span class="material-symbols-outlined text-[#4F46E5] text-[20px]">target</span>
+<div class="truncate">
+<div class="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">Nama Kegiatan</div>
+<div class="text-xs font-semibold text-[#1E293B] truncate">Kalibrasi &amp; Interkomparasi Sensor AWS Kemayoran</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+<span class="material-symbols-outlined text-emerald-600 text-[20px]">rule_folder</span>
+<div>
+<div class="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">Fase Dokumen</div>
+<div class="text-xs font-bold text-emerald-700">Rekonsiliasi Pasca-Survei (Final)</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- PANEL ATAS (BAGIAN 1): Konfirmasi Ceklis Pengembalian Fisik SRV-2026-001   -->
+<!-- ========================================================================= -->
+<section class="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#ECEEF2]">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5]">
+<span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+</div>
+<div>
+<h2 class="text-base font-bold text-[#1E293B]">
+                Bagian 1: Konfirmasi Ceklis Pengembalian Fisik &amp; Rekonsiliasi Tiket
+              </h2>
+<p class="text-xs text-[#64748B]">Verifikasi fisik peralatan yang dikembalikan oleh tim survei sebelum pelepasan inventaris</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F5F7] border border-[#ECEEF2] text-xs font-mono font-medium text-[#64748B]">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Tahap: Audit Fisik Lapangan
+          </span>
+</div>
+<!-- Header Card: Info Penyerahan & Realisasi Jadwal -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#F4F5F7] p-4 rounded-xl border border-[#ECEEF2]">
+<div class="space-y-1">
+<div class="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">Diserahkan Oleh</div>
+<div class="text-xs font-bold text-[#1E293B] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-[#4F46E5]">person</span>
+<span>Budi Santoso, S.Tr.</span>
+</div>
+<div class="text-[11px] text-[#64748B]">Ketua Tim Survei (NIP: 198901232014021001)</div>
+</div>
+<div class="space-y-1">
+<div class="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">Waktu Tiba di Kantor</div>
+<div class="text-xs font-bold text-[#1E293B] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-amber-600">schedule</span>
+<span>07 Mar 2026, 16:30 WIB</span>
+</div>
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+              Perpanjangan Operasional +2 Hari (Rencana awal: 05 Mar 2026)
+            </div>
+</div>
+<div class="space-y-1">
+<div class="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">Catatan Jadwal Realisasi Tim</div>
+<p class="text-xs text-[#1E293B] leading-relaxed bg-white p-2 rounded-lg border border-[#ECEEF2]">
+              "Perpanjangan 2 hari di lapangan karena cuaca hujan deras saat instalasi tiang sensor AWS dan kalibrasi basah."
+            </p>
+</div>
+</div>
+<!-- Pratinjau Dampak Database Transaksional (prisma.$transaction preview) -->
+<div class="bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-indigo-50/70 p-4 rounded-xl border border-[#C7D2FE] space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-[#4F46E5] font-bold text-xs">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+<span>Pratinjau Dampak Transaksional Database (prisma.$transaction preview)</span>
+</div>
+<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-[#4F46E5] font-semibold border border-[#C7D2FE]">
+              AUTO-EXEC ON SUBMIT
+            </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+<!-- Box A: Alat Utama BAIK -->
+<div class="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5 shadow-2xs">
+<div class="flex items-center justify-between">
+<span class="font-bold text-emerald-700 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                  Alat Utama BAIK (3 Kode)
+                </span>
+<span class="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded font-bold">3 Unit</span>
+</div>
+<div class="font-mono text-[11px] text-[#1E293B]">CAL-TH-01, BAR-02-DIG, PYR-SOL-02</div>
+<p class="text-[11px] text-[#64748B] leading-snug">
+                Status dipulihkan ke <code class="text-emerald-700 font-semibold font-mono">condition: BAIK</code> dan <code class="text-emerald-700 font-semibold font-mono">availability: TERSEDIA</code> (siap dipinjam survei berikutnya).
+              </p>
+</div>
+<!-- Box B: Alat Utama RUSAK -->
+<div class="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5 shadow-2xs">
+<div class="flex items-center justify-between">
+<span class="font-bold text-rose-700 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+                  Alat Utama RUSAK (1 Kode)
+                </span>
+<span class="text-[10px] font-mono bg-rose-50 text-rose-700 px-1.5 py-0.2 rounded font-bold">1 Unit</span>
+</div>
+<div class="font-mono text-[11px] text-[#1E293B]">LPT-FLD-04</div>
+<p class="text-[11px] text-[#64748B] leading-snug">
+                Status diubah ke <code class="text-rose-700 font-semibold font-mono">condition: RUSAK</code> &amp; <code class="text-rose-700 font-semibold font-mono">availability: DALAM_PERBAIKAN</code>. Dikunci dari peminjaman baru.
+              </p>
+</div>
+<!-- Box C: Rekonsiliasi Pendukung -->
+<div class="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5 shadow-2xs">
+<div class="flex items-center justify-between">
+<span class="font-bold text-[#4F46E5] flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calculate</span>
+                  Rekonsiliasi Stok Pendukung
+                </span>
+<span class="text-[10px] font-mono bg-[#EEF2FF] text-[#4F46E5] px-1.5 py-0.2 rounded font-bold">3 Baris</span>
+</div>
+<ul class="text-[11px] text-[#64748B] space-y-0.5 leading-snug">
+<li>• <strong>Obeng:</strong> availableQty +10 (pulih ke 20 Set)</li>
+<li>• <strong>Kunci Pas:</strong> availableQty +4 (pulih ke 12 Set)</li>
+<li>• <strong>Kabel Roll:</strong> availableQty +4, totalStock -1 (menjadi 14 Roll, 1 rusak patah di-write-off)</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Tabel Verifikasi Fisik Admin -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<h3 class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Tabel Verifikasi Fisik Admin</h3>
+<span class="text-[11px] text-[#94A3B8]">5 Komponen Terdata dalam Tiket SRV-2026-001</span>
+</div>
+<div class="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+<table class="w-full text-left text-xs">
+<thead class="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+<tr>
+<th class="py-3 px-4">Item &amp; Kode Alat</th>
+<th class="py-3 px-4">Laporan Kondisi User</th>
+<th class="py-3 px-4">Verifikasi Fisik Admin</th>
+<th class="py-3 px-4">Dampak Transaksi Database</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#ECEEF2] bg-white font-normal">
+<!-- Row 1 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-mono font-bold text-[#4F46E5]">CAL-TH-01</div>
+<div class="text-[11px] text-[#1E293B]">Sensor Suhu &amp; Kelembapan (Vaisala HMP155)</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="material-symbols-outlined text-[13px]">check</span> BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+                      ✓ Terverifikasi Baik
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-mono text-[11px] text-emerald-700 font-semibold">
+                      Pulih ke TERSEDIA (ready for loan)
+                    </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-mono font-bold text-[#4F46E5]">BAR-02-DIG</div>
+<div class="text-[11px] text-[#1E293B]">Digital Barometer (Vaisala PTB330 Class A)</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="material-symbols-outlined text-[13px]">check</span> BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+                      ✓ Terverifikasi Baik
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-mono text-[11px] text-emerald-700 font-semibold">
+                      Pulih ke TERSEDIA (ready for loan)
+                    </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-rose-50/30 transition-colors bg-rose-50/15">
+<td class="py-3 px-4">
+<div class="font-mono font-bold text-rose-600">LPT-FLD-04</div>
+<div class="text-[11px] text-[#1E293B]">Panasonic Toughbook CF-31 (Field Laptop)</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
+<span class="material-symbols-outlined text-[13px]">warning</span> RUSAK
+                    </span>
+<div class="text-[10px] text-rose-700 mt-0.5">"Layar LCD bergaris kena cipratan"</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+<span class="material-symbols-outlined text-[15px]">report_problem</span>
+                      ⚠️ Terverifikasi Rusak Fisik
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-mono text-[11px] text-rose-700 font-semibold">
+                      Dikunci ke DALAM_PERBAIKAN (Servis Lab)
+                    </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-mono font-bold text-[#4F46E5]">PYR-SOL-02</div>
+<div class="text-[11px] text-[#1E293B]">Pyranometer Solar Radiation (Kipp &amp; Zonen CMP11)</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="material-symbols-outlined text-[13px]">check</span> BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+                      ✓ Terverifikasi Baik
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-mono text-[11px] text-emerald-700 font-semibold">
+                      Pulih ke TERSEDIA (ready for loan)
+                    </span>
+</td>
+</tr>
+<!-- Row 5: Alat Pendukung -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-semibold text-[#1E293B]">Alat Pendukung (Toolkit &amp; Material)</div>
+<div class="text-[11px] text-[#64748B]">Obeng Presisi, Kunci Pas/Inggris, Gunting &amp; Kabel Roll</div>
+</td>
+<td class="py-3 px-4">
+<div class="text-[11px] font-semibold text-[#1E293B]">18 Unit Baik, 1 Rusak/Patah</div>
+<div class="text-[10px] text-[#64748B]">(1 Roll kabel/gunting patah di lapangan)</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+<span class="material-symbols-outlined text-[15px]">inventory</span>
+                      ✓ Sesuai Hitungan Fisik
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-mono text-[11px] text-[#1E293B]">
+                      Sisa stok dikembalikan, 1 unit dihapus dari totalStock
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Input Catatan Admin (returnAdminNotes) -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-[#1E293B]" for="returnAdminNotes">
+            Catatan Pemeriksaan Admin (returnAdminNotes)
+          </label>
+<textarea class="w-full text-xs bg-[#F4F5F7] border border-[#ECEEF2] rounded-xl p-3 text-[#1E293B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 focus:border-[#4F46E5] transition-all leading-relaxed" id="returnAdminNotes" rows="3">Fisik instrumen telah diterima di gudang instrumentasi Kemayoran. Unit laptop LPT-FLD-04 langsung diserahkan ke teknisi internal kalibrasi untuk perbaikan modul display. Stok perkakas dihitung ulang dan cocok.</textarea>
+<div class="flex items-center justify-between text-[11px] text-[#94A3B8]">
+<span>Catatan ini disimpan permanen pada berkas audit logistik SRV-2026-001.</span>
+<span>220 karakter</span>
+</div>
+</div>
+<!-- Dua Tombol Keputusan Admin -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-[#ECEEF2]">
+<!-- Tombol Kiri: Reject / Return to Survey -->
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold text-xs transition-colors shadow-2xs group relative" title="Kembalikan tiket ke tim survei jika terdapat ketidaksesuaian jumlah atau alat hilang tanpa berita acara." type="button">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+<span>Kembalikan ke User untuk Koreksi (ON_SURVEY)</span>
+</button>
+<!-- Tombol Kanan: Primary Confirmation -->
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-xs transition-all shadow-xs" id="btn-confirm-return" onclick="handleConfirmReturn()" type="button">
+<span class="material-symbols-outlined text-[18px]">task_alt</span>
+<span>✓ Konfirmasi Pengembalian &amp; Tutup Siklus Survei (COMPLETED)</span>
+</button>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- PANEL BAWAH (BAGIAN 2): Admin Catalog Master Control                      -->
+<!-- ========================================================================= -->
+<section class="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-6" id="panel-master-katalog">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#ECEEF2]">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5]">
+<span class="material-symbols-outlined text-[22px]">category</span>
+</div>
+<div>
+<h2 class="text-base font-bold text-[#1E293B]">
+                Bagian 2: Katalog Master Peralatan &amp; Kontrol Stok Gudang (db_presurvei)
+              </h2>
+<p class="text-xs text-[#64748B]">Pembaruan data inventaris pusat, upload foto alat, nomor BMN, dan pemeliharaan kuota stok</p>
+</div>
+</div>
+<!-- Action Button: Add New Item -->
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>+ Tambah Alat Baru (Upload Foto &amp; NUP)</span>
+</button>
+</div>
+<!-- Navigation Tabs for Catalog -->
+<div class="flex items-center border-b border-[#ECEEF2] gap-2">
+<button class="px-4 py-2.5 font-bold text-xs border-b-2 border-[#4F46E5] text-[#4F46E5] flex items-center gap-2" id="tab-btn-utama" onclick="switchCatalogTab('utama')">
+<span class="material-symbols-outlined text-[16px]">precision_manufacturing</span>
+<span>Katalog Alat Utama (1 Unit = 1 Kode Unik) - 4 Unit Terdaftar</span>
+</button>
+<button class="px-4 py-2.5 font-semibold text-xs border-b-2 border-transparent text-[#64748B] hover:text-[#1E293B] flex items-center gap-2" id="tab-btn-pendukung" onclick="switchCatalogTab('pendukung')">
+<span class="material-symbols-outlined text-[16px]">handyman</span>
+<span>Katalog Alat Pendukung (Per Kuantitas Unit) - 3 Kategori Terdaftar</span>
+</button>
+</div>
+<!-- TAB CONTENT 1: Katalog Alat Utama -->
+<div class="space-y-4" id="tab-content-utama">
+<div class="flex items-center justify-between text-xs text-[#64748B]">
+<span>Menampilkan 4 instrumen utama yang teregistrasi dalam sistem kalibrasi pusat.</span>
+<div class="flex items-center gap-2">
+<span class="text-[11px]">Filter:</span>
+<span class="font-semibold text-[#1E293B]">Semua Status</span>
+</div>
+</div>
+<div class="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+<table class="w-full text-left text-xs">
+<thead class="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+<tr>
+<th class="py-3 px-4 w-16">Foto Alat</th>
+<th class="py-3 px-4">Kode Unik Alat</th>
+<th class="py-3 px-4">Nama Perangkat</th>
+<th class="py-3 px-4">Kategori</th>
+<th class="py-3 px-4">No. BMN</th>
+<th class="py-3 px-4">Kondisi Fisik</th>
+<th class="py-3 px-4">Status Ketersediaan</th>
+<th class="py-3 px-4 text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#ECEEF2] bg-white font-normal">
+<!-- Item 1: CAL-TH-01 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="w-12 h-12 rounded-lg bg-[#F4F5F7] border border-[#ECEEF2] flex items-center justify-center text-[#4F46E5] overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">thermostat</span>
+</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#4F46E5]">
+                    CAL-TH-01
+                  </td>
+<td class="py-3 px-4 font-medium text-[#1E293B]">
+                    Vaisala HMP155 (Relative Humidity &amp; Temp)
+                  </td>
+<td class="py-3 px-4 text-[#64748B]">
+                    Sensor
+                  </td>
+<td class="py-3 px-4 font-mono text-[11px] text-[#64748B]">
+                    3.08.01.04.001
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                      BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      TERSEDIA (Siap Dipinjam)
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                        Edit
+                      </button>
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#64748B] hover:text-[#1E293B] font-medium transition-colors">
+                        Log Audit
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Item 2: BAR-02-DIG -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="w-12 h-12 rounded-lg bg-[#F4F5F7] border border-[#ECEEF2] flex items-center justify-center text-[#4F46E5] overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">speed</span>
+</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#4F46E5]">
+                    BAR-02-DIG
+                  </td>
+<td class="py-3 px-4 font-medium text-[#1E293B]">
+                    Vaisala PTB330 Class A (Barometer)
+                  </td>
+<td class="py-3 px-4 text-[#64748B]">
+                    Sensor
+                  </td>
+<td class="py-3 px-4 font-mono text-[11px] text-[#94A3B8]">
+                    —
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                      BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      TERSEDIA (Siap Dipinjam)
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                        Edit
+                      </button>
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#64748B] hover:text-[#1E293B] font-medium transition-colors">
+                        Log Audit
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Item 3: LPT-FLD-04 -->
+<tr class="hover:bg-rose-50/20 transition-colors bg-rose-50/10">
+<td class="py-3 px-4">
+<div class="w-12 h-12 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">laptop_mac</span>
+</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-rose-600">
+                    LPT-FLD-04
+                  </td>
+<td class="py-3 px-4 font-medium text-[#1E293B]">
+                    Panasonic Toughbook CF-31 (Field Station)
+                  </td>
+<td class="py-3 px-4 text-[#64748B]">
+                    Komputasi
+                  </td>
+<td class="py-3 px-4 font-mono text-[11px] text-[#64748B]">
+                    3.10.01.02.004
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
+                      RUSAK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700">
+<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                      DALAM_PERBAIKAN
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                        Edit
+                      </button>
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#64748B] hover:text-[#1E293B] font-medium transition-colors">
+                        Log Audit
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Item 4: PYR-SOL-02 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="w-12 h-12 rounded-lg bg-[#F4F5F7] border border-[#ECEEF2] flex items-center justify-center text-[#4F46E5] overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">wb_sunny</span>
+</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#4F46E5]">
+                    PYR-SOL-02
+                  </td>
+<td class="py-3 px-4 font-medium text-[#1E293B]">
+                    Kipp &amp; Zonen CMP11 (Pyranometer)
+                  </td>
+<td class="py-3 px-4 text-[#64748B]">
+                    Sensor
+                  </td>
+<td class="py-3 px-4 font-mono text-[11px] text-[#64748B]">
+                    3.08.01.04.018
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                      BAIK
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      TERSEDIA (Siap Dipinjam)
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                        Edit
+                      </button>
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#64748B] hover:text-[#1E293B] font-medium transition-colors">
+                        Log Audit
+                      </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- TAB CONTENT 2: Katalog Alat Pendukung (Per Kuantitas) -->
+<div class="space-y-4 hidden" id="tab-content-pendukung">
+<div class="flex items-center justify-between text-xs text-[#64748B]">
+<span>Menampilkan 3 kategori toolkit dan peralatan pendukung kalibrasi lapangan.</span>
+<span class="text-[11px] text-[#4F46E5] font-semibold">Tipe: Batch Inventory Pool</span>
+</div>
+<div class="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+<table class="w-full text-left text-xs">
+<thead class="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+<tr>
+<th class="py-3 px-4">Kategori Alat Pendukung</th>
+<th class="py-3 px-4">Total Stok Gudang</th>
+<th class="py-3 px-4">Tersedia (Ready to Loan)</th>
+<th class="py-3 px-4">Kondisi &amp; Catatan Logistik</th>
+<th class="py-3 px-4 text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#ECEEF2] bg-white font-normal">
+<!-- Pendukung 1 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-bold text-[#1E293B] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#4F46E5]">construction</span>
+<span>Obeng Presisi &amp; Toolkit Set</span>
+</div>
+<div class="text-[11px] text-[#64748B]">Set obeng kalibrasi elektronik antistatis</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#1E293B]">
+                    20 Set
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                      20 Set
+                    </span>
+</td>
+<td class="py-3 px-4 text-[#64748B]">
+<span class="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                      Siap Pakai (100% Utuh)
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                      Atur Kuota
+                    </button>
+</td>
+</tr>
+<!-- Pendukung 2 -->
+<tr class="hover:bg-[#F4F5F7]/60 transition-colors">
+<td class="py-3 px-4">
+<div class="font-bold text-[#1E293B] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#4F46E5]">build</span>
+<span>Kunci Pas, Kunci Inggris &amp; Tang</span>
+</div>
+<div class="text-[11px] text-[#64748B]">Perkakas mekanis tiang sensor AWS</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#1E293B]">
+                    12 Set
+                  </td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                      12 Set
+                    </span>
+</td>
+<td class="py-3 px-4 text-[#64748B]">
+<span class="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                      Siap Pakai
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                      Atur Kuota
+                    </button>
+</td>
+</tr>
+<!-- Pendukung 3 -->
+<tr class="hover:bg-amber-50/20 transition-colors bg-amber-50/10">
+<td class="py-3 px-4">
+<div class="font-bold text-[#1E293B] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-amber-600">cable</span>
+<span>Gunting Industri &amp; Kabel Roll</span>
+</div>
+<div class="text-[11px] text-[#64748B]">Kabel shielded 4-core &amp; pemotong kawat</div>
+</td>
+<td class="py-3 px-4 font-mono font-bold text-[#1E293B]">
+                    14 Roll <span class="text-[10px] text-rose-600 font-sans font-semibold">(Berkurang 1 dari 15)</span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 font-mono font-bold text-[#1E293B] bg-[#F4F5F7] px-2 py-0.5 rounded">
+                      14 Roll
+                    </span>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-amber-700 font-semibold text-[11px]">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                      1 Unit Patah Di-write-off (BAP Kerusakan Terlampir)
+                    </span>
+</td>
+<td class="py-3 px-4 text-right">
+<button class="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors">
+                      Atur Kuota
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- END: Main Page Content -->
+<!-- Interactive Scripts -->
+<script>
+    function switchCatalogTab(tab) {
+      const btnUtama = document.getElementById('tab-btn-utama');
+      const btnPendukung = document.getElementById('tab-btn-pendukung');
+      const contentUtama = document.getElementById('tab-content-utama');
+      const contentPendukung = document.getElementById('tab-content-pendukung');
+
+      if (tab === 'utama') {
+        btnUtama.className = 'px-4 py-2.5 font-bold text-xs border-b-2 border-[#4F46E5] text-[#4F46E5] flex items-center gap-2';
+        btnPendukung.className = 'px-4 py-2.5 font-semibold text-xs border-b-2 border-transparent text-[#64748B] hover:text-[#1E293B] flex items-center gap-2';
+        contentUtama.classList.remove('hidden');
+        contentPendukung.classList.add('hidden');
+      } else {
+        btnPendukung.className = 'px-4 py-2.5 font-bold text-xs border-b-2 border-[#4F46E5] text-[#4F46E5] flex items-center gap-2';
+        btnUtama.className = 'px-4 py-2.5 font-semibold text-xs border-b-2 border-transparent text-[#64748B] hover:text-[#1E293B] flex items-center gap-2';
+        contentPendukung.classList.remove('hidden');
+        contentUtama.classList.add('hidden');
+      }
+    }
+
+    function handleConfirmReturn() {
+      const btn = document.getElementById('btn-confirm-return');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> <span>Mengeksekusi prisma.$transaction...</span>';
+
+      setTimeout(() => {
+        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> <span>TIKET SELESAI (COMPLETED)</span>';
+        btn.classList.remove('bg-[#4F46E5]', 'hover:bg-[#4338CA]');
+        btn.classList.add('bg-emerald-600', 'cursor-not-allowed');
+        alert('Berhasil: Transaksi prisma.$transaction sukses dieksekusi!\n- Stok alat telah diperbarui di db_presurvei.\n- CAL-TH-01, BAR-02-DIG, PYR-SOL-02 kembali TERSEDIA.\n- LPT-FLD-04 dialihkan ke DALAM_PERBAIKAN.\n- Status tiket SRV-2026-001 kini COMPLETED.');
+      }, 1200);
+    }
+  </script>
+</body></html>

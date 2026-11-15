@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="20" fill="#ECFEFF"/>
+  <circle cx="60" cy="54" r="28" stroke="#0891B2" stroke-width="6"/>
+  <circle cx="60" cy="54" r="8" fill="#06B6D4"/>
+  <path d="M60 26V82M32 54H88" stroke="#0E7490" stroke-width="4"/>
+  <rect x="55" y="82" width="10" height="16" rx="3" fill="#155E75"/>
+  <text x="60" y="111" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#0E7490">WINDSONIC</text>
+</svg>

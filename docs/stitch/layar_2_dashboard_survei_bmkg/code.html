@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="id"><head></head><body class="bg-[#f8fafc] text-slate-800 font-sans antialiased min-h-screen flex flex-col xl:flex-row"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Dashboard Survei BMKG - Pra-Survei Lapangan</title>
+<!-- Tailwind CSS CDN with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="custom-scrollbars">
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+<!-- END: Custom Styles -->
+
+
+<!-- BEGIN: Sidebar -->
+<aside class="w-full xl:w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 min-h-screen" data-purpose="sidebar">
+<div>
+<!-- Brand Header -->
+<div class="p-5 flex items-center gap-3 border-b border-slate-100">
+<div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-700 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md">
+<!-- BMKG / Wave Icon -->
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h1 class="font-bold text-slate-900 text-sm tracking-wide leading-tight uppercase">BMKG SURVEI</h1>
+<p class="text-[11px] text-slate-400 font-medium">Pra-Survei Lapangan</p>
+</div>
+</div>
+<!-- User Card -->
+<div class="p-4 mx-3 my-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-semibold text-sm">
+<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</div>
+<div class="min-w-0"><p class="text-xs font-bold text-slate-800 truncate">Budi Santoso, S.Tr.</p><p class="text-[11px] text-slate-500 truncate">Ketua Tim / Penguji Lapangan</p></div>
+</div>
+<!-- Navigation Menu -->
+<nav class="px-3 space-y-1">
+<!-- Dashboard (Active) -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-semibold text-xs tracking-wide" href="#">
+<svg class="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+<path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+</svg>
+          Dashboard
+        </a>
+<!-- Survei Saya -->
+<a class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+            Survei Saya
+          </div>
+<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">4</span>
+</a>
+<!-- Riwayat Survei -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs" href="#">
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Riwayat Survei
+        </a>
+<!-- Uji Alat & Ceklis -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs" href="#">
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Uji Alat &amp; Ceklis
+        </a>
+<!-- Akun -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs" href="#">
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Akun
+        </a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-slate-200">
+<div class="flex items-center justify-between text-[11px] mb-3">
+<span class="flex items-center gap-1.5 font-medium text-slate-600">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Server Telemetri Aktif
+        </span>
+<span class="text-slate-400 font-mono text-[10px]">v2.4-ST</span>
+</div>
+<button class="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition duration-150">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+        Keluar Sistem
+      </button>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main Content Area -->
+<main class="flex-1 flex flex-col min-w-0">
+<!-- BEGIN: Top Navbar -->
+<header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4 sticky top-0 z-30" data-purpose="top-navbar">
+<!-- Search Bar -->
+<div class="flex-1 max-w-md relative">
+<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-50/70 border border-slate-200/90 rounded-full text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" placeholder="Cari kode surat, sensor, stasiun..." type="text">
+</div>
+<!-- Links & Status Actions -->
+<div class="flex items-center gap-6">
+<div class="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600"><div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button class="px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-sm font-bold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>Pra-Survei (Aktif)</button><button class="px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition">Pasca-Survei</button></div><span class="w-1 h-1 rounded-full bg-slate-300"></span><a class="hover:text-indigo-600 transition text-xs font-semibold text-slate-600" href="#">Panduan Lapangan</a><span class="w-1 h-1 rounded-full bg-slate-300"></span><a class="hover:text-indigo-600 transition text-xs font-semibold text-slate-600" href="#">SOP Validasi</a></div>
+<div class="flex items-center gap-3 border-l border-slate-200 pl-4">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-full transition">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+</button>
+<!-- Help Icon -->
+<button aria-label="Bantuan" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-full transition">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Online Sync Pill -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold">
+<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.393 9.393c5.857-5.857 15.355-5.857 21.213 0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+<span>Online Sync</span>
+</div>
+</div>
+</div>
+</header>
+<!-- END: Top Navbar -->
+<!-- BEGIN: Dashboard Body Content -->
+<div class="p-6 xl:p-8 space-y-6 max-w-7xl">
+<!-- Header Greeting & Ajukan Button -->
+<section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-purpose="greeting-header"><div><div class="flex items-center gap-2 flex-wrap"><h2 class="text-xl xl:text-2xl font-black text-slate-900 tracking-tight">Halo, Budi Santoso, S.Tr.</h2><span class="text-xl">👋</span><span class="ml-2 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-full font-mono">Role: USER (Ketua Tim / Penguji Survei) | NIP: 199104102015031004</span></div><p class="text-xs xl:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">Direktorat Seismologi Teknik, Geofisika Potensial, dan Tanda Waktu BMKG. Pastikan seluruh berkas pra-survei lengkap dan rekonsiliasi alat divalidasi.</p></div><button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-xs tracking-wide shadow-md shadow-indigo-600/20 hover:bg-indigo-700 active:scale-[0.98] transition shrink-0"><svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Ajukan Survei Baru</button></section>
+<!-- BEGIN: Stat Cards -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-5" data-purpose="summary-stats"><div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><span class="text-xs font-bold text-slate-600">Draf &amp; Ditunda</span><div class="w-8 h-8 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div></div><div class="flex items-baseline justify-between mb-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-black text-slate-900">1</span><span class="text-xs font-semibold text-slate-400">berkas</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 tracking-wider">DRAFT / POSTPONED</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-amber-400 h-full rounded-full" style="width: 35%;"></div></div></div><div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><span class="text-xs font-bold text-slate-600">Menunggu Verifikasi Admin</span><div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div></div><div class="flex items-baseline justify-between mb-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-black text-slate-900">1</span><span class="text-xs font-semibold text-slate-400">survei</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 tracking-wider">WAITING_ADMIN_VERIFY</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full rounded-full" style="width: 60%;"></div></div></div><div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><span class="text-xs font-bold text-slate-600">Sedang Survei di Lapangan</span><div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div></div><div class="flex items-baseline justify-between mb-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-black text-slate-900">1</span><span class="text-xs font-semibold text-slate-400">ekspedisi</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 tracking-wider">ON_SURVEY</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full" style="width: 100%;"></div></div></div><div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><span class="text-xs font-bold text-slate-600">Ceklis Kembali &amp; Selesai</span><div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div></div><div class="flex items-baseline justify-between mb-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-black text-slate-900">1</span><span class="text-xs font-semibold text-slate-400">survei</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 tracking-wider">RETURN_CHECKED / COMPLETED</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full" style="width: 100%;"></div></div></div></section>
+<!-- END: Stat Cards -->
+<!-- BEGIN: Content Grid (Left Surveys / Right Side Widgets) -->
+<!-- BEGIN: Survey Stations Distribution & Calibration Map Widget -->
+<section class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden" data-purpose="survey-distribution-map">
+<!-- Map Header -->
+<div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shadow-sm">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-xs font-bold text-slate-900 tracking-tight">Peta Sebaran Survei &amp; Status Operasional Stasiun BMKG</h3>
+<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold">Leaflet.js &amp; OSM Maritim</span>
+</div>
+<p class="text-[11px] text-slate-500">Wilayah Pantauan: Teluk Jakarta, Kepulauan Seribu, Selat Sunda &amp; Pesisir Banten (6°05'S, 106°50'E)</p>
+</div>
+</div>
+<!-- Map Controls -->
+<div class="flex items-center gap-2">
+<span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Mode: Windy Marine Currents &amp; Wind Vector
+      </span>
+<div class="inline-flex rounded-lg border border-slate-200 bg-white shadow-sm">
+<button aria-label="Zoom in" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50 border-r border-slate-200">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<button aria-label="Zoom out" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 12H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+<button class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-semibold flex items-center gap-1">
+<svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        Layar Penuh
+      </button>
+</div>
+</div>
+<!-- Visual Map Canvas Representation -->
+<div class="relative w-full h-80 bg-[#0d2238] overflow-hidden select-none">
+<!-- Stylized Bathymetry & Coastal Grid Background -->
+<svg class="absolute inset-0 w-full h-full opacity-60" preserveAspectRatio="none" viewBox="0 0 1000 320">
+<defs>
+<linearGradient id="seaGrad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#081b2e"></stop>
+<stop offset="60%" stop-color="#0b2b48"></stop>
+<stop offset="100%" stop-color="#083344"></stop>
+</linearGradient>
+<pattern height="40" id="mapGrid" patternUnits="userSpaceOnUse" width="50">
+<path d="M 50 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"></path>
+</pattern>
+</defs>
+<rect fill="url(#seaGrad)" height="320" width="1000"></rect>
+<rect fill="url(#mapGrid)" height="320" width="1000"></rect>
+<!-- Coastline of Jakarta / Java Northwest Coast -->
+<path d="M 0,260 Q 150,250 280,240 T 480,225 T 680,250 T 880,270 L 1000,285 L 1000,320 L 0,320 Z" fill="#1e293b" stroke="#334155" stroke-width="2"></path>
+<!-- Kepulauan Seribu Atolls -->
+<ellipse cx="360" cy="110" fill="#334155" rx="22" ry="10"></ellipse>
+<ellipse cx="320" cy="90" fill="#334155" rx="16" ry="8"></ellipse>
+<ellipse cx="400" cy="130" fill="#334155" rx="18" ry="9"></ellipse>
+<ellipse cx="270" cy="80" fill="#334155" rx="14" ry="7"></ellipse>
+<!-- Bathymetry contour depth lines -->
+<path d="M 0,190 Q 220,180 440,165 T 800,180 T 1000,190" fill="none" opacity="0.4" stroke="#38bdf8" stroke-dasharray="4,6" stroke-width="1"></path>
+<path d="M 0,130 Q 240,120 500,105 T 820,115 T 1000,125" fill="none" opacity="0.25" stroke="#38bdf8" stroke-dasharray="2,4" stroke-width="1"></path>
+<!-- ADCP Current Flow Vectors -->
+<path d="M 620,180 L 645,175" fill="none" marker-end="url(#arrow)" stroke="#10b981" stroke-width="2"></path>
+<path d="M 630,205 L 658,200" fill="none" stroke="#10b981" stroke-width="2"></path>
+<path d="M 660,190 L 690,185" fill="none" stroke="#10b981" stroke-width="2"></path>
+<text fill="#38bdf8" font-family="monospace" font-size="10" opacity="0.7" x="620" y="165">ADCP Vector: 0.42 m/s NW</text>
+</svg>
+
+<!-- Map Pin Marker 1: Stasiun Meteorologi Maritim Tanjung Priok (Validated Closed / Calibrated) -->
+<!-- Map Pin Marker 1: Stasiun Meteorologi Maritim Tanjung Priok (WMO-96741) --><div class="absolute left-[64%] top-[45%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer"><div class="relative flex items-center justify-center"><div class="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-emerald-500/20"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></div></div><div class="absolute left-1/2 -translate-x-1/2 bottom-10 w-64 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl pointer-events-none transition duration-150"><div class="flex items-center justify-between gap-1 mb-1"><span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider font-mono">WMO: 96741</span><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black border border-emerald-500/30">TERKALIBRASI</span></div><p class="text-xs font-bold leading-tight text-white">Stasiun Maritim Tanjung Priok</p><p class="text-[10px] text-slate-300 mt-0.5">Coord: -6.101250, 106.880520 • Operasional Normal</p></div></div><!-- Map Pin Marker: Stasiun Meteorologi Kemayoran (WMO-96745) Active Ticket SRV-2026-001 --><div class="absolute left-[56%] top-[62%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer"><div class="relative flex items-center justify-center"><span class="absolute -inset-2 rounded-full bg-blue-500/30 animate-ping"></span><div class="w-9 h-9 rounded-full bg-blue-600 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-blue-500/20"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div></div><div class="absolute left-1/2 -translate-x-1/2 bottom-11 w-64 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl pointer-events-none transition duration-150"><div class="flex items-center justify-between gap-1 mb-1"><span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider font-mono">WMO: 96745</span><span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-bold border border-blue-500/30">SIAP BERANGKAT</span></div><p class="text-xs font-bold leading-tight text-white">Stasiun Meteorologi Kemayoran</p><p class="text-[10px] text-slate-300 mt-0.5">SRV-2026-001 • Kalibrasi &amp; Interkomparasi Sensor AWS Kemayoran (-6.155000, 106.840000)</p></div></div>
+
+<!-- Map Pin Marker 2: Stasiun Geofisika Kepulauan Seribu (Menunggu Validasi) -->
+<div class="absolute left-[36%] top-[34%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer">
+<div class="relative flex items-center justify-center">
+<div class="w-8 h-8 rounded-full bg-amber-500 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-amber-500/20">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<!-- Popover Tooltip Badge -->
+<div class="absolute left-1/2 -translate-x-1/2 bottom-10 w-60 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl pointer-events-none transition duration-150">
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider font-mono">SRV-2024-SEIS-02</span>
+<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold border border-amber-500/30">MENUNGGU VALIDASI</span>
+</div>
+<p class="text-xs font-bold leading-tight text-white">Stasiun Geofisika Kep. Seribu</p>
+<p class="text-[10px] text-slate-300 mt-0.5">Menunggu verifikasi Kasubbid • 8/8 Alat Lolos</p>
+</div>
+</div>
+
+<!-- Map Pin Marker 3: Stasiun AWS Permukaan Bandara Soekarno-Hatta (Siap Berangkat) -->
+<div class="absolute left-[45%] top-[72%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer">
+<div class="relative flex items-center justify-center">
+<div class="w-8 h-8 rounded-full bg-blue-600 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-blue-500/20">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<!-- Popover Tooltip Badge -->
+<div class="absolute left-1/2 -translate-x-1/2 bottom-10 w-60 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl pointer-events-none transition duration-150">
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider font-mono">SRV-2024-MET-14</span>
+<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-bold border border-blue-500/30">SIAP BERANGKAT</span>
+</div>
+<p class="text-xs font-bold leading-tight text-white">Stasiun AWS Bandara Soetta</p>
+<p class="text-[10px] text-slate-300 mt-0.5">Surat Jalan &amp; Ceklis Terbit • Siap Ekspedisi</p>
+</div>
+</div>
+
+<!-- Bottom Right Mini Map Legend -->
+<div class="absolute right-3 bottom-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 shadow-lg text-[10px] text-white space-y-1 z-20">
+<p class="font-bold text-slate-300 border-b border-slate-700 pb-1 mb-1 text-[9px] uppercase tracking-wider">Legenda Status Stasiun</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-400/40"></span>
+<span>Validated Closed / Terkalibrasi</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-blue-500"></span>
+<span>Siap Berangkat (Surat Aktif)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span>Menunggu Validasi Kasie</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-slate-400"></span>
+<span>Draft (Pengisian Form)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Survey Stations Distribution & Calibration Map Widget --><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- BEGIN: Left Column (Survei List & Filters) -->
+<div class="lg:col-span-8 space-y-4"><div class="bg-white p-2 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm"><div class="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0"><button class="px-3.5 py-1.5 rounded-xl bg-slate-100 font-bold text-xs text-slate-800 whitespace-nowrap">Semua (4)</button><button class="px-3.5 py-1.5 rounded-xl text-slate-500 font-medium text-xs hover:bg-slate-50 hover:text-slate-800 whitespace-nowrap">Menunggu Tindakan (2)</button><button class="px-3.5 py-1.5 rounded-xl text-slate-500 font-medium text-xs hover:bg-slate-50 hover:text-slate-800 whitespace-nowrap">Sedang Survei (1)</button></div><div class="flex items-center gap-2 pr-2 self-end sm:self-auto text-xs text-slate-500"><span>Urutkan:</span><button class="font-bold text-slate-800 flex items-center gap-1 hover:text-indigo-600">Terbaru<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button></div></div><article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-[10px] font-extrabold uppercase">METEOROLOGI</span><span class="w-1 h-1 rounded-full bg-slate-300"></span><span class="text-xs text-slate-500 font-bold font-mono">SRV-2026-001</span><span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">WMO 96745</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 tracking-wider flex items-center gap-1.5 border border-emerald-200/80"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Sedang Survei (ON_SURVEY)</span></div><h3 class="font-bold text-base text-slate-900">Kalibrasi &amp; Interkomparasi Sensor AWS Kemayoran</h3><div class="flex flex-wrap items-center gap-4 text-xs text-slate-500"><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Stasiun Meteorologi Kemayoran (WMO: 96745)</div><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>20 Feb 2026 – 25 Feb 2026</div></div><div class="pt-2 flex items-center justify-between border-t border-slate-100"><div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>Tim sedang berada di lapangan</div><div class="flex items-center gap-2"><button class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 transition flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Cetak Ceklis A4</button><button class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Isi Ceklis Alat Kembali</button></div></div></article><article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">GEOFISIKA</span><span class="w-1 h-1 rounded-full bg-slate-300"></span><span class="text-xs text-slate-500 font-bold font-mono">SRV-2026-002</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 tracking-wider flex items-center gap-1.5 border border-indigo-200/60"><span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>Menunggu Verifikasi Admin (WAITING_ADMIN_VERIFY)</span></div><h3 class="font-bold text-base text-slate-900">Kalibrasi Sensor Seismometer Stasiun Kepulauan Seribu</h3><div class="flex flex-wrap items-center gap-4 text-xs text-slate-500"><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Stasiun Geofisika Kep. Seribu</div><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>28 Feb 2026 – 03 Mar 2026</div></div><div class="pt-2 flex items-center justify-between border-t border-slate-100"><div class="flex items-center gap-1.5 text-xs text-indigo-700 font-semibold"><svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>2 Surat Terunggah • 100% Alat Lolos Uji</div><button class="px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Lihat Detail</button></div></article><article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">OSEANOGRAFI</span><span class="w-1 h-1 rounded-full bg-slate-300"></span><span class="text-xs text-slate-500 font-bold font-mono">SRV-2026-003</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 tracking-wider flex items-center gap-1.5 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Ditunda / Alat Terkendala (POSTPONED)</span></div><h3 class="font-bold text-base text-slate-900">Survei Batimetri &amp; Oseanografi Tanjung Priok</h3><div class="flex flex-wrap items-center gap-4 text-xs text-slate-500"><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Pelabuhan Tanjung Priok</div><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>05 Mar 2026 – 08 Mar 2026</div></div><div class="pt-2 flex items-center justify-between border-t border-slate-100"><div class="flex items-center gap-1.5 text-xs text-amber-700 font-semibold"><svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>1 Alat Utama terkendala saat uji fungsi, keberangkatan ditunda</div><button class="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Perbarui Uji Alat</button></div></article><article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-[10px] font-extrabold uppercase">KLIMATOLOGI</span><span class="w-1 h-1 rounded-full bg-slate-300"></span><span class="text-xs text-slate-500 font-bold font-mono">SRV-2026-004</span></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 tracking-wider flex items-center gap-1.5 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Perlu Revisi (NEEDS_REVISION)</span></div><h3 class="font-bold text-base text-slate-900">Inspeksi &amp; Kalibrasi Stasiun Klimatologi Bogor</h3><div class="flex flex-wrap items-center gap-4 text-xs text-slate-500"><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Stasiun Klimatologi Dramaga</div><div class="flex items-center gap-1.5"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>10 Mar 2026 – 14 Mar 2026</div></div><div class="pt-2 flex items-center justify-between border-t border-slate-100"><div class="flex items-center gap-1.5 text-xs text-rose-600 font-semibold"><svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Admin: Surat Izin BMN belum bertanda tangan basah/stempel</div><button class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Lihat Catatan Revisi Admin</button></div></article></div>
+<!-- END: Left Column -->
+<!-- BEGIN: Right Column (Widgets) -->
+<div class="lg:col-span-4 space-y-5">
+<!-- Widget 1: Informasi Kategori Udara -->
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5" data-purpose="widget-info-udara">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<h4 class="font-bold text-xs text-slate-800">Informasi Kategori Udara</h4>
+</div>
+<div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-xs text-slate-600 leading-relaxed">
+              Belum ada survei kategori udara yang menunggu validasi. Jadwal inspeksi AWS berikutnya dibuka untuk pekan depan.
+            </div>
+<div class="flex items-center justify-between text-xs pt-1">
+<span class="text-slate-500 font-medium">Prioritas Pengujian Sensor</span>
+<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">Normal</span>
+</div>
+</div>
+<!-- Widget 2: Alur Pra-Survei (Stepper) -->
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4" data-purpose="widget-alur-pra-survei"><div class="flex items-center justify-between"><h4 class="font-bold text-xs text-slate-900 tracking-wide">Alur Pra-Survei BMKG</h4><span class="text-[10px] font-mono font-medium text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">SOP BMKG-04 v2.0</span></div><div class="space-y-4 relative pl-1"><div class="flex items-start gap-3 relative"><div class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0 text-xs font-bold z-10"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></div><div class="absolute left-3 top-6 w-[2px] h-6 bg-slate-200 -ml-px"></div><div><p class="text-xs font-bold text-slate-800 leading-tight">1. Lokasi Peta, Jadwal &amp; Tim</p><p class="text-[11px] text-slate-400">Penetapan koordinat stasiun, jadwal, dan personel</p></div></div><div class="flex items-start gap-3 relative"><div class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0 text-xs font-bold z-10"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></div><div class="absolute left-3 top-6 w-[2px] h-6 bg-slate-200 -ml-px"></div><div><p class="text-xs font-bold text-slate-800 leading-tight">2. Upload 2 Surat</p><p class="text-[11px] text-slate-400">Surat persetujuan &amp; izin BMN - otomatis terceklis</p></div></div><div class="flex items-start gap-3 relative"><div class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-300 flex items-center justify-center shrink-0 text-xs font-extrabold z-10">3</div><div class="absolute left-3 top-6 w-[2px] h-6 bg-slate-200 -ml-px"></div><div><p class="text-xs font-bold text-indigo-700 leading-tight flex items-center gap-1.5">3. Katalog Bergambar &amp; Uji Alat<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span></p><p class="text-[11px] text-slate-400">100% alat utama &amp; pendukung wajib lolos uji</p></div></div><div class="flex items-start gap-3"><div class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center shrink-0 text-xs font-semibold z-10">4</div><div><p class="text-xs font-bold text-slate-400 leading-tight">4. Verifikasi Admin &amp; Berangkat</p><p class="text-[11px] text-slate-400">Persetujuan tiket, survei lapangan, dan ceklis fisik kembali</p></div></div></div></div>
+<!-- Widget 3: Status Uji Kalibrasi Alat -->
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4" data-purpose="widget-status-kalibrasi">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h4 class="font-bold text-xs text-slate-900">Status Uji Kalibrasi Alat</h4>
+</div>
+<!-- List of Tools -->
+<div class="space-y-3 divide-y divide-slate-100">
+<!-- Item 1 -->
+<div class="flex items-center justify-between pt-2">
+<div>
+<p class="text-xs font-bold text-slate-800 leading-tight">Broadband Seismometer</p>
+<p class="text-[10px] text-slate-400 font-mono">Guralp CMG-3T (SN: 9812)</p>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">
+                  LOLOS
+                </span>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between pt-3">
+<div>
+<p class="text-xs font-bold text-slate-800 leading-tight">ADCP Workhorse 300kHz</p>
+<p class="text-[10px] text-slate-400 font-mono">Teledyne RDI (SN: 4421)</p>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold">
+                  GAGAL (DRIFT)
+                </span>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between pt-3">
+<div>
+<p class="text-xs font-bold text-slate-800 leading-tight">GNSS Trimble NetR9</p>
+<p class="text-[10px] text-slate-400 font-mono">Receiver Geodetik (SN: 1109)</p>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">
+                  LOLOS
+                </span>
+</div>
+</div>
+<!-- Lab Action Button -->
+<button class="w-full py-2.5 px-3 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100 rounded-xl text-xs font-bold text-indigo-700 flex items-center justify-center gap-2 transition">
+<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+              Buka Laboratorium Uji Alat
+            </button>
+</div>
+</div>
+<!-- END: Right Column -->
+</div>
+<!-- END: Content Grid -->
+</div>
+<!-- END: Dashboard Body Content -->
+</main>
+<!-- END: Main Content Area -->
+
+
+
+
+
+
+
+
+</body></html>

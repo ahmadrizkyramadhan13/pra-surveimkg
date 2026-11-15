@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="20" fill="#FFFBEB"/>
+  <path d="M36 64C36 50.7452 46.7452 40 60 40C73.2548 40 84 50.7452 84 64H36Z" fill="#F59E0B"/>
+  <rect x="28" y="64" width="64" height="18" rx="6" fill="#B45309"/>
+  <circle cx="60" cy="26" r="6" fill="#FBBF24"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#92400E">CMP11</text>
+</svg>

@@ -1,0 +1,250 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER   // Penguji alat & Tim Survei
+  ADMIN  // Verifikator surat, persetujuan, & pengelola katalog
+}
+
+enum SurveyStatus {
+  DRAFT                 // Baru dibuat, alat/surat belum lengkap
+  POSTPONED             // Ditunda karena ada >= 1 alat berstatus TERKENDALA
+  WAITING_ADMIN_VERIFY  // 100% alat LOLOS/SIAP & 2 surat terunggah, diajukan ke Admin
+  REVISION_REQUIRED     // Dikembalikan oleh Admin karena surat/data perlu diperbaiki
+  NEEDS_REVISION        // Alias selaras dengan layar prototipe @docs/stitch/ (Layar 2, 7, 8)
+  ON_SURVEY             // Disetujui Admin, stok dipotong, tim sedang di lapangan
+  RETURN_CHECKED        // Barang tiba di kantor (returnedAt), ceklis kembali diisi USER
+  COMPLETED             // Pengembalian dikonfirmasi Admin, stok & status alat diperbarui
+}
+
+enum DocumentType {
+  APPROVAL_LETTER  // Surat Persetujuan dari Unit
+  BMN_EXIT_PERMIT  // Surat Izin Keluar Barang BMN / Surat Jalan
+}
+
+enum PreTestStatus {
+  BELUM_DIUJI // Default awal: wajib diubah sebelum pengajuan
+  LOLOS       // Alat Utama siap berangkat
+  TERKENDALA  // Alat Utama bermasalah -> memicu status POSTPONED
+}
+
+enum SupportPreCheckStatus {
+  BELUM_DIUJI // Default awal: wajib diubah sebelum pengajuan
+  SIAP        // Alat Pendukung siap sesuai jumlah
+  TERKENDALA  // Alat Pendukung kurang/bermasalah -> memicu status POSTPONED
+}
+
+enum UnitCondition {
+  BAIK
+  RUSAK
+}
+
+enum UnitAvailability {
+  TERSEDIA
+  DIPINJAM
+  DALAM_PERBAIKAN
+}
+
+model User {
+  id                     Int                @id @default(autoincrement())
+  nip                    String             @unique
+  name                   String
+  email                  String             @unique
+  passwordHash           String
+  role                   Role               @default(USER)
+  isActive               Boolean            @default(true)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  createdSurveys         Survey[]           @relation("SurveyCreator")
+  verifiedDepartureList  Survey[]           @relation("DepartureAdminVerifier")
+  verifiedReturnList     Survey[]           @relation("ReturnAdminVerifier")
+  verifiedDocuments      SurveyDocument[]
+  testedMainItems        SurveyMainItem[]
+  auditLogs              AuditLog[]
+}
+
+model Station {
+  id           Int      @id @default(autoincrement())
+  stationCode  String   @unique
+  wmoId        String?  @unique
+  locationName String
+  latitude     Float
+  longitude    Float
+  createdAt    DateTime @default(now())
+
+  surveys      Survey[]
+}
+
+model MainEquipmentUnit {
+  id            Int              @id @default(autoincrement())
+  equipmentCode String           @unique // Wajib: 1 alat = 1 kode unik
+  bmnNumber     String?                  // Opsional (tidak wajib)
+  name          String
+  category      String
+  photoUrl      String
+  condition     UnitCondition    @default(BAIK)
+  availability  UnitAvailability @default(TERSEDIA)
+  lastNotes     String?          @db.Text
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  surveyUsages  SurveyMainItem[]
+}
+
+model SupportEquipmentCatalog {
+  id           Int                 @id @default(autoincrement())
+  name         String              @unique
+  photoUrl     String
+  unit         String              @default("Unit")
+  totalStock   Int
+  availableQty Int
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  surveyUsages SurveySupportItem[]
+}
+
+model Survey {
+  id                  Int                 @id @default(autoincrement())
+  surveyCode          String              @unique
+  title               String
+  status              SurveyStatus        @default(DRAFT)
+
+  stationId           Int?
+  station             Station?            @relation(fields: [stationId], references: [id])
+  stationCode         String?
+  locationName        String
+  latitude            Float
+  longitude           Float
+
+  plannedDeparture    DateTime
+  plannedReturn       DateTime
+
+  actualDeparture     DateTime?
+  returnedAt          DateTime?
+  scheduleNotes       String?             @db.Text
+
+  leaderName          String
+  leaderNip           String
+  createdById         Int
+  createdBy           User                @relation("SurveyCreator", fields: [createdById], references: [id])
+
+  revisionNotes       String?             @db.Text
+
+  verifiedByAdminId   Int?
+  verifiedByAdmin     User?               @relation("DepartureAdminVerifier", fields: [verifiedByAdminId], references: [id])
+  verifiedAt          DateTime?
+
+  returnVerifiedById  Int?
+  returnVerifiedBy    User?               @relation("ReturnAdminVerifier", fields: [returnVerifiedById], references: [id])
+  returnCompletedAt   DateTime?
+
+  teamMembers         SurveyTeamMember[]
+  documents           SurveyDocument[]
+  mainItems           SurveyMainItem[]
+  supportItems        SurveySupportItem[]
+
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([status])
+  @@index([plannedDeparture, plannedReturn])
+}
+
+model SurveyTeamMember {
+  id         Int    @id @default(autoincrement())
+  surveyId   Int
+  memberName String
+  memberNip  String
+  roleInTeam String @default("Anggota Tim")
+
+  survey     Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  @@unique([surveyId, memberNip])
+}
+
+model SurveyDocument {
+  id             Int          @id @default(autoincrement())
+  surveyId       Int
+  docType        DocumentType
+  documentNumber String?
+  fileUrl        String
+  fileSizeByte   Int?
+  mimeType       String?
+  isUploaded     Boolean      @default(true)
+  isVerified     Boolean      @default(false)
+  verifiedById   Int?
+  verifiedAt     DateTime?
+  adminNotes     String?      @db.Text
+  uploadedAt     DateTime     @default(now())
+
+  survey         Survey       @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  verifiedBy     User?        @relation(fields: [verifiedById], references: [id])
+
+  @@unique([surveyId, docType])
+}
+
+model SurveyMainItem {
+  id              Int               @id @default(autoincrement())
+  surveyId        Int
+  mainUnitId      Int
+
+  preTestStatus   PreTestStatus     @default(BELUM_DIUJI)
+  preTestNotes    String?           @db.Text
+  testedById      Int?
+  testedAt        DateTime?
+
+  isReturned      Boolean           @default(false)
+  returnCondition UnitCondition?
+  returnNotes     String?           @db.Text
+  returnedAt      DateTime?
+
+  survey          Survey            @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  mainUnit        MainEquipmentUnit @relation(fields: [mainUnitId], references: [id])
+  testedBy        User?             @relation(fields: [testedById], references: [id])
+
+  @@unique([surveyId, mainUnitId])
+}
+
+model SurveySupportItem {
+  id               Int                     @id @default(autoincrement())
+  surveyId         Int
+  supportCatalogId Int
+
+  qtyBrought       Int
+  preCheckStatus   SupportPreCheckStatus   @default(BELUM_DIUJI)
+  preCheckNotes    String?                 @db.Text
+
+  qtyReturnedGood  Int?
+  qtyDamagedOrLost Int?                    @default(0)
+  returnNotes      String?                 @db.Text
+  returnedAt       DateTime?
+
+  survey           Survey                  @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  supportCatalog   SupportEquipmentCatalog @relation(fields: [supportCatalogId], references: [id])
+
+  @@unique([surveyId, supportCatalogId])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int
+  action     String
+  entity     String
+  entityId   String
+  beforeJson Json?
+  afterJson  Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([entity, entityId])
+}

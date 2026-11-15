@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.vite/
+.env
+.env.local
+public/uploads/documents/*
+!public/uploads/documents/.gitkeep
+!public/uploads/documents/Surat_Persetujuan_Unit_KMY.pdf
+!public/uploads/documents/Surat_Izin_Keluar_BMN_091.pdf
+npm-debug.log*
+.DS_Store
+Thumbs.db

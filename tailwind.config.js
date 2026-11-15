@@ -1,0 +1,68 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: ['./index.html', './src/client/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          DEFAULT: '#4F46E5',
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          500: '#4f46e5',
+          600: '#4338ca',
+          700: '#3730a3',
+          800: '#3730a3',
+          900: '#312e81',
+          primary: '#4747eb',
+          hover: '#3a3ad4',
+          light: '#EEF2FF',
+          subtle: '#E0E7FF',
+        },
+        canto: {
+          bg: '#F4F5F7',
+          card: '#FFFFFF',
+          border: '#ECEEF2',
+          text: '#0B1C30',
+          muted: '#64748B',
+          subtle: '#F1F3F7',
+        },
+        bmkg: {
+          navy: '#121D38',
+          blue: '#2B59FF',
+          primary: '#3B66F5',
+          dark: '#0F172A',
+          light: '#F8FAFC',
+          sidebar: '#FFFFFF',
+          badge: '#ef4444',
+        },
+        primary: '#2a14b4',
+        'primary-container': '#4338ca',
+        secondary: '#006c49',
+        surface: '#f8f9ff',
+        'surface-container-low': '#eff4ff',
+        'surface-container': '#e5eeff',
+        'surface-container-highest': '#d3e4fe',
+        'on-surface': '#0b1c30',
+        'on-surface-variant': '#464554',
+        'outline-variant': '#c7c4d7',
+        error: '#ba1a1a',
+        'error-container': '#ffdad6',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      boxShadow: {
+        canto: '0 1px 3px 0 rgba(16, 24, 40, 0.05), 0 1px 2px 0 rgba(16, 24, 40, 0.03)',
+        'canto-md': '0 4px 12px -2px rgba(16, 24, 40, 0.06), 0 2px 6px -2px rgba(16, 24, 40, 0.03)',
+        'custom-card': '0 20px 40px -15px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0, 0, 0, 0.03)',
+        subtle: '0 1px 3px rgba(0, 0, 0, 0.04)',
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/container-queries'),
+  ],
+};

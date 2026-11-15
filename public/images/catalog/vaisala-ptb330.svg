@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="20" fill="#EFF6FF"/>
+  <rect x="26" y="24" width="68" height="68" rx="14" fill="#1D4ED8"/>
+  <rect x="34" y="34" width="52" height="26" rx="6" fill="#DBEAFE"/>
+  <text x="60" y="51" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1E3A8A">1013.2</text>
+  <circle cx="44" cy="74" r="5" fill="#60A5FA"/>
+  <circle cx="60" cy="74" r="5" fill="#34D399"/>
+  <circle cx="76" cy="74" r="5" fill="#93C5FD"/>
+  <text x="60" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#1E40AF">PTB330</text>
+</svg>

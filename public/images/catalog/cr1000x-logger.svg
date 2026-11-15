@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="20" fill="#ECFDF5"/>
+  <rect x="24" y="28" width="72" height="60" rx="10" fill="#047857"/>
+  <rect x="32" y="36" width="56" height="18" rx="4" fill="#A7F3D0"/>
+  <circle cx="38" cy="68" r="4" fill="#FBBF24"/>
+  <circle cx="52" cy="68" r="4" fill="#34D399"/>
+  <circle cx="66" cy="68" r="4" fill="#6EE7B7"/>
+  <circle cx="80" cy="68" r="4" fill="#F87171"/>
+  <text x="60" y="109" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#065F46">CR1000X</text>
+</svg>

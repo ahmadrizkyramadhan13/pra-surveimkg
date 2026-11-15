@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="20" fill="#F8FAFC"/>
+  <path d="M40 34L80 74" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="38" cy="34" r="12" stroke="#334155" stroke-width="6" fill="#F8FAFC"/>
+  <circle cx="82" cy="76" r="12" stroke="#334155" stroke-width="6" fill="#F8FAFC"/>
+  <text x="60" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#334155">KUNCI PAS</text>
+</svg>

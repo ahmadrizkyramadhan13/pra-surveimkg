@@ -1,0 +1,756 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useSidebar } from '../../context/SidebarContext';
+import NavbarCanto from '../../components/NavbarCanto';
+import { Survey, UnitCondition } from '../../types/domain';
+
+interface MainReturnRow {
+  id: number;
+  mainUnitId: number;
+  equipmentCode: string;
+  name: string;
+  bmnNumber: string | null;
+  photoUrl: string;
+  returnCondition: UnitCondition;
+  returnNotes: string;
+}
+
+interface SupportReturnRow {
+  id: number;
+  supportCatalogId: number;
+  name: string;
+  unit: string;
+  photoUrl: string;
+  qtyBrought: number;
+  qtyReturnedGood: number;
+  qtyDamagedOrLost: number;
+  returnNotes: string;
+}
+
+export const UserReturnChecklist: React.FC = () => {
+  const { surveyCode = 'SRV-2026-001' } = useParams<{ surveyCode: string }>();
+  const { isSidebarOpen } = useSidebar();
+  const navigate = useNavigate();
+
+  const [survey, setSurvey] = useState<Survey | null>(null);
+  const [actualDeparture, setActualDeparture] = useState<string>('2026-03-01');
+  const [returnedAt, setReturnedAt] = useState<string>('2026-03-07');
+  const [scheduleNotes, setScheduleNotes] = useState<string>(
+    'Perpanjangan 2 hari di lapangan karena cuaca hujan deras saat instalasi tiang sensor AWS dan kalibrasi basah.'
+  );
+  const [mainRows, setMainRows] = useState<MainReturnRow[]>([]);
+  const [supportRows, setSupportRows] = useState<SupportReturnRow[]>([]);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch(`/api/surveys/${surveyCode}`, { credentials: 'include' })
+      .then((res) => res.json())
+      .then((data: { survey?: Survey }) => {
+        if (data?.survey) {
+          const s = data.survey;
+          setSurvey(s);
+          const depStr = (s.actualDeparture || s.plannedDeparture || '2026-03-01').slice(
+            0,
+            10
+          );
+          const retStr = (s.returnedAt || s.plannedReturn || '2026-03-07').slice(0, 10);
+          setActualDeparture(depStr);
+          setReturnedAt(retStr);
+          if (s.scheduleNotes) setScheduleNotes(s.scheduleNotes);
+
+          setMainRows(
+            (s.mainItems || []).map((m) => ({
+              id: m.id,
+              mainUnitId: m.mainUnitId,
+              equipmentCode: m.mainUnit.equipmentCode,
+              name: m.mainUnit.name,
+              bmnNumber: m.mainUnit.bmnNumber ?? null,
+              photoUrl: m.mainUnit.photoUrl,
+              returnCondition: m.returnCondition || 'BAIK',
+              returnNotes:
+                m.returnNotes || 'Kondisi fisik utuh, sensor berfungsi normal',
+            }))
+          );
+
+          setSupportRows(
+            (s.supportItems || []).map((sp) => ({
+              id: sp.id,
+              supportCatalogId: sp.supportCatalogId,
+              name: sp.supportCatalog.name,
+              unit: sp.supportCatalog.unit,
+              photoUrl: sp.supportCatalog.photoUrl,
+              qtyBrought: sp.qtyBrought,
+              qtyReturnedGood: sp.qtyReturnedGood ?? sp.qtyBrought,
+              qtyDamagedOrLost: sp.qtyDamagedOrLost ?? 0,
+              returnNotes: sp.returnNotes || 'Lengkap dan bersih',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [surveyCode]);
+
+  const mainGoodCount = mainRows.filter((m) => m.returnCondition === 'BAIK').length;
+  const mainDamagedCount = mainRows.filter((m) => m.returnCondition === 'RUSAK').length;
+
+  const supportGoodSum = supportRows.reduce((acc, s) => acc + s.qtyReturnedGood, 0);
+  const supportDamagedSum = supportRows.reduce((acc, s) => acc + s.qtyDamagedOrLost, 0);
+
+  const handleSubmitReturn = async () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    if (!actualDeparture || !returnedAt || !scheduleNotes.trim()) {
+      setErrorMsg(
+        'Tanggal berangkat aktual (actualDeparture), tanggal tiba kembali (returnedAt), dan catatan jadwal (scheduleNotes) wajib diisi.'
+      );
+      return;
+    }
+
+    if (new Date(returnedAt) < new Date(actualDeparture)) {
+      setErrorMsg(
+        'Tanggal tiba kembali di kantor (returnedAt) tidak boleh lebih awal dari tanggal berangkat aktual (actualDeparture).'
+      );
+      return;
+    }
+
+    for (const m of mainRows) {
+      if (m.returnCondition === 'RUSAK' && !m.returnNotes.trim()) {
+        setErrorMsg(
+          `Catatan kondisi kembali (returnNotes) wajib diisi untuk Alat Utama ${m.equipmentCode} yang berstatus RUSAK.`
+        );
+        return;
+      }
+    }
+
+    for (const s of supportRows) {
+      if (s.qtyReturnedGood < 0 || s.qtyDamagedOrLost < 0) {
+        setErrorMsg(
+          `Kuantitas kembali pada ${s.name} tidak boleh bernilai negatif.`
+        );
+        return;
+      }
+      if (s.qtyReturnedGood + s.qtyDamagedOrLost !== s.qtyBrought) {
+        setErrorMsg(
+          `Validasi matematika gagal pada ${s.name}: qtyReturnedGood (${s.qtyReturnedGood}) + qtyDamagedOrLost (${s.qtyDamagedOrLost}) harus sama dengan qtyBrought (${s.qtyBrought}).`
+        );
+        return;
+      }
+      if (s.qtyDamagedOrLost > 0 && !s.returnNotes.trim()) {
+        setErrorMsg(
+          `Catatan pengembalian (returnNotes) wajib diisi untuk ${s.name} karena terdapat ${s.qtyDamagedOrLost} unit rusak atau hilang.`
+        );
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/surveys/${surveyCode}/return-checklist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          actualDeparture,
+          returnedAt,
+          scheduleNotes: scheduleNotes.trim(),
+          mainItems: mainRows.map((m) => ({
+            id: m.id,
+            mainUnitId: m.mainUnitId,
+            equipmentCode: m.equipmentCode,
+            returnCondition: m.returnCondition,
+            returnNotes: m.returnNotes.trim(),
+          })),
+          supportItems: supportRows.map((s) => ({
+            id: s.id,
+            supportCatalogId: s.supportCatalogId,
+            name: s.name,
+            qtyReturnedGood: s.qtyReturnedGood,
+            qtyDamagedOrLost: s.qtyDamagedOrLost,
+            returnNotes: s.returnNotes.trim(),
+          })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menyimpan ceklis pengembalian alat.');
+      }
+
+      if (data.survey) {
+        setSurvey(data.survey);
+      }
+      setSuccessMsg(
+        data.message ||
+          'Ceklis pengembalian alat berhasil disimpan (status: RETURN_CHECKED).'
+      );
+      setTimeout(() => {
+        navigate(`/admin/surveys/${surveyCode}/confirm-return`);
+      }, 900);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Gagal menyimpan ceklis pengembalian.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const formatDate = (iso?: string) => {
+    if (!iso) return '01 Mar 2026';
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  return (
+    <div
+      className={`min-h-screen flex flex-col bg-[#f8fafc] text-slate-800 antialiased text-[13px] transition-all duration-300 ease-in-out ${
+        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      } print:pl-0`}
+    >
+      <NavbarCanto />
+
+      <main
+        className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 py-6 space-y-6 pb-20"
+        data-purpose="survey-detail-container"
+      >
+        {/* Header Card & Breadcrumbs */}
+        <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav className="flex items-center space-x-2 text-slate-500 text-xs font-medium">
+              <Link to="/" className="hover:text-indigo-600 transition-colors">
+                Beranda Survei
+              </Link>
+              <span>›</span>
+              <span className="font-mono font-semibold text-slate-800">{surveyCode}</span>
+              <span>›</span>
+              <span className="text-indigo-600 font-semibold">
+                Ceklis Pengembalian Alat
+              </span>
+            </nav>
+
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="font-bold text-[11px] tracking-wider uppercase text-amber-700">
+                TRANSISI: ON_SURVEY → RETURN_CHECKED
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
+            <div>
+              <div className="flex items-center gap-3">
+                <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Layar 10 — Ceklis Pengembalian &amp; Kondisi Fisik Alat Lapangan
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-bold text-xs">
+                  {surveyCode}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 mt-1">
+                Lokasi: <strong className="text-slate-800">{survey?.locationName}</strong> •
+                Formulir pencatatan fisik saat peralatan tiba kembali di kantor oleh Tim Survei
+                (USER) untuk rekonsiliasi stok dan status instrumen master.
+              </p>
+            </div>
+            <div className="flex items-center space-x-2 shrink-0">
+              <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs border border-[#ECEEF2]">
+                Otoritas Input: USER (Ketua Tim Survei)
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {errorMsg && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+            {errorMsg}
+          </div>
+        )}
+        {successMsg && (
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+            {successMsg}
+          </div>
+        )}
+
+        {/* Section 1: Realisasi Waktu Kepulangan (Jadwal Fleksibel Seselesainya) */}
+        <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold font-mono">
+                  1
+                </span>
+                Realisasi Waktu Kepulangan (Jadwal Fleksibel &ldquo;Seselesainya&rdquo;)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Pencatatan waktu aktual peralatan tiba di kantor BMKG (returnedAt) untuk
+                perhitungan durasi penggunaan.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+              PRD v2.0 • Jadwal Fleksibel
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5">
+            {/* Baseline Read-only Plan */}
+            <div className="bg-slate-50/70 border border-[#ECEEF2] rounded-xl p-4 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Rencana Jadwal Awal
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-[#ECEEF2] text-slate-700">
+                    Read-only
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-slate-800">
+                  {formatDate(survey?.plannedDeparture)} s/d{' '}
+                  {formatDate(survey?.plannedReturn)}
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-200/80 text-[11px] text-slate-500">
+                ✓ Tercatat pada Surat Tugas Awal
+              </div>
+            </div>
+
+            {/* Actual Times Inputs */}
+            <div className="bg-white border border-[#ECEEF2] rounded-xl p-4 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
+                    Waktu Realisasi Lapangan
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    returnedAt &gt;= actualDeparture
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-semibold text-slate-700">
+                      Tanggal Berangkat Aktual (actualDeparture) *
+                    </label>
+                    <input
+                      type="date"
+                      value={actualDeparture}
+                      onChange={(e) => setActualDeparture(e.target.value)}
+                      className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-[#ECEEF2] rounded-lg text-slate-800 font-medium focus:ring-1 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-semibold text-slate-700">
+                      Tiba Kembali di Kantor (returnedAt) *
+                    </label>
+                    <input
+                      type="date"
+                      value={returnedAt}
+                      onChange={(e) => setReturnedAt(e.target.value)}
+                      className="w-full px-2.5 py-1.5 text-xs bg-emerald-50/50 border border-emerald-300 rounded-lg text-emerald-900 font-semibold focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                Waktu saat staf logistik menerima penyerahan barang di kantor.
+              </div>
+            </div>
+
+            {/* Schedule Notes */}
+            <div className="bg-white border border-[#ECEEF2] rounded-xl p-4 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                    Catatan Realisasi Jadwal (scheduleNotes) *
+                  </label>
+                  <span className="text-[10px] text-slate-400 font-medium">Wajib Diisi</span>
+                </div>
+                <textarea
+                  rows={3}
+                  value={scheduleNotes}
+                  onChange={(e) => setScheduleNotes(e.target.value)}
+                  className="w-full text-xs bg-slate-50 border border-[#ECEEF2] rounded-lg p-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 resize-none"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Tabel Ceklis Kembali Alat Utama (1 Alat = 1 Kode Unik) */}
+        <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm flex flex-col space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold font-mono">
+                  2
+                </span>
+                Ceklis Pengembalian Alat Utama (Dicek Per Kode Unik Fisik)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Setiap instrumen utama diverifikasi berdasarkan kode fisik unik. Jika RUSAK,
+                catatan (returnNotes) wajib diisi.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                ✓ {mainGoodCount} BAIK
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">
+                ⚠️ {mainDamagedCount} RUSAK
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-[#ECEEF2]">
+                <tr>
+                  <th className="py-3 px-3 w-16 text-center">Foto</th>
+                  <th className="py-3 px-3 w-32">Kode Unik</th>
+                  <th className="py-3 px-3">Nama Alat &amp; No. BMN</th>
+                  <th className="py-3 px-4 w-52 text-center">Kondisi Saat Kembali</th>
+                  <th className="py-3 px-4 min-w-[280px]">
+                    Catatan Kondisi Kembali (returnNotes)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {mainRows.map((row, idx) => {
+                  const isRusak = row.returnCondition === 'RUSAK';
+                  return (
+                    <tr
+                      key={row.id}
+                      className={
+                        isRusak
+                          ? 'bg-rose-50/40 hover:bg-rose-50/60 transition-colors'
+                          : 'hover:bg-slate-50/60 transition-colors bg-white'
+                      }
+                    >
+                      <td className="py-3 px-3 text-center">
+                        <div className="w-12 h-12 rounded-lg bg-slate-100 border border-[#ECEEF2] overflow-hidden flex items-center justify-center shrink-0 mx-auto p-1">
+                          <img
+                            src={row.photoUrl}
+                            alt={row.name}
+                            className="w-10 h-10 object-contain"
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`font-mono font-bold text-xs px-2 py-1 rounded border inline-block ${
+                            isRusak
+                              ? 'text-rose-700 bg-rose-100 border-rose-200'
+                              : 'text-indigo-700 bg-indigo-50 border-indigo-100'
+                          }`}
+                        >
+                          {row.equipmentCode}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-800 text-xs">{row.name}</div>
+                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                          Kode BMN: {row.bmnNumber || '- (Opsional)'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMainRows((prev) =>
+                                prev.map((m, i) =>
+                                  i === idx ? { ...m, returnCondition: 'BAIK' } : m
+                                )
+                              )
+                            }
+                            className={`px-3 py-1 rounded-full text-xs font-bold border transition ${
+                              !isRusak
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs'
+                                : 'bg-white text-slate-500 border-[#ECEEF2]'
+                            }`}
+                          >
+                            ✓ BAIK
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMainRows((prev) =>
+                                prev.map((m, i) =>
+                                  i === idx
+                                    ? {
+                                        ...m,
+                                        returnCondition: 'RUSAK',
+                                        returnNotes:
+                                          m.returnNotes ===
+                                          'Kondisi fisik utuh, sensor berfungsi normal'
+                                            ? ''
+                                            : m.returnNotes,
+                                      }
+                                    : m
+                                )
+                              )
+                            }
+                            className={`px-3 py-1 rounded-full text-xs font-bold border transition ${
+                              isRusak
+                                ? 'bg-rose-100 text-rose-800 border-rose-300 shadow-2xs'
+                                : 'bg-white text-slate-500 border-[#ECEEF2]'
+                            }`}
+                          >
+                            ⚠️ RUSAK
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
+                          type="text"
+                          value={row.returnNotes}
+                          onChange={(e) =>
+                            setMainRows((prev) =>
+                              prev.map((m, i) =>
+                                i === idx ? { ...m, returnNotes: e.target.value } : m
+                              )
+                            )
+                          }
+                          placeholder={
+                            isRusak
+                              ? 'Wajib isi kronologi / rincian kerusakan alat...'
+                              : 'Catatan kondisi kembali...'
+                          }
+                          className={`w-full text-xs rounded-lg px-3 py-1.5 border ${
+                            isRusak
+                              ? 'bg-white border-rose-300 text-rose-900 font-medium'
+                              : 'bg-slate-50 border-[#ECEEF2] text-slate-800'
+                          }`}
+                        />
+                        {isRusak && (
+                          <p className="text-[10px] text-rose-700 mt-1">
+                            Otomatis memperbarui kode <strong>{row.equipmentCode}</strong> menjadi{' '}
+                            <strong>RUSAK &amp; DALAM_PERBAIKAN</strong> setelah dikonfirmasi
+                            Admin.
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Section 3: Tabel Ceklis Kembali Alat Pendukung (Kuantitas & Rumus Rekonsiliasi) */}
+        <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm flex flex-col space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold font-mono">
+                  3
+                </span>
+                Ceklis Pengembalian Alat Pendukung &amp; Rumus Rekonsiliasi Stok
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Dicek per kuantitas unit. Semua perkakas yang dibawa harus terdistribusi ke kondisi
+                Baik atau Rusak/Hilang secara akurat.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-indigo-900">
+            <span>
+              <strong>Rumus Validasi PRD v2.0:</strong>{' '}
+              <code className="font-mono font-bold bg-white px-2 py-0.5 rounded border border-indigo-200">
+                qtyReturnedGood + qtyDamagedOrLost === qtyBrought
+              </code>
+              . Jika <code className="font-mono">qtyDamagedOrLost &gt; 0</code>, wajib mengisi{' '}
+              <code className="font-mono">returnNotes</code>.
+            </span>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-[#ECEEF2]">
+                <tr>
+                  <th className="py-3 px-3 w-16 text-center">Foto</th>
+                  <th className="py-3 px-3">Nama Perkakas</th>
+                  <th className="py-3 px-3 text-center w-20">Satuan</th>
+                  <th className="py-3 px-3 text-center w-24 bg-slate-100/70">Qty Dibawa</th>
+                  <th className="py-3 px-3 text-center w-28">Qty Kembali Baik</th>
+                  <th className="py-3 px-3 text-center w-32">Qty Rusak / Hilang</th>
+                  <th className="py-3 px-4 text-center w-48">Status Validasi Matematika</th>
+                  <th className="py-3 px-4 min-w-[260px]">
+                    Catatan Pengembalian (returnNotes)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {supportRows.map((row, idx) => {
+                  const sum = row.qtyReturnedGood + row.qtyDamagedOrLost;
+                  const isMathMatch = sum === row.qtyBrought;
+                  const hasDamage = row.qtyDamagedOrLost > 0;
+
+                  return (
+                    <tr
+                      key={row.id}
+                      className={
+                        hasDamage
+                          ? 'bg-amber-50/40 hover:bg-amber-50/60 transition-colors'
+                          : 'hover:bg-slate-50/60 transition-colors bg-white'
+                      }
+                    >
+                      <td className="py-3 px-3 text-center">
+                        <div className="w-10 h-10 rounded-lg bg-slate-100 border border-[#ECEEF2] flex items-center justify-center mx-auto p-1">
+                          <img
+                            src={row.photoUrl}
+                            alt={row.name}
+                            className="w-8 h-8 object-contain"
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-800 text-xs">{row.name}</div>
+                      </td>
+                      <td className="py-3 px-3 text-center font-medium text-slate-600">
+                        {row.unit}
+                      </td>
+                      <td className="py-3 px-3 text-center font-bold text-slate-700 bg-slate-50/80">
+                        {row.qtyBrought}
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <input
+                          type="number"
+                          min={0}
+                          max={row.qtyBrought}
+                          value={row.qtyReturnedGood}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setSupportRows((prev) =>
+                              prev.map((s, i) =>
+                                i === idx ? { ...s, qtyReturnedGood: val } : s
+                              )
+                            );
+                          }}
+                          className="w-16 text-center font-bold text-emerald-700 bg-emerald-50/60 border border-emerald-300 rounded-md py-1 text-xs"
+                        />
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <input
+                          type="number"
+                          min={0}
+                          max={row.qtyBrought}
+                          value={row.qtyDamagedOrLost}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setSupportRows((prev) =>
+                              prev.map((s, i) =>
+                                i === idx ? { ...s, qtyDamagedOrLost: val } : s
+                              )
+                            );
+                          }}
+                          className="w-16 text-center font-bold text-rose-700 bg-slate-50 border border-[#ECEEF2] rounded-md py-1 text-xs"
+                        />
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {isMathMatch ? (
+                          hasDamage ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold text-[11px]">
+                              ⚠️ Selisih Tercatat ({row.qtyReturnedGood} + {row.qtyDamagedOrLost} ={' '}
+                              {row.qtyBrought})
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]">
+                              ✓ Cocok ({row.qtyReturnedGood} + {row.qtyDamagedOrLost} ={' '}
+                              {row.qtyBrought})
+                            </span>
+                          )
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300 font-bold text-[11px]">
+                            ✕ Tidak Cocok ({sum} != {row.qtyBrought})
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
+                          type="text"
+                          value={row.returnNotes}
+                          onChange={(e) =>
+                            setSupportRows((prev) =>
+                              prev.map((s, i) =>
+                                i === idx ? { ...s, returnNotes: e.target.value } : s
+                              )
+                            )
+                          }
+                          placeholder={
+                            hasDamage
+                              ? 'Wajib isi alasan kerusakan/kehilangan...'
+                              : 'Catatan pengembalian...'
+                          }
+                          className={`w-full text-xs rounded-lg px-2.5 py-1 border ${
+                            hasDamage
+                              ? 'bg-white border-amber-300 text-slate-800'
+                              : 'bg-slate-50 border-[#ECEEF2] text-slate-800'
+                          }`}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Summary Card & Sticky Bottom Action Bar */}
+        <section className="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-[#ECEEF2] shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <div className="flex items-center space-x-2">
+              <span className="font-bold text-slate-700">Alat Utama:</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                {mainGoodCount} Baik
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
+                {mainDamagedCount} Rusak
+              </span>
+            </div>
+            <span className="text-slate-300">|</span>
+            <div className="flex items-center space-x-2">
+              <span className="font-bold text-slate-700">Alat Pendukung:</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                {supportGoodSum} Unit Baik
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                {supportDamagedSum} Unit Rusak/Hilang
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-3 w-full md:w-auto justify-end">
+            <Link
+              to="/"
+              className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors font-semibold text-xs border border-[#ECEEF2]"
+            >
+              Kembali ke Dashboard
+            </Link>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleSubmitReturn}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-all font-semibold text-xs flex items-center space-x-2 shadow-sm"
+            >
+              <span>
+                {submitting
+                  ? 'Menyimpan Ceklis...'
+                  : 'Simpan & Kirim Ceklis Pengembalian ke Admin (Ubah ke RETURN_CHECKED) →'}
+              </span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+};
+
+export default UserReturnChecklist;
