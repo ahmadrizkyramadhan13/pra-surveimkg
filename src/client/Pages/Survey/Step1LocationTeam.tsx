@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
+import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import LeafletMapPicker from '../../components/LeafletMapPicker';
 import { Station, Survey, SurveyTeamMember } from '../../types/domain';
 
@@ -14,6 +15,7 @@ export const Step1LocationTeam: React.FC = () => {
 
   const isEditMode = Boolean(paramSurveyCode);
 
+  const [survey, setSurvey] = useState<Survey | null>(null);
   const [surveyCode, setSurveyCode] = useState<string>(paramSurveyCode || 'SRV-2026-005');
   const [title, setTitle] = useState<string>('Kalibrasi & Interkomparasi Sensor AWS Kemayoran');
   const [stations, setStations] = useState<Station[]>([]);
@@ -61,6 +63,7 @@ export const Step1LocationTeam: React.FC = () => {
         .then((data: { survey?: Survey }) => {
           if (data.survey) {
             const s = data.survey;
+            setSurvey(s);
             setSurveyCode(s.surveyCode);
             setTitle(s.title);
             setSelectedStationCode(s.stationCode || '');
@@ -178,6 +181,9 @@ export const Step1LocationTeam: React.FC = () => {
       }
 
       const savedCode = data.survey?.surveyCode || surveyCode;
+      if (data.survey) {
+        setSurvey(data.survey);
+      }
       setSurveyCode(savedCode);
       setSuccessMsg('Langkah 1 berhasil disimpan sebagai DRAFT.');
 
@@ -202,102 +208,12 @@ export const Step1LocationTeam: React.FC = () => {
       <NavbarCanto />
 
       <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        {/* Breadcrumbs & Header Section */}
-        <div className="flex flex-col gap-2">
-          <nav className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-            <Link className="hover:text-slate-600" to="/">
-              Survei Saya
-            </Link>
-            <span>&gt;</span>
-            <span className="text-slate-600 font-semibold">
-              {isEditMode ? `Edit Survei (${surveyCode})` : 'Ajukan Survei Baru'}
-            </span>
-          </nav>
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
-                {isEditMode ? `Langkah 1: Lokasi & Tim (${surveyCode})` : 'Ajukan Survei Baru'}
-              </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Lengkapi instrumen administratif dan rincian stasiun telemetry sebelum validasi peralatan.
-              </p>
-            </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              <span>STATUS TIKET: DRAFT</span>
-            </div>
-          </div>
-        </div>
-
-        {/* BEGIN: StepperHeader */}
-        <section
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-2 shadow-sm"
-          data-purpose="survey-progress-stepper"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            {/* Step 1: Active */}
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 relative">
-              <div className="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
-                1
-              </div>
-              <div>
-                <span className="block text-[10px] font-bold tracking-wider text-indigo-600 uppercase">
-                  LANGKAH 1 (AKTIF)
-                </span>
-                <span className="block text-xs font-bold text-slate-900">Lokasi &amp; Tim</span>
-              </div>
-              <div className="absolute bottom-0 left-6 right-6 h-0.5 bg-indigo-600 rounded-full" />
-            </div>
-
-            {/* Step 2 */}
-            <button
-              type="button"
-              onClick={() => isEditMode && navigate(`/surveys/${surveyCode}/step2`)}
-              className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition text-left"
-            >
-              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-500 font-bold flex items-center justify-center text-xs shrink-0">
-                2
-              </div>
-              <div>
-                <span className="block text-[10px] font-medium tracking-wider text-slate-400 uppercase">
-                  LANGKAH 2
-                </span>
-                <span className="block text-xs font-medium text-slate-600">Dokumen Surat</span>
-              </div>
-            </button>
-
-            {/* Step 3 */}
-            <div className="flex items-center gap-3 p-3 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-500 font-bold flex items-center justify-center text-xs shrink-0">
-                3
-              </div>
-              <div>
-                <span className="block text-[10px] font-medium tracking-wider text-slate-400 uppercase">
-                  LANGKAH 3
-                </span>
-                <span className="block text-xs font-medium text-slate-600">
-                  Uji Alat &amp; Ceklis
-                </span>
-              </div>
-            </div>
-
-            {/* Step 4 */}
-            <div className="flex items-center gap-3 p-3 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-500 font-bold flex items-center justify-center text-xs shrink-0">
-                4
-              </div>
-              <div>
-                <span className="block text-[10px] font-medium tracking-wider text-slate-400 uppercase">
-                  LANGKAH 4
-                </span>
-                <span className="block text-xs font-medium text-slate-600">
-                  Tinjau &amp; Ajukan
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* END: StepperHeader */}
+        <SurveyWizardHeader
+          currentStep={1}
+          survey={survey}
+          surveyCode={surveyCode}
+          isEditMode={isEditMode}
+        />
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">

@@ -30,6 +30,63 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
+@keyframes wizardCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.14) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes wizardCardContentIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes wizardCaptionIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-wizard-check-pop {
+  animation: wizardCheckPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-wizard-card-in {
+  animation: wizardCardContentIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-wizard-caption-in {
+  animation: wizardCaptionIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wizard-check-pop,
+  .animate-wizard-card-in,
+  .animate-wizard-caption-in {
+    animation: none !important;
+  }
+}
+
 .custom-scrollbar::-webkit-scrollbar,
 ::-webkit-scrollbar {
   width: 6px;

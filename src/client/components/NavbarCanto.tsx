@@ -113,7 +113,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
       active: location.pathname === '/' || location.pathname === '/dashboard',
     },
     {
-      label: '+ Ajukan Survei',
+      label: 'Ajukan Survei',
       to: '/surveys/create/step1',
       icon: PlusCircle,
       active: location.pathname.includes('/step'),
@@ -191,18 +191,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                 </span>
               </div>
             </Link>
-
-            <button
-              type="button"
-              onClick={handleCloseSidebar}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
-              title="Lipat / Sembunyikan Sidebar"
-              aria-label="Lipat sidebar"
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
           </div>
-
           {/* Navigation Menu */}
           <nav className="p-4 space-y-6 flex-1" aria-label="Navigasi Utama">
             {/* Grup Menu 1: Operasional Survei */}

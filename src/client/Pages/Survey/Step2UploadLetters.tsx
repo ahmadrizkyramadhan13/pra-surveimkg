@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
+import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import { DocumentType, Survey, SurveyDocument } from '../../types/domain';
 
 export const Step2UploadLetters: React.FC = () => {
@@ -136,109 +137,10 @@ export const Step2UploadLetters: React.FC = () => {
     >
       <NavbarCanto />
 
-      <main className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC]">
-        {/* Page Header Banner */}
-        <div className="bg-white border-b border-[#ECEEF2] px-6 sm:px-8 py-4">
-          <div className="max-w-6xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-1"
-              >
-                <Link to="/" className="hover:text-slate-800">
-                  Penugasan Lapangan
-                </Link>
-                <span>&gt;</span>
-                <Link to={`/surveys/${surveyCode}/step1`} className="hover:text-slate-800">
-                  Langkah 1
-                </Link>
-                <span>&gt;</span>
-                <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded text-[11px] font-mono font-bold border border-amber-200">
-                  STATUS TIKET: {survey?.status || 'DRAFT'} ({surveyCode})
-                </span>
-              </nav>
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                {survey?.title || 'Kalibrasi & Interkomparasi Sensor AWS Kemayoran'}
-              </h2>
-            </div>
-          </div>
-        </div>
+      <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <SurveyWizardHeader currentStep={2} survey={survey} surveyCode={surveyCode} />
 
-        {/* Page Body Container */}
-        <div className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-6 space-y-6">
-          {/* BEGIN: Stepper */}
-          <section
-            className="bg-white rounded-2xl border border-[#ECEEF2] shadow-sm p-6"
-            data-purpose="survey-progress-stepper"
-          >
-            <div className="relative flex items-center justify-between">
-              <div className="absolute left-12 right-12 top-5 h-0.5 bg-slate-200 -z-0">
-                <div className="h-full bg-indigo-600 w-1/3" />
-              </div>
-
-              {/* Step 1: Finished */}
-              <Link
-                to={`/surveys/${surveyCode}/step1`}
-                className="flex flex-col items-center text-center relative z-10 w-1/4"
-              >
-                <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 ring-4 ring-white mb-2">
-                  <svg
-                    className="w-5 h-5 stroke-[2.5]"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </div>
-                <p className="text-xs font-bold text-emerald-600">
-                  Langkah 1: Lokasi &amp; Tim (Selesai ✓)
-                </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Selesai Diverifikasi</p>
-              </Link>
-
-              {/* Step 2: Active */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shadow-md shadow-indigo-500/30 ring-4 ring-white mb-2 text-sm">
-                  02
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-bold text-indigo-700">
-                    Langkah 2: Dokumen Surat (Aktif)
-                  </p>
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 animate-ping inline-block" />
-                </div>
-                <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
-                  Sedang Diisi (Wajib)
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-10 h-10 rounded-full bg-white border-2 border-slate-300 text-slate-400 font-semibold flex items-center justify-center ring-4 ring-white mb-2 text-sm">
-                  03
-                </div>
-                <p className="text-xs font-semibold text-slate-500">
-                  Langkah 3: Uji Alat &amp; Ceklis
-                </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Tahap Berikutnya</p>
-              </div>
-
-              {/* Step 4 */}
-              <div className="flex flex-col items-center text-center relative z-10 w-1/4">
-                <div className="w-10 h-10 rounded-full bg-white border-2 border-slate-300 text-slate-400 font-semibold flex items-center justify-center ring-4 ring-white mb-2 text-sm">
-                  04
-                </div>
-                <p className="text-xs font-semibold text-slate-500">
-                  Langkah 4: Tinjau &amp; Ajukan
-                </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Finalisasi</p>
-              </div>
-            </div>
-          </section>
-          {/* END: Stepper */}
-
-          {/* BEGIN: Mandatory Helper Banner at Top */}
+        {/* BEGIN: Mandatory Helper Banner at Top */}
           <section
             className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex gap-3.5 items-start shadow-sm"
             data-purpose="mandatory-legal-banner"
@@ -626,7 +528,6 @@ export const Step2UploadLetters: React.FC = () => {
             </div>
           </footer>
           {/* END: NavigationFooterActions */}
-        </div>
       </main>
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
+import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import { Survey } from '../../types/domain';
 
 export const Step4ReviewSubmit: React.FC = () => {
@@ -97,108 +98,8 @@ export const Step4ReviewSubmit: React.FC = () => {
     >
       <NavbarCanto />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 space-y-6">
-        {/* BEGIN: StepperWizard */}
-        <section
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-5 shadow-sm"
-          data-purpose="survey-stepper-progress"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-            <Link
-              to={`/surveys/${surveyCode}/step1`}
-              className="flex items-center gap-3 hover:opacity-80 transition"
-            >
-              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
-                ✓
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
-                  LANGKAH 1
-                </p>
-                <h5 className="text-xs font-semibold text-slate-800">Lokasi &amp; Tim</h5>
-                <p className="text-[11px] text-slate-500">Selesai ✓</p>
-              </div>
-            </Link>
-
-            <Link
-              to={`/surveys/${surveyCode}/step2`}
-              className="flex items-center gap-3 hover:opacity-80 transition"
-            >
-              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
-                ✓
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
-                  LANGKAH 2
-                </p>
-                <h5 className="text-xs font-semibold text-slate-800">Dokumen Surat</h5>
-                <p className="text-[11px] text-slate-500">
-                  {uploadedDocsCount}/2 Terunggah ✓
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              to={`/surveys/${surveyCode}/step3`}
-              className="flex items-center gap-3 hover:opacity-80 transition"
-            >
-              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
-                ✓
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
-                  LANGKAH 3
-                </p>
-                <h5 className="text-xs font-semibold text-slate-800">Uji Alat</h5>
-                <p className="text-[11px] text-slate-500">Selesai ✓</p>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-3 bg-indigo-50/60 p-2.5 rounded-xl border border-indigo-200">
-              <div className="w-8 h-8 rounded-full bg-[#434ce8] text-white flex items-center justify-center shrink-0 font-bold text-xs shadow-sm">
-                4
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-[#434ce8] uppercase tracking-wider">
-                  TAHAP AKTIF
-                </p>
-                <h5 className="text-xs font-bold text-slate-900">Tinjau &amp; Ajukan</h5>
-                <p className="text-[11px] text-[#434ce8] font-medium">Aktif</p>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* END: StepperWizard */}
-
-        {/* BEGIN: PageTitleHeader with Status Badge */}
-        <section
-          className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          data-purpose="survey-metadata-header"
-        >
-          <div>
-            <div className="flex items-center flex-wrap gap-2.5">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                Langkah 4: Tinjau &amp; Ajukan ke Admin
-              </h2>
-              <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-[#ECEEF2] font-mono">
-                {surveyCode}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                METEOROLOGI &amp; GEOFISIKA
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Periksa kembali ringkasan survei, kepemilikan 2 surat resmi, dan verifikasi kesiapan alat sebelum mengajukan tiket ke Admin.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-              STATUS TIKET: {survey?.status || 'DRAFT'} ({surveyCode})
-            </span>
-          </div>
-        </section>
-        {/* END: PageTitleHeader */}
+      <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <SurveyWizardHeader currentStep={4} survey={survey} surveyCode={surveyCode} />
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
+import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import {
   MainEquipmentUnit,
   PreTestStatus,
@@ -254,193 +255,81 @@ export const Step3EquipmentTest: React.FC = () => {
         className="flex-1 p-6 sm:p-8 max-w-7xl w-full mx-auto space-y-6"
         data-purpose="survey-step-container"
       >
-        {/* BEGIN: StepperWizard */}
+        <SurveyWizardHeader
+          currentStep={3}
+          survey={survey}
+          surveyCode={surveyCode}
+          statusOverride={hasTerkendala ? 'POSTPONED' : undefined}
+        />
+
+        {/* Compact Equipment Readiness Summary Banner */}
         <section
-          className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"
-          data-purpose="survey-wizard-stepper"
+          className="bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          data-purpose="step3-kpi-summary-banner"
         >
-          {/* Step 1: Selesai */}
-          <Link
-            to={`/surveys/${surveyCode}/step1`}
-            className="bg-white border border-[#ECEEF2] rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:bg-slate-50 transition"
-          >
-            <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M5 13l4 4L19 7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2.5"
-                />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-emerald-700">
-                Langkah 1
-              </p>
-              <p className="text-xs font-semibold text-slate-800 truncate">Lokasi &amp; Tim (✓)</p>
-            </div>
-          </Link>
+          <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+            <strong className="text-slate-800">Aturan Uji Kesiapan:</strong> Setiap alat berstatus
+            awal{' '}
+            <code className="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono text-[11px]">
+              BELUM_DIUJI
+            </code>
+            . Seluruh alat wajib diuji fungsi sebelum diajukan. Jika minimal 1 alat{' '}
+            <code className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded font-mono text-[11px]">
+              TERKENDALA
+            </code>
+            , keberangkatan otomatis ditunda (<code className="font-mono text-[11px]">POSTPONED</code>).
+          </p>
 
-          {/* Step 2: Selesai */}
-          <Link
-            to={`/surveys/${surveyCode}/step2`}
-            className="bg-white border border-[#ECEEF2] rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:bg-slate-50 transition"
-          >
-            <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M5 13l4 4L19 7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2.5"
-                />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-emerald-700">
-                Langkah 2
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 px-4 py-3 rounded-xl border border-[#ECEEF2]">
+            <div className="text-center px-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Total Item
               </p>
-              <p className="text-xs font-semibold text-slate-800 truncate">
-                Dokumen Surat (✓)
+              <p className="text-base font-bold text-slate-900">
+                {totalItems} <span className="text-xs font-normal text-slate-500">Jenis</span>
               </p>
+              <span className="text-[10px] text-slate-400 block">
+                {mainRows.length} Utama + {supportRows.length} Dukung
+              </span>
             </div>
-          </Link>
 
-          {/* Step 3: Katalog Bergambar & Uji Alat (ACTIVE) */}
-          <div className="bg-indigo-600 rounded-2xl p-3.5 flex items-center gap-3 shadow-md shadow-indigo-100 text-white">
-            <div className="w-7 h-7 rounded-full bg-white/20 text-white font-bold flex items-center justify-center shrink-0 text-xs">
-              3
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-indigo-100">
-                  Langkah 3
-                </span>
-                <span className="bg-indigo-500/80 text-[9px] font-bold px-1.5 py-0.5 rounded text-white tracking-wider">
-                  AKTIF
-                </span>
-              </div>
-              <p className="text-xs font-bold text-white truncate">Katalog &amp; Uji Alat</p>
-            </div>
-          </div>
-
-          {/* Step 4: Tinjau & Ajukan */}
-          <div className="bg-white border border-[#ECEEF2] rounded-2xl p-3.5 flex items-center gap-3 opacity-60">
-            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center shrink-0 text-xs">
-              4
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
-                Langkah 4
+            <div className="text-center px-2 sm:border-l sm:border-slate-200">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+                Lolos / Siap
               </p>
-              <p className="text-xs font-semibold text-slate-700 truncate">Tinjau &amp; Ajukan</p>
+              <p className="text-base font-bold text-emerald-600">
+                {passedItems} <span className="text-xs font-normal text-emerald-500">Item</span>
+              </p>
+              <span className="text-[10px] text-emerald-600 font-semibold block">
+                {readyPercentage}% Siap
+              </span>
+            </div>
+
+            <div className="text-center px-2 sm:border-l sm:border-slate-200">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+                Terkendala
+              </p>
+              <p className="text-base font-bold text-rose-600">
+                {terkendalaItems} <span className="text-xs font-normal text-rose-400">Item</span>
+              </p>
+              <span className="text-[10px] text-rose-600 font-semibold block">
+                {terkendalaCodeList[0] || 'Aman (0)'}
+              </span>
+            </div>
+
+            <div className="text-center px-2 sm:border-l sm:border-slate-200">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Belum Diuji
+              </p>
+              <p className="text-base font-bold text-slate-700">
+                {belumDiujiItems} <span className="text-xs font-normal text-slate-400">Item</span>
+              </p>
+              <span className="text-[10px] text-slate-400 block">
+                {belumDiujiItems === 0 ? 'Selesai 100%' : 'Wajib Diuji'}
+              </span>
             </div>
           </div>
         </section>
-        {/* END: StepperWizard */}
-
-        {/* BEGIN: Title & Explanation with Status Badge */}
-        <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl p-6 shadow-sm"
-          data-purpose="step-header-banner"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-            <div className="space-y-2 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${
-                    hasTerkendala || survey?.status === 'POSTPONED'
-                      ? 'bg-amber-50 text-amber-800 border-amber-300'
-                      : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                  }`}
-                >
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                  STATUS TIKET: {hasTerkendala ? 'POSTPONED' : survey?.status || 'DRAFT'} (
-                  {surveyCode})
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-0.5 rounded-full border border-[#ECEEF2]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
-                  METEOROLOGI &amp; GEOFISIKA
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  {survey?.locationName || 'Stasiun Meteorologi Kemayoran'}
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Langkah 3: Pemilihan Katalog Bergambar &amp; Uji Kesiapan Alat
-              </h1>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                <strong className="text-slate-800">Sesuai PRD v2.0:</strong> Setiap alat berstatus
-                awal{' '}
-                <code className="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono text-[11px]">
-                  BELUM_DIUJI
-                </code>
-                . Seluruh alat wajib diuji fungsi di kantor sebelum diajukan ke Admin. Jika minimal
-                1 alat{' '}
-                <code className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded font-mono text-[11px]">
-                  TERKENDALA
-                </code>
-                , keberangkatan ditunda (POSTPONED).
-              </p>
-            </div>
-
-            {/* KPI Summary Bar */}
-            <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-4 shrink-0 bg-slate-50/80 p-3 sm:p-4 rounded-xl border border-[#ECEEF2]">
-              <div className="text-center px-2 sm:px-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Total Item
-                </p>
-                <p className="text-lg font-bold text-slate-900">
-                  {totalItems} <span className="text-xs font-normal text-slate-500">Jenis</span>
-                </p>
-                <span className="text-[10px] text-slate-400 block mt-0.5">
-                  {mainRows.length} Utama + {supportRows.length} Dukung
-                </span>
-              </div>
-              <div className="h-10 w-px bg-slate-200" />
-              <div className="text-center px-2 sm:px-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
-                  Lolos / Siap
-                </p>
-                <p className="text-lg font-bold text-emerald-600">
-                  {passedItems}{' '}
-                  <span className="text-xs font-normal text-emerald-500">Item</span>
-                </p>
-                <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">
-                  {readyPercentage}% Siap
-                </span>
-              </div>
-              <div className="h-10 w-px bg-slate-200" />
-              <div className="text-center px-2 sm:px-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
-                  Terkendala
-                </p>
-                <p className="text-lg font-bold text-rose-600">
-                  {terkendalaItems}{' '}
-                  <span className="text-xs font-normal text-rose-400">Item</span>
-                </p>
-                <span className="text-[10px] text-rose-600 font-semibold block mt-0.5">
-                  {terkendalaCodeList[0] || 'Aman (0)'}
-                </span>
-              </div>
-              <div className="h-10 w-px bg-slate-200" />
-              <div className="text-center px-2 sm:px-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Belum Diuji
-                </p>
-                <p className="text-lg font-bold text-slate-700">
-                  {belumDiujiItems}{' '}
-                  <span className="text-xs font-normal text-slate-400">Item</span>
-                </p>
-                <span className="text-[10px] text-slate-400 block mt-0.5">
-                  {belumDiujiItems === 0 ? 'Selesai 100%' : 'Wajib Diuji'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* END: Title & Explanation */}
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
