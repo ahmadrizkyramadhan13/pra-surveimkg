@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
-import { Survey, UnitCondition } from '../../types/domain';
+import { ReturnCondition, Survey } from '../../types/domain';
 
 interface MainReturnRow {
   id: number;
@@ -11,7 +11,7 @@ interface MainReturnRow {
   name: string;
   bmnNumber: string | null;
   photoUrl: string;
-  returnCondition: UnitCondition;
+  returnCondition: ReturnCondition;
   returnNotes: string;
 }
 
@@ -94,6 +94,7 @@ export const UserReturnChecklist: React.FC = () => {
 
   const mainGoodCount = mainRows.filter((m) => m.returnCondition === 'BAIK').length;
   const mainDamagedCount = mainRows.filter((m) => m.returnCondition === 'RUSAK').length;
+  const mainLostCount = mainRows.filter((m) => m.returnCondition === 'HILANG').length;
 
   const supportGoodSum = supportRows.reduce((acc, s) => acc + s.qtyReturnedGood, 0);
   const supportDamagedSum = supportRows.reduce((acc, s) => acc + s.qtyDamagedOrLost, 0);
@@ -117,9 +118,12 @@ export const UserReturnChecklist: React.FC = () => {
     }
 
     for (const m of mainRows) {
-      if (m.returnCondition === 'RUSAK' && !m.returnNotes.trim()) {
+      if (
+        (m.returnCondition === 'RUSAK' || m.returnCondition === 'HILANG') &&
+        !m.returnNotes.trim()
+      ) {
         setErrorMsg(
-          `Catatan kondisi kembali (returnNotes) wajib diisi untuk Alat Utama ${m.equipmentCode} yang berstatus RUSAK.`
+          `Catatan kondisi kembali (returnNotes) wajib diisi untuk Alat Utama ${m.equipmentCode} yang berstatus ${m.returnCondition}.`
         );
         return;
       }
@@ -397,10 +401,13 @@ export const UserReturnChecklist: React.FC = () => {
             </div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                ✓ {mainGoodCount} BAIK
+                {mainGoodCount} BAIK
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">
-                ⚠️ {mainDamagedCount} RUSAK
+                {mainDamagedCount} RUSAK
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
+                {mainLostCount} HILANG
               </span>
             </div>
           </div>
@@ -412,7 +419,7 @@ export const UserReturnChecklist: React.FC = () => {
                   <th className="py-3 px-3 w-16 text-center">Foto</th>
                   <th className="py-3 px-3 w-32">Kode Unik</th>
                   <th className="py-3 px-3">Nama Alat &amp; No. BMN</th>
-                  <th className="py-3 px-4 w-52 text-center">Kondisi Saat Kembali</th>
+                  <th className="py-3 px-4 w-64 text-center">Kondisi Saat Kembali</th>
                   <th className="py-3 px-4 min-w-[280px]">
                     Catatan Kondisi Kembali (returnNotes)
                   </th>
@@ -421,11 +428,13 @@ export const UserReturnChecklist: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {mainRows.map((row, idx) => {
                   const isRusak = row.returnCondition === 'RUSAK';
+                  const isHilang = row.returnCondition === 'HILANG';
+                  const isIssue = isRusak || isHilang;
                   return (
                     <tr
                       key={row.id}
                       className={
-                        isRusak
+                        isIssue
                           ? 'bg-rose-50/40 hover:bg-rose-50/60 transition-colors'
                           : 'hover:bg-slate-50/60 transition-colors bg-white'
                       }
@@ -442,7 +451,7 @@ export const UserReturnChecklist: React.FC = () => {
                       <td className="py-3 px-3">
                         <span
                           className={`font-mono font-bold text-xs px-2 py-1 rounded border inline-block ${
-                            isRusak
+                            isIssue
                               ? 'text-rose-700 bg-rose-100 border-rose-200'
                               : 'text-indigo-700 bg-indigo-50 border-indigo-100'
                           }`}
@@ -453,11 +462,11 @@ export const UserReturnChecklist: React.FC = () => {
                       <td className="py-3 px-3">
                         <div className="font-bold text-slate-800 text-xs">{row.name}</div>
                         <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                          Kode BMN: {row.bmnNumber || '- (Opsional)'}
+                          No. BMN: {row.bmnNumber || '- (Opsional)'}
                         </div>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() =>
@@ -468,12 +477,12 @@ export const UserReturnChecklist: React.FC = () => {
                               )
                             }
                             className={`px-3 py-1 rounded-full text-xs font-bold border transition ${
-                              !isRusak
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs'
-                                : 'bg-white text-slate-500 border-[#ECEEF2]'
+                              row.returnCondition === 'BAIK'
+                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                                : 'bg-white text-slate-600 border-[#ECEEF2] hover:bg-emerald-50'
                             }`}
                           >
-                            ✓ BAIK
+                            BAIK
                           </button>
                           <button
                             type="button"
@@ -496,11 +505,38 @@ export const UserReturnChecklist: React.FC = () => {
                             }
                             className={`px-3 py-1 rounded-full text-xs font-bold border transition ${
                               isRusak
-                                ? 'bg-rose-100 text-rose-800 border-rose-300 shadow-2xs'
-                                : 'bg-white text-slate-500 border-[#ECEEF2]'
+                                ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                                : 'bg-white text-slate-600 border-[#ECEEF2] hover:bg-rose-50'
                             }`}
                           >
-                            ⚠️ RUSAK
+                            RUSAK
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMainRows((prev) =>
+                                prev.map((m, i) =>
+                                  i === idx
+                                    ? {
+                                        ...m,
+                                        returnCondition: 'HILANG',
+                                        returnNotes:
+                                          m.returnNotes ===
+                                          'Kondisi fisik utuh, sensor berfungsi normal'
+                                            ? ''
+                                            : m.returnNotes,
+                                      }
+                                    : m
+                                )
+                              )
+                            }
+                            className={`px-3 py-1 rounded-full text-xs font-bold border transition ${
+                              isHilang
+                                ? 'bg-slate-800 text-white border-slate-800 shadow-2xs'
+                                : 'bg-white text-slate-600 border-[#ECEEF2] hover:bg-slate-100'
+                            }`}
+                          >
+                            HILANG
                           </button>
                         </div>
                       </td>
@@ -516,21 +552,23 @@ export const UserReturnChecklist: React.FC = () => {
                             )
                           }
                           placeholder={
-                            isRusak
+                            isHilang
+                              ? 'Wajib isi kronologi kehilangan alat...'
+                              : isRusak
                               ? 'Wajib isi kronologi / rincian kerusakan alat...'
                               : 'Catatan kondisi kembali...'
                           }
                           className={`w-full text-xs rounded-lg px-3 py-1.5 border ${
-                            isRusak
+                            isIssue
                               ? 'bg-white border-rose-300 text-rose-900 font-medium'
                               : 'bg-slate-50 border-[#ECEEF2] text-slate-800'
                           }`}
                         />
-                        {isRusak && (
+                        {isIssue && (
                           <p className="text-[10px] text-rose-700 mt-1">
-                            Otomatis memperbarui kode <strong>{row.equipmentCode}</strong> menjadi{' '}
-                            <strong>RUSAK &amp; DALAM_PERBAIKAN</strong> setelah dikonfirmasi
-                            Admin.
+                            Otomatis mengunci unit <strong>{row.equipmentCode}</strong> di katalog
+                            master (<strong>{isHilang ? 'HILANG' : 'RUSAK / DALAM_PERBAIKAN'}</strong>)
+                            setelah dikonfirmasi Admin.
                           </p>
                         )}
                       </td>
@@ -714,15 +752,18 @@ export const UserReturnChecklist: React.FC = () => {
               <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
                 {mainDamagedCount} Rusak
               </span>
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-300">
+                {mainLostCount} Hilang
+              </span>
             </div>
             <span className="text-slate-300">|</span>
             <div className="flex items-center space-x-2">
-              <span className="font-bold text-slate-700">Alat Pendukung:</span>
+              <span className="font-bold text-slate-700">Alat Pendukung (Set):</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                {supportGoodSum} Unit Baik
+                {supportGoodSum} Set Baik
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
-                {supportDamagedSum} Unit Rusak/Hilang
+                {supportDamagedSum} Set Rusak/Hilang
               </span>
             </div>
           </div>

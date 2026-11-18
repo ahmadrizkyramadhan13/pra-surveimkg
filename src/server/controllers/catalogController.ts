@@ -58,6 +58,8 @@ export async function createMainEquipmentUnit(req: Request, res: Response) {
       bmnNumber,
       name,
       category,
+      division,
+      matra,
       photoUrl,
       condition,
       availability,
@@ -67,6 +69,8 @@ export async function createMainEquipmentUnit(req: Request, res: Response) {
       bmnNumber?: string | null;
       name?: string;
       category?: string;
+      division?: string;
+      matra?: string;
       photoUrl?: string;
       condition?: UnitCondition;
       availability?: UnitAvailability;
@@ -77,6 +81,18 @@ export async function createMainEquipmentUnit(req: Request, res: Response) {
       return res.status(400).json({
         error: 'Kode unik alat (equipmentCode), nama alat (name), dan kategori (category) wajib diisi.',
       });
+    }
+
+    const resolvedDivision = (division || 'METEOROLOGI').trim().toUpperCase();
+    const resolvedMatra = (matra || 'DARAT').trim().toUpperCase();
+    if (!['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'].includes(resolvedDivision)) {
+      return res.status(400).json({ error: 'Divisi harus METEOROLOGI, KLIMATOLOGI, atau GEOFISIKA.' });
+    }
+    if (!['DARAT', 'LAUT', 'UDARA'].includes(resolvedMatra)) {
+      return res.status(400).json({ error: 'Matra harus DARAT, LAUT, atau UDARA.' });
+    }
+    if (resolvedDivision === 'GEOFISIKA' && resolvedMatra === 'LAUT') {
+      return res.status(400).json({ error: 'Divisi GEOFISIKA hanya memiliki matra DARAT dan UDARA.' });
     }
 
     const code = equipmentCode.trim().toUpperCase();
@@ -95,10 +111,14 @@ export async function createMainEquipmentUnit(req: Request, res: Response) {
       : photoUrl?.trim() || '/images/catalog/vaisala-hmp155.svg';
 
     const resolvedCondition: UnitCondition =
-      condition === 'RUSAK' ? 'RUSAK' : 'BAIK';
+      condition === 'RUSAK' || condition === 'HILANG' ? condition : 'BAIK';
     const resolvedAvailability: UnitAvailability =
-      availability === 'DIPINJAM' || availability === 'DALAM_PERBAIKAN'
+      availability === 'DIPINJAM' ||
+      availability === 'DALAM_PERBAIKAN' ||
+      availability === 'HILANG'
         ? availability
+        : resolvedCondition === 'HILANG'
+        ? 'HILANG'
         : resolvedCondition === 'RUSAK'
         ? 'DALAM_PERBAIKAN'
         : 'TERSEDIA';
@@ -110,6 +130,8 @@ export async function createMainEquipmentUnit(req: Request, res: Response) {
           bmnNumber: bmnNumber && String(bmnNumber).trim() ? String(bmnNumber).trim() : null,
           name: name.trim(),
           category: category.trim(),
+          division: resolvedDivision,
+          matra: resolvedMatra,
           photoUrl: resolvedPhotoUrl,
           condition: resolvedCondition,
           availability: resolvedAvailability,
@@ -176,6 +198,8 @@ export async function updateMainEquipmentUnit(req: Request, res: Response) {
       bmnNumber,
       name,
       category,
+      division,
+      matra,
       photoUrl,
       condition,
       availability,
@@ -184,22 +208,33 @@ export async function updateMainEquipmentUnit(req: Request, res: Response) {
       bmnNumber?: string | null;
       name?: string;
       category?: string;
+      division?: string;
+      matra?: string;
       photoUrl?: string;
       condition?: UnitCondition;
       availability?: UnitAvailability;
       lastNotes?: string | null;
     };
 
+    const nextDivision = division ? division.trim().toUpperCase() : existing.division;
+    const nextMatra = matra ? matra.trim().toUpperCase() : existing.matra;
+    if (nextDivision === 'GEOFISIKA' && nextMatra === 'LAUT') {
+      return res.status(400).json({ error: 'Divisi GEOFISIKA hanya memiliki matra DARAT dan UDARA.' });
+    }
+
     const nextPhotoUrl = req.file
       ? `/images/catalog/${req.file.filename}`
       : photoUrl?.trim() || existing.photoUrl;
 
     const nextCondition: UnitCondition =
-      condition === 'BAIK' || condition === 'RUSAK' ? condition : existing.condition;
+      condition === 'BAIK' || condition === 'RUSAK' || condition === 'HILANG'
+        ? condition
+        : existing.condition;
     const nextAvailability: UnitAvailability =
       availability === 'TERSEDIA' ||
       availability === 'DIPINJAM' ||
-      availability === 'DALAM_PERBAIKAN'
+      availability === 'DALAM_PERBAIKAN' ||
+      availability === 'HILANG'
         ? availability
         : existing.availability;
 
@@ -209,6 +244,8 @@ export async function updateMainEquipmentUnit(req: Request, res: Response) {
         data: {
           name: name !== undefined ? name.trim() : existing.name,
           category: category !== undefined ? category.trim() : existing.category,
+          division: nextDivision,
+          matra: nextMatra,
           bmnNumber:
             bmnNumber !== undefined
               ? bmnNumber && String(bmnNumber).trim()
@@ -338,9 +375,10 @@ export async function createSupportEquipmentCatalog(req: Request, res: Response)
     const adminId = await resolveCatalogAdminId(req, res);
     if (!adminId) return;
 
-    const { name, unit, totalStock, availableQty, photoUrl } = req.body as {
+    const { name, unit, unitName, totalStock, availableQty, photoUrl } = req.body as {
       name?: string;
       unit?: string;
+      unitName?: string;
       totalStock?: number | string;
       availableQty?: number | string;
       photoUrl?: string;
@@ -386,7 +424,7 @@ export async function createSupportEquipmentCatalog(req: Request, res: Response)
       const catalog = await tx.supportEquipmentCatalog.create({
         data: {
           name: name.trim(),
-          unit: unit?.trim() || 'Unit',
+          unit: (unitName || unit)?.trim() || 'Set',
           totalStock: total,
           availableQty: available,
           photoUrl: resolvedPhotoUrl,

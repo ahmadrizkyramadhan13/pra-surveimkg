@@ -3,7 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import SurveyWizardHeader from '../../components/SurveyWizardHeader';
-import { Survey } from '../../types/domain';
+import { DocumentType, parseSurveyMatras, Survey } from '../../types/domain';
+
+const DOC_LABELS: Array<{ docType: DocumentType; label: string; required: boolean }> = [
+  { docType: 'APPROVAL_LETTER', label: '1. Surat Persetujuan Unit (Approval)', required: true },
+  { docType: 'BMN_EXIT_PERMIT', label: '2. Surat Izin Keluar Barang BMN', required: true },
+  {
+    docType: 'REQUEST_LETTER',
+    label: '3. Surat Permintaan Survei / Peminjaman Alat',
+    required: false,
+  },
+  { docType: 'PKS_DOCUMENT', label: '4. Dokumen PKS (Perjanjian Kerja Sama)', required: false },
+];
 
 export const Step4ReviewSubmit: React.FC = () => {
   const { surveyCode = 'SRV-2026-001' } = useParams<{ surveyCode: string }>();
@@ -32,21 +43,18 @@ export const Step4ReviewSubmit: React.FC = () => {
 
   const approvalDoc = documents.find((d) => d.docType === 'APPROVAL_LETTER');
   const bmnDoc = documents.find((d) => d.docType === 'BMN_EXIT_PERMIT');
-  const uploadedDocsCount =
+  const mandatoryUploadedCount =
     (approvalDoc?.isUploaded ? 1 : 0) + (bmnDoc?.isUploaded ? 1 : 0);
 
-  const allMainLolos =
-    mainItems.length > 0 && mainItems.every((m) => m.preTestStatus === 'LOLOS');
-  const allSupportSiap =
-    supportItems.every((s) => s.preCheckStatus === 'SIAP');
+  const allMainLolos = mainItems.every((m) => m.preTestStatus === 'LOLOS');
+  const allSupportSiap = supportItems.every((s) => s.preCheckStatus === 'SIAP');
   const hasAnyEquipment = mainItems.length > 0 || supportItems.length > 0;
-  const allEquipmentReady =
-    hasAnyEquipment &&
-    mainItems.every((m) => m.preTestStatus === 'LOLOS') &&
-    allSupportSiap;
-  const isReadyToSubmit = allEquipmentReady && uploadedDocsCount === 2;
+  const allEquipmentReady = hasAnyEquipment && allMainLolos && allSupportSiap;
+  const isReadyToSubmit = allEquipmentReady && mandatoryUploadedCount === 2;
 
-  const formatDate = (iso?: string) => {
+  const surveyMatras = parseSurveyMatras(survey?.matras);
+
+  const formatDate = (iso?: string | null) => {
     if (!iso) return '-';
     return new Date(iso).toLocaleDateString('id-ID', {
       day: '2-digit',
@@ -112,7 +120,7 @@ export const Step4ReviewSubmit: React.FC = () => {
           </div>
         )}
 
-        {/* BEGIN: Validation Banner */}
+        {/* Validation Banner */}
         <section
           className={`rounded-2xl p-4 shadow-sm border ${
             isReadyToSubmit
@@ -123,11 +131,11 @@ export const Step4ReviewSubmit: React.FC = () => {
         >
           <div className="flex items-start gap-3.5">
             <div
-              className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 ${
+              className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 font-bold ${
                 isReadyToSubmit ? 'bg-emerald-500' : 'bg-amber-500'
               }`}
             >
-              {isReadyToSubmit ? '✓' : '⚠️'}
+              {isReadyToSubmit ? '✓' : '!'}
             </div>
             <div className="flex-1">
               <h3
@@ -136,8 +144,8 @@ export const Step4ReviewSubmit: React.FC = () => {
                 }`}
               >
                 {isReadyToSubmit
-                  ? '✓ Syarat Pengajuan Terpenuhi: 100% Peralatan Lolos Uji Kesiapan & 2 Dokumen Lengkap'
-                  : '⚠️ Beberapa Syarat Pengajuan Belum Lengkap'}
+                  ? 'Syarat Pengajuan Terpenuhi: 100% Peralatan Lolos Uji & 2 Surat Wajib Terunggah'
+                  : 'Beberapa Syarat Pengajuan Belum Lengkap'}
               </h3>
               <p
                 className={`text-xs mt-1 leading-relaxed ${
@@ -145,19 +153,18 @@ export const Step4ReviewSubmit: React.FC = () => {
                 }`}
               >
                 {isReadyToSubmit
-                  ? `100% peralatan telah lolos uji kesiapan (${mainItems.length} Alat Utama Lolos & ${supportItems.length} Alat Pendukung Siap) dan 2 Dokumen Surat resmi telah terunggah (isUploaded: true). Tiket siap diajukan ke Admin.`
-                  : `Status Surat: ${uploadedDocsCount}/2 terunggah. Status Alat Utama Lolos: ${
-                      allMainLolos ? 'Ya' : 'Belum'
-                    }. Pastikan seluruh syarat terpenuhi.`}
+                  ? `Seluruh peralatan siap (${mainItems.length} Alat Utama Lolos & ${supportItems.length} Paket Pendukung Siap) dan 2 Dokumen Wajib telah terunggah. Tiket siap diajukan ke Admin.`
+                  : `Status Surat Wajib: ${mandatoryUploadedCount}/2 terunggah. Status Peralatan Siap: ${
+                      allEquipmentReady ? 'Ya' : 'Belum Lengkap'
+                    }. Pastikan kedua surat wajib terunggah di Langkah 2 dan seluruh alat lolos di Langkah 3.`}
               </p>
             </div>
           </div>
         </section>
-        {/* END: Validation Banner */}
 
-        {/* BEGIN: TwoColumnSummarySection (Card 1 & Card 2) */}
+        {/* TwoColumnSummarySection */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Card 1: Identitas Survei & Jadwal Rencana */}
+          {/* Card 1: Identitas Survei, Divisi & Matra, Wilayah, Jadwal, Personel */}
           <div
             className="bg-white rounded-2xl border border-[#ECEEF2] p-5 shadow-sm flex flex-col justify-between"
             data-purpose="survey-team-summary"
@@ -170,16 +177,19 @@ export const Step4ReviewSubmit: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-800">
-                      Identitas Survei &amp; Jadwal Rencana
+                      Identitas, Divisi, Wilayah &amp; Tim
                     </h3>
                     <p className="text-[11px] text-slate-400">
-                      Ringkasan Lokasi, Jadwal &amp; Tim Lapangan
+                      Ringkasan Data Langkah 1
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-[#ECEEF2]">
-                  Langkah 1
-                </span>
+                <Link
+                  to={`/surveys/${surveyCode}/step1`}
+                  className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-[#ECEEF2]"
+                >
+                  Edit Langkah 1
+                </Link>
               </div>
 
               <div className="space-y-3 py-3 border-b border-[#ECEEF2] text-xs">
@@ -190,22 +200,51 @@ export const Step4ReviewSubmit: React.FC = () => {
                   <p className="font-bold text-slate-900 text-sm mt-0.5">
                     {survey?.surveyCode || surveyCode}
                   </p>
-                  <p className="text-xs text-slate-700 font-medium">
-                    {survey?.title || 'Kalibrasi & Interkomparasi Sensor AWS Kemayoran'}
-                  </p>
+                  <p className="text-xs text-slate-700 font-medium">{survey?.title}</p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Divisi: {survey?.division || 'METEOROLOGI'}
+                    </span>
+                    {surveyMatras.map((m) => (
+                      <span
+                        key={m}
+                        className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      >
+                        Matra: {m}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                    STASIUN &amp; KOORDINAT
+                    WILAYAH ADMINISTRATIF &amp; KOORDINAT
                   </span>
-                  <p className="font-bold text-slate-800 mt-0.5">
-                    {survey?.stationCode || 'LOKASI MANDIRI'}{' '}
-                    {survey?.station?.wmoId ? `(${survey.station.wmoId})` : ''}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1 text-[11px]">
+                    <div className="bg-slate-50 p-2 rounded-lg border border-[#ECEEF2]">
+                      <span className="text-slate-400 block text-[9px] uppercase">Provinsi</span>
+                      <strong className="text-slate-800">{survey?.province || '-'}</strong>
+                    </div>
+                    <div className="bg-slate-50 p-2 rounded-lg border border-[#ECEEF2]">
+                      <span className="text-slate-400 block text-[9px] uppercase">
+                        Kota / Kabupaten
+                      </span>
+                      <strong className="text-slate-800">{survey?.city || '-'}</strong>
+                    </div>
+                    <div className="bg-slate-50 p-2 rounded-lg border border-[#ECEEF2]">
+                      <span className="text-slate-400 block text-[9px] uppercase">Kecamatan</span>
+                      <strong className="text-slate-800">{survey?.district || '-'}</strong>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-700 mt-1.5">
+                    <strong>Detail Lokasi:</strong>{' '}
+                    {survey?.locationDetail || survey?.locationName}
                   </p>
-                  <p className="text-[11px] text-slate-600">
-                    {survey?.locationName} ({survey?.latitude}, {survey?.longitude})
+                  <p className="text-[11px] font-mono text-slate-500 mt-0.5">
+                    Koordinat: ({survey?.latitude}, {survey?.longitude})
                   </p>
                 </div>
+
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                     JADWAL RENCANA OPERASIONAL
@@ -225,7 +264,7 @@ export const Step4ReviewSubmit: React.FC = () => {
               {/* Team Composition */}
               <div className="pt-3">
                 <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-2">
-                  KOMPOSISI TIM LAPANGAN
+                  KOMPOSISI PERSONEL TIM ({(survey?.teamMembers?.length || 0) + 1} Orang)
                 </span>
                 <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2.5">
@@ -234,10 +273,10 @@ export const Step4ReviewSubmit: React.FC = () => {
                     </div>
                     <div>
                       <h5 className="text-xs font-bold text-slate-900">
-                        {survey?.leaderName || 'Budi Santoso, S.Tr.'}
+                        {survey?.leaderName || '-'}
                       </h5>
                       <p className="text-[10px] text-slate-500 font-mono">
-                        NIP: {survey?.leaderNip || '199104102015031004'}
+                        NIP: {survey?.leaderNip || '-'} • Instansi: BMKG
                       </p>
                     </div>
                   </div>
@@ -245,31 +284,31 @@ export const Step4ReviewSubmit: React.FC = () => {
                     KETUA TIM
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {(survey?.teamMembers || []).map((m, idx) => (
                     <div
                       key={idx}
-                      className="p-2 rounded-lg bg-slate-50 border border-[#ECEEF2]"
+                      className="p-2.5 rounded-lg bg-slate-50 border border-[#ECEEF2] space-y-0.5"
                     >
-                      <p className="font-bold text-slate-800 text-[11px] truncate">
-                        {m.memberName}
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="font-bold text-slate-800 text-[11px] truncate">
+                          {m.memberName}
+                        </p>
+                        <span className="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold border border-indigo-200 shrink-0">
+                          {m.institution || 'BMKG'}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-mono">
+                        NIP: {m.memberNip || '- (Non-NIP)'} • {m.roleInTeam}
                       </p>
-                      <p className="text-[10px] text-slate-400 font-mono">{m.memberNip}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-
-            <div className="pt-3 mt-3 border-t border-[#ECEEF2] flex items-center justify-between text-[11px] text-slate-500">
-              <span>Data Geospasial &amp; Tim Terverifikasi</span>
-              <span className="flex items-center gap-1 font-semibold text-emerald-600">
-                ✓ {(survey?.teamMembers?.length || 0) + 1} Personel Siap
-              </span>
-            </div>
           </div>
 
-          {/* Card 2: Dokumen Surat Terunggah (2 Slot: isUploaded: true) */}
+          {/* Card 2: Status 4 Dokumen Surat (2 Wajib + 2 Opsional) */}
           <div
             className="bg-white rounded-2xl border border-[#ECEEF2] p-5 shadow-sm flex flex-col justify-between"
             data-purpose="document-compliance-summary"
@@ -282,93 +321,103 @@ export const Step4ReviewSubmit: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-800">
-                      Dokumen Surat Terunggah (2 Slot)
+                      Status 4 Dokumen Surat (2 Wajib + 2 Opsional)
                     </h3>
                     <p className="text-[11px] text-emerald-600 font-medium">
-                      {uploadedDocsCount} dari 2 Persyaratan Terpenuhi ({uploadedDocsCount * 50}%
-                      Lengkap)
+                      Surat Wajib: {mandatoryUploadedCount} / 2 Terunggah
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Langkah 2
-                </span>
+                <Link
+                  to={`/surveys/${surveyCode}/step2`}
+                  className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
+                >
+                  Edit Langkah 2
+                </Link>
               </div>
 
               <div className="pt-3 pb-3 border-b border-[#ECEEF2]">
                 <div className="flex justify-between text-xs font-bold mb-1.5">
                   <span className="text-slate-500 uppercase text-[10px] tracking-wider">
-                    STATUS KELENGKAPAN BERKAS
+                    KELENGKAPAN SURAT WAJIB
                   </span>
                   <span className="text-emerald-600">
-                    {uploadedDocsCount} / 2 Terunggah ({uploadedDocsCount * 50}%)
+                    {mandatoryUploadedCount} / 2 Terunggah ({mandatoryUploadedCount * 50}%)
                   </span>
                 </div>
                 <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden flex">
                   <div
                     className="bg-emerald-500 h-2 rounded-full"
-                    style={{ width: `${uploadedDocsCount * 50}%` }}
+                    style={{ width: `${mandatoryUploadedCount * 50}%` }}
                   />
                 </div>
               </div>
 
-              <div className="space-y-3 pt-3">
-                {/* Slot 1: Surat Persetujuan Unit */}
-                <div className="p-3 rounded-xl border border-emerald-200/90 bg-emerald-50/30 flex items-center justify-between">
-                  <div>
-                    <h5 className="text-xs font-bold text-slate-800">
-                      1. Surat Persetujuan Unit (APPROVAL_LETTER)
-                    </h5>
-                    <p className="text-[11px] text-slate-500 font-mono">
-                      No: {approvalDoc?.documentNumber || 'SP.04/BMKG/II/2026'}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                      approvalDoc?.isUploaded
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200'
-                    }`}
-                  >
-                    {approvalDoc?.isUploaded ? '✓ isUploaded: true' : 'Belum Diunggah'}
-                  </span>
-                </div>
-
-                {/* Slot 2: Surat Izin Keluar BMN / Surat Jalan */}
-                <div className="p-3 rounded-xl border border-emerald-200/90 bg-emerald-50/30 flex items-center justify-between">
-                  <div>
-                    <h5 className="text-xs font-bold text-slate-800">
-                      2. Surat Izin Keluar BMN / Surat Jalan (BMN_EXIT_PERMIT)
-                    </h5>
-                    <p className="text-[11px] text-slate-500 font-mono">
-                      No: {bmnDoc?.documentNumber || '408/BMN/LOG/II/2026'}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                      bmnDoc?.isUploaded
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200'
-                    }`}
-                  >
-                    {bmnDoc?.isUploaded ? '✓ isUploaded: true' : 'Belum Diunggah'}
-                  </span>
-                </div>
+              <div className="space-y-2.5 pt-3">
+                {DOC_LABELS.map((item) => {
+                  const doc = documents.find((d) => d.docType === item.docType);
+                  const isUploaded = Boolean(doc?.isUploaded && doc?.fileUrl);
+                  return (
+                    <div
+                      key={item.docType}
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                        isUploaded
+                          ? 'border-emerald-200 bg-emerald-50/30'
+                          : item.required
+                          ? 'border-rose-200 bg-rose-50/30'
+                          : 'border-slate-200 bg-slate-50/50'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h5 className="text-xs font-bold text-slate-800">{item.label}</h5>
+                          <span
+                            className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
+                              item.required
+                                ? 'bg-rose-100 text-rose-700'
+                                : 'bg-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {item.required ? 'WAJIB' : 'OPSIONAL'}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 font-mono truncate">
+                          No: {doc?.documentNumber || '-'}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                          isUploaded
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : item.required
+                            ? 'bg-rose-100 text-rose-700 border-rose-200'
+                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                        }`}
+                      >
+                        {isUploaded
+                          ? 'Terunggah'
+                          : item.required
+                          ? 'Belum Diunggah'
+                          : 'Tidak Diunggah'}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             <div className="pt-3 mt-3 border-t border-[#ECEEF2] flex items-center justify-between text-[11px] text-slate-500">
-              <span>Diunggah oleh USER &amp; menunggu verifikasi ADMIN</span>
-              <span className="flex items-center gap-1.5 font-semibold text-emerald-600">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                {uploadedDocsCount === 2 ? 'Semua Berkas Lengkap' : 'Perlu Dilengkapi'}
+              <span>Diunggah oleh USER &amp; diverifikasi ADMIN</span>
+              <span className="font-semibold text-emerald-600">
+                {mandatoryUploadedCount === 2
+                  ? 'Berkas Wajib Lengkap'
+                  : 'Lengkapi 2 Surat Wajib'}
               </span>
             </div>
           </div>
         </div>
-        {/* END: TwoColumnSummarySection */}
 
-        {/* BEGIN: Card 3: Rekapitulasi Alat Siap Berangkat */}
+        {/* Card 3: Rekapitulasi Alat Siap Berangkat */}
         <section
           className="bg-white rounded-2xl border border-[#ECEEF2] overflow-hidden shadow-sm"
           data-purpose="equipment-test-results-table"
@@ -376,10 +425,11 @@ export const Step4ReviewSubmit: React.FC = () => {
           <div className="p-5 border-b border-[#ECEEF2] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 leading-snug">
-                Card 3: Rekapitulasi Alat Siap Berangkat
+                Card 3: Rekapitulasi Hasil Uji Alat Siap Berangkat
               </h3>
               <p className="text-xs text-slate-500">
-                Daftar peralatan utama dan pendukung yang telah diuji pada Langkah 3
+                Daftar Alat Utama (termasuk No. BMN &amp; tanggal uji fungsi) dan Paket Set Alat
+                Pendukung.
               </p>
             </div>
             <div className="flex items-center flex-wrap gap-2 text-xs">
@@ -387,7 +437,7 @@ export const Step4ReviewSubmit: React.FC = () => {
                 {mainItems.length} Alat Utama
               </span>
               <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
-                {supportItems.length} Alat Pendukung
+                {supportItems.length} Paket Pendukung (Set)
               </span>
             </div>
           </div>
@@ -397,12 +447,11 @@ export const Step4ReviewSubmit: React.FC = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 uppercase font-semibold text-[10px] tracking-wider">
                   <th className="py-3 px-4 w-12 text-center">NO</th>
-                  <th className="py-3 px-4">KODE &amp; NAMA INSTRUMEN / PERALATAN</th>
-                  <th className="py-3 px-4">KATEGORI</th>
-                  <th className="py-3 px-4">CATATAN HASIL DIAGNOSTIK</th>
+                  <th className="py-3 px-4">KODE, NAMA &amp; NO. BMN</th>
+                  <th className="py-3 px-4">MATRA / KATEGORI</th>
+                  <th className="py-3 px-4">TGL UJI &amp; KETERANGAN</th>
                   <th className="py-3 px-4 text-center">STATUS UJI</th>
                   <th className="py-3 px-4 text-center">QTY</th>
-                  <th className="py-3 px-4 text-center">KEPUTUSAN BAWA</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ECEEF2] text-slate-700">
@@ -413,32 +462,38 @@ export const Step4ReviewSubmit: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-bold text-slate-900">
-                        {m.mainUnit.equipmentCode} ({m.mainUnit.name})
+                        {m.mainUnit.equipmentCode} — {m.mainUnit.name}
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono">
-                        Alat Utama • BMN: {m.mainUnit.bmnNumber || '- (Opsional)'}
+                      <div className="text-[11px] text-slate-500 font-mono">
+                        No. BMN: {m.mainUnit.bmnNumber || '- (Opsional)'}
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium text-[10px]">
-                        Alat Utama
+                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-[10px]">
+                        {m.mainUnit.matra || 'DARAT'} • Utama
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
-                      {m.preTestNotes || 'Lolos pengecekan fungsi laboratorium'}
+                    <td className="py-3 px-4 text-[11px] text-slate-600">
+                      <div className="font-mono text-[10px] text-slate-400">
+                        Tgl Uji: {formatDate(m.testedAt)}
+                      </div>
+                      <div>{m.preTestNotes || 'Lolos pengecekan fungsi laboratorium'}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        ✓ {m.preTestStatus}
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                          m.preTestStatus === 'LOLOS'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : m.preTestStatus === 'TERKENDALA'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {m.preTestStatus}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-center font-bold font-mono text-slate-800">
                       1 Unit
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        DIBAWA
-                      </span>
                     </td>
                   </tr>
                 ))}
@@ -451,7 +506,7 @@ export const Step4ReviewSubmit: React.FC = () => {
                     <td className="py-3 px-4">
                       <div className="font-bold text-slate-900">{s.supportCatalog.name}</div>
                       <div className="text-[11px] text-slate-400 font-mono">
-                        Alat Pendukung • Perkakas Lapangan
+                        Alat Pendukung (Tanpa BMN)
                       </div>
                     </td>
                     <td className="py-3 px-4">
@@ -459,21 +514,16 @@ export const Step4ReviewSubmit: React.FC = () => {
                         Alat Pendukung
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
-                      {s.preCheckNotes || 'Jumlah fisik perkakas lengkap'}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                        ✓ {s.preCheckStatus}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center font-bold font-mono text-slate-800">
-                      {s.qtyBrought} {s.supportCatalog.unit}
+                    <td className="py-3 px-4 text-[11px] text-slate-600">
+                      {s.preCheckNotes || 'Paket Set lengkap siap dibawa'}
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        DIBAWA
+                        {s.preCheckStatus}
                       </span>
+                    </td>
+                    <td className="py-3 px-4 text-center font-bold font-mono text-slate-800">
+                      {s.qtyBrought} {s.supportCatalog.unit || 'Set'}
                     </td>
                   </tr>
                 ))}
@@ -481,16 +531,12 @@ export const Step4ReviewSubmit: React.FC = () => {
             </table>
           </div>
         </section>
-        {/* END: Card 3 */}
 
-        {/* BEGIN: Section Prominent Primary Action */}
+        {/* Prominent Primary Action */}
         <section
           className="bg-white rounded-2xl border border-[#ECEEF2] p-6 shadow-sm flex flex-col items-center text-center space-y-4"
           data-purpose="survey-final-submission"
         >
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-[#434ce8] flex items-center justify-center text-2xl shadow-xs">
-            🚀
-          </div>
           <div className="max-w-xl">
             <h3 className="text-base font-bold text-slate-900">
               Siap untuk Mengajukan Tiket ke Verifikasi Admin?
@@ -498,29 +544,31 @@ export const Step4ReviewSubmit: React.FC = () => {
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               Setelah diajukan, status tiket berubah menjadi{' '}
               <strong className="text-slate-800 font-mono">WAITING_ADMIN_VERIFY</strong> dan Admin
-              akan memeriksa keabsahan surat serta menjalankan transaksi kunci stok sebelum tim
-              berangkat.
+              akan memverifikasi 2 surat wajib serta melakukan persetujuan keberangkatan.
             </p>
           </div>
           <div className="w-full max-w-md pt-2">
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || !isReadyToSubmit}
               onClick={handleFinalSubmit}
-              className="w-full bg-[#434ce8] hover:bg-[#3940cf] text-white py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition cursor-pointer"
+              className={`w-full py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5 shadow-md transition ${
+                isReadyToSubmit
+                  ? 'bg-[#434ce8] hover:bg-[#3940cf] text-white cursor-pointer'
+                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+              }`}
             >
-              <span>🚀</span>
               <span>
                 {submitting
                   ? 'Mengajukan Tiket ke Admin...'
-                  : 'Ajukan Verifikasi ke Admin (Ubah Status ke WAITING_ADMIN_VERIFY)'}
+                  : isReadyToSubmit
+                  ? 'Ajukan ke Admin (WAITING_ADMIN_VERIFY)'
+                  : 'Lengkapi 2 Surat Wajib & 100% Uji Alat untuk Mengajukan'}
               </span>
             </button>
           </div>
         </section>
-        {/* END: Section Prominent Primary Action */}
 
-        {/* BEGIN: StickyFooterFormActions */}
         <footer
           className="pt-2 pb-10 flex items-center justify-between"
           data-purpose="survey-step-footer-actions"
@@ -540,7 +588,6 @@ export const Step4ReviewSubmit: React.FC = () => {
             </Link>
           </div>
         </footer>
-        {/* END: StickyFooterFormActions */}
       </main>
     </div>
   );

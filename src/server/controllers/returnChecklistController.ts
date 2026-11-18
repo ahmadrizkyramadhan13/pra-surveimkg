@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { UnitCondition } from '@prisma/client';
+import { ReturnCondition } from '@prisma/client';
 import { prisma } from '../prisma';
 import { recordAuditLog } from '../services/auditService';
 import { findSurveyByIdOrCode } from './surveyController';
@@ -16,7 +16,7 @@ interface MainReturnInput {
   id?: number;
   mainUnitId?: number;
   equipmentCode?: string;
-  returnCondition?: UnitCondition;
+  returnCondition?: ReturnCondition;
   returnNotes?: string | null;
 }
 
@@ -99,7 +99,7 @@ export async function submitUserReturnChecklist(req: Request, res: Response) {
     const mainUpdates: Array<{
       surveyMainItemId: number;
       equipmentCode: string;
-      returnCondition: UnitCondition;
+      returnCondition: ReturnCondition;
       returnNotes: string | null;
     }> = [];
 
@@ -118,18 +118,25 @@ export async function submitUserReturnChecklist(req: Request, res: Response) {
         });
       }
 
-      if (inputItem.returnCondition !== 'BAIK' && inputItem.returnCondition !== 'RUSAK') {
+      if (
+        inputItem.returnCondition !== 'BAIK' &&
+        inputItem.returnCondition !== 'RUSAK' &&
+        inputItem.returnCondition !== 'HILANG'
+      ) {
         return res.status(400).json({
-          error: `Kondisi kembali (returnCondition) untuk Alat Utama ${dbItem.mainUnit.equipmentCode} wajib bernilai BAIK atau RUSAK.`,
+          error: `Kondisi kembali (returnCondition) untuk Alat Utama ${dbItem.mainUnit.equipmentCode} wajib bernilai BAIK, RUSAK, atau HILANG.`,
         });
       }
 
       const trimmedNotes = inputItem.returnNotes ? String(inputItem.returnNotes).trim() : '';
 
-      // Aturan Emas #8: Jika RUSAK, returnNotes wajib diisi
-      if (inputItem.returnCondition === 'RUSAK' && !trimmedNotes) {
+      // Aturan Emas #8: Jika RUSAK atau HILANG, returnNotes wajib diisi
+      if (
+        (inputItem.returnCondition === 'RUSAK' || inputItem.returnCondition === 'HILANG') &&
+        !trimmedNotes
+      ) {
         return res.status(400).json({
-          error: `Catatan kondisi kembali (returnNotes) wajib diisi untuk Alat Utama ${dbItem.mainUnit.equipmentCode} yang berstatus RUSAK.`,
+          error: `Catatan kondisi kembali (returnNotes) wajib diisi untuk Alat Utama ${dbItem.mainUnit.equipmentCode} yang berstatus ${inputItem.returnCondition}.`,
         });
       }
 
@@ -343,6 +350,15 @@ export async function confirmReturnByAdmin(req: Request, res: Response) {
               condition: 'BAIK',
               availability: 'TERSEDIA',
               lastNotes: item.returnNotes ?? item.mainUnit.lastNotes,
+            },
+          });
+        } else if (condition === 'HILANG') {
+          await tx.mainEquipmentUnit.update({
+            where: { id: item.mainUnitId },
+            data: {
+              condition: 'HILANG',
+              availability: 'HILANG',
+              lastNotes: item.returnNotes ?? 'Hilang saat bertugas di survei lapangan.',
             },
           });
         } else {

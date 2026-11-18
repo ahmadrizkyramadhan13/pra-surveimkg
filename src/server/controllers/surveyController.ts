@@ -112,9 +112,89 @@ export async function getSurveyDetail(req: Request, res: Response) {
   }
 }
 
+const VALID_DIVISIONS = ['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'] as const;
+type DivisionValue = (typeof VALID_DIVISIONS)[number];
+
+const VALID_MATRAS_BY_DIVISION: Record<DivisionValue, string[]> = {
+  METEOROLOGI: ['DARAT', 'LAUT', 'UDARA'],
+  KLIMATOLOGI: ['DARAT', 'LAUT', 'UDARA'],
+  GEOFISIKA: ['DARAT', 'UDARA'],
+};
+
+const ALL_DOC_TYPES: DocumentType[] = [
+  DocumentType.APPROVAL_LETTER,
+  DocumentType.BMN_EXIT_PERMIT,
+  DocumentType.REQUEST_LETTER,
+  DocumentType.PKS_DOCUMENT,
+];
+
+function isValidDocumentType(val: unknown): val is DocumentType {
+  return (
+    val === 'APPROVAL_LETTER' ||
+    val === 'BMN_EXIT_PERMIT' ||
+    val === 'REQUEST_LETTER' ||
+    val === 'PKS_DOCUMENT'
+  );
+}
+
+function parseAndValidateDivisionMatras(
+  rawDivision?: string,
+  rawMatras?: string | string[]
+): { division: DivisionValue; matras: string[]; error?: string } {
+  const divUpper = (rawDivision || 'METEOROLOGI').trim().toUpperCase();
+  if (!VALID_DIVISIONS.includes(divUpper as DivisionValue)) {
+    return {
+      division: 'METEOROLOGI',
+      matras: ['DARAT'],
+      error: 'Divisi wajib bernilai METEOROLOGI, KLIMATOLOGI, atau GEOFISIKA.',
+    };
+  }
+  const division = divUpper as DivisionValue;
+  const allowedMatras = VALID_MATRAS_BY_DIVISION[division];
+
+  let parsedList: string[] = [];
+  if (Array.isArray(rawMatras)) {
+    parsedList = rawMatras.map((m) => String(m).trim().toUpperCase()).filter(Boolean);
+  } else if (typeof rawMatras === 'string' && rawMatras.trim()) {
+    try {
+      const jsonVal = JSON.parse(rawMatras);
+      if (Array.isArray(jsonVal)) {
+        parsedList = jsonVal.map((m) => String(m).trim().toUpperCase()).filter(Boolean);
+      } else {
+        parsedList = rawMatras.split(',').map((m) => m.trim().toUpperCase()).filter(Boolean);
+      }
+    } catch {
+      parsedList = rawMatras.split(',').map((m) => m.trim().toUpperCase()).filter(Boolean);
+    }
+  } else {
+    parsedList = ['DARAT'];
+  }
+
+  const invalidForDiv = parsedList.filter((m) => !allowedMatras.includes(m));
+  if (invalidForDiv.length > 0) {
+    return {
+      division,
+      matras: allowedMatras,
+      error: `Matra ${invalidForDiv.join(', ')} tidak tersedia untuk divisi ${division} (pilihan valid: ${allowedMatras.join(', ')}).`,
+    };
+  }
+
+  const uniqueMatras = Array.from(new Set(parsedList));
+  if (uniqueMatras.length === 0) {
+    return {
+      division,
+      matras: ['DARAT'],
+      error: 'Minimal satu matra (DARAT/LAUT/UDARA) wajib dipilih.',
+    };
+  }
+
+  return { division, matras: uniqueMatras };
+}
+
 interface TeamMemberInput {
   memberName: string;
-  memberNip: string;
+  memberNip?: string | null;
+  institution?: string | null;
   roleInTeam?: string;
 }
 
@@ -123,7 +203,13 @@ export async function createSurveyStep1(req: Request, res: Response) {
     const {
       surveyCode: requestedCode,
       title,
+      division: rawDivision,
+      matras: rawMatras,
       stationCode,
+      province,
+      city,
+      district,
+      locationDetail,
       locationName,
       latitude,
       longitude,
@@ -135,7 +221,13 @@ export async function createSurveyStep1(req: Request, res: Response) {
     } = req.body as {
       surveyCode?: string;
       title?: string;
+      division?: string;
+      matras?: string | string[];
       stationCode?: string | null;
+      province?: string | null;
+      city?: string | null;
+      district?: string | null;
+      locationDetail?: string | null;
       locationName?: string;
       latitude?: number | string;
       longitude?: number | string;
@@ -146,12 +238,28 @@ export async function createSurveyStep1(req: Request, res: Response) {
       teamMembers?: TeamMemberInput[];
     };
 
+    const divCheck = parseAndValidateDivisionMatras(rawDivision, rawMatras);
+    if (divCheck.error) {
+      return res.status(400).json({ error: divCheck.error });
+    }
+
     const lat = Number(latitude);
     const lng = Number(longitude);
 
+    const resolvedLocationDetail = locationDetail?.trim() || null;
+    const resolvedProvince = province?.trim() || null;
+    const resolvedCity = city?.trim() || null;
+    const resolvedDistrict = district?.trim() || null;
+
+    const computedLocationName =
+      locationName?.trim() ||
+      [resolvedLocationDetail, resolvedDistrict, resolvedCity, resolvedProvince]
+        .filter(Boolean)
+        .join(', ');
+
     if (
       !title?.trim() ||
-      !locationName?.trim() ||
+      !computedLocationName ||
       Number.isNaN(lat) ||
       Number.isNaN(lng) ||
       !leaderName?.trim() ||
@@ -161,7 +269,7 @@ export async function createSurveyStep1(req: Request, res: Response) {
     ) {
       return res.status(400).json({
         error:
-          'Nama kegiatan, lokasi, koordinat (latitude & longitude), jadwal rencana, serta Nama & NIP Ketua Tim wajib diisi.',
+          'Nama kegiatan, wilayah/lokasi survei, koordinat (latitude & longitude), jadwal rencana, serta Nama & NIP Ketua Tim wajib diisi.',
       });
     }
 
@@ -195,8 +303,9 @@ export async function createSurveyStep1(req: Request, res: Response) {
 
     const surveyCode = requestedCode?.trim() || (await generateNextSurveyCode(2026));
 
+    // NIP anggota bersifat opsional/nullable; instansi default "BMKG"; tanpa batas jumlah anggota
     const validMembers = (Array.isArray(teamMembers) ? teamMembers : []).filter(
-      (m) => m && m.memberName?.trim() && m.memberNip?.trim()
+      (m) => m && m.memberName?.trim()
     );
 
     const created = await prisma.$transaction(async (tx) => {
@@ -204,10 +313,16 @@ export async function createSurveyStep1(req: Request, res: Response) {
         data: {
           surveyCode,
           title: title.trim(),
+          division: divCheck.division,
+          matras: JSON.stringify(divCheck.matras),
           status: 'DRAFT',
           stationId,
           stationCode: resolvedStationCode,
-          locationName: locationName.trim(),
+          province: resolvedProvince,
+          city: resolvedCity,
+          district: resolvedDistrict,
+          locationDetail: resolvedLocationDetail,
+          locationName: computedLocationName,
           latitude: lat,
           longitude: lng,
           plannedDeparture: depDate,
@@ -218,8 +333,17 @@ export async function createSurveyStep1(req: Request, res: Response) {
           teamMembers: {
             create: validMembers.map((m) => ({
               memberName: m.memberName.trim(),
-              memberNip: m.memberNip.trim(),
+              memberNip: m.memberNip?.trim() || null,
+              institution: m.institution?.trim() || 'BMKG',
               roleInTeam: m.roleInTeam?.trim() || 'Anggota Tim',
+            })),
+          },
+          documents: {
+            create: ALL_DOC_TYPES.map((docType) => ({
+              docType,
+              isUploaded: false,
+              isVerified: false,
+              fileUrl: null,
             })),
           },
         },
@@ -239,6 +363,11 @@ export async function createSurveyStep1(req: Request, res: Response) {
           afterJson: {
             surveyCode: newSurvey.surveyCode,
             title: newSurvey.title,
+            division: newSurvey.division,
+            matras: newSurvey.matras,
+            province: newSurvey.province,
+            city: newSurvey.city,
+            district: newSurvey.district,
             locationName: newSurvey.locationName,
             latitude: newSurvey.latitude,
             longitude: newSurvey.longitude,
@@ -253,7 +382,7 @@ export async function createSurveyStep1(req: Request, res: Response) {
     });
 
     return res.status(201).json({
-      message: 'Langkah 1 (Lokasi, Jadwal & Tim) berhasil disimpan sebagai DRAFT.',
+      message: 'Langkah 1 (Divisi, Matra, Lokasi, Jadwal & Tim) berhasil disimpan sebagai DRAFT.',
       survey: created,
     });
   } catch (error) {
@@ -276,7 +405,13 @@ export async function updateSurveyStep1(req: Request, res: Response) {
 
     const {
       title,
+      division: rawDivision,
+      matras: rawMatras,
       stationCode,
+      province,
+      city,
+      district,
+      locationDetail,
       locationName,
       latitude,
       longitude,
@@ -287,7 +422,13 @@ export async function updateSurveyStep1(req: Request, res: Response) {
       teamMembers,
     } = req.body as {
       title?: string;
+      division?: string;
+      matras?: string | string[];
       stationCode?: string | null;
+      province?: string | null;
+      city?: string | null;
+      district?: string | null;
+      locationDetail?: string | null;
       locationName?: string;
       latitude?: number | string;
       longitude?: number | string;
@@ -298,8 +439,25 @@ export async function updateSurveyStep1(req: Request, res: Response) {
       teamMembers?: TeamMemberInput[];
     };
 
+    const nextDivisionRaw = rawDivision !== undefined ? rawDivision : existing.division;
+    const nextMatrasRaw = rawMatras !== undefined ? rawMatras : existing.matras;
+    const divCheck = parseAndValidateDivisionMatras(nextDivisionRaw, nextMatrasRaw);
+    if (divCheck.error) {
+      return res.status(400).json({ error: divCheck.error });
+    }
+
     const nextTitle = title !== undefined ? title.trim() : existing.title;
-    const nextLocation = locationName !== undefined ? locationName.trim() : existing.locationName;
+    const nextProvince = province !== undefined ? province?.trim() || null : existing.province;
+    const nextCity = city !== undefined ? city?.trim() || null : existing.city;
+    const nextDistrict = district !== undefined ? district?.trim() || null : existing.district;
+    const nextLocationDetail =
+      locationDetail !== undefined ? locationDetail?.trim() || null : existing.locationDetail;
+
+    const nextLocation =
+      locationName !== undefined
+        ? locationName.trim() ||
+          [nextLocationDetail, nextDistrict, nextCity, nextProvince].filter(Boolean).join(', ')
+        : existing.locationName;
     const nextLat = latitude !== undefined ? Number(latitude) : existing.latitude;
     const nextLng = longitude !== undefined ? Number(longitude) : existing.longitude;
     const nextDep = plannedDeparture ? new Date(plannedDeparture) : existing.plannedDeparture;
@@ -350,16 +508,15 @@ export async function updateSurveyStep1(req: Request, res: Response) {
           where: { surveyId: existing.id },
         });
 
-        const validMembers = teamMembers.filter(
-          (m) => m && m.memberName?.trim() && m.memberNip?.trim()
-        );
+        const validMembers = teamMembers.filter((m) => m && m.memberName?.trim());
 
         for (const m of validMembers) {
           await tx.surveyTeamMember.create({
             data: {
               surveyId: existing.id,
               memberName: m.memberName.trim(),
-              memberNip: m.memberNip.trim(),
+              memberNip: m.memberNip?.trim() || null,
+              institution: m.institution?.trim() || 'BMKG',
               roleInTeam: m.roleInTeam?.trim() || 'Anggota Tim',
             },
           });
@@ -370,8 +527,14 @@ export async function updateSurveyStep1(req: Request, res: Response) {
         where: { id: existing.id },
         data: {
           title: nextTitle,
+          division: divCheck.division,
+          matras: JSON.stringify(divCheck.matras),
           stationId,
           stationCode: resolvedStationCode,
+          province: nextProvince,
+          city: nextCity,
+          district: nextDistrict,
+          locationDetail: nextLocationDetail,
           locationName: nextLocation,
           latitude: nextLat,
           longitude: nextLng,
@@ -394,11 +557,15 @@ export async function updateSurveyStep1(req: Request, res: Response) {
           entity: 'Survey',
           entityId: survey.surveyCode,
           beforeJson: {
+            division: existing.division,
+            matras: existing.matras,
             locationName: existing.locationName,
             latitude: existing.latitude,
             longitude: existing.longitude,
           },
           afterJson: {
+            division: survey.division,
+            matras: survey.matras,
             locationName: survey.locationName,
             latitude: survey.latitude,
             longitude: survey.longitude,
@@ -438,9 +605,10 @@ export async function uploadSurveyLetter(req: Request, res: Response) {
       documentNumber?: string;
     };
 
-    if (docType !== 'APPROVAL_LETTER' && docType !== 'BMN_EXIT_PERMIT') {
+    if (!isValidDocumentType(docType)) {
       return res.status(400).json({
-        error: 'Jenis dokumen (docType) wajib bernilai APPROVAL_LETTER atau BMN_EXIT_PERMIT.',
+        error:
+          'Jenis dokumen (docType) wajib bernilai APPROVAL_LETTER, BMN_EXIT_PERMIT, REQUEST_LETTER, atau PKS_DOCUMENT.',
       });
     }
 
@@ -530,7 +698,7 @@ export async function updateDocumentMeta(req: Request, res: Response) {
       });
     }
 
-    if (docType !== 'APPROVAL_LETTER' && docType !== 'BMN_EXIT_PERMIT') {
+    if (!isValidDocumentType(docType)) {
       return res.status(400).json({
         error: 'Jenis dokumen tidak valid.',
       });
@@ -538,15 +706,23 @@ export async function updateDocumentMeta(req: Request, res: Response) {
 
     const { documentNumber } = req.body as { documentNumber?: string };
 
-    const updatedDoc = await prisma.surveyDocument.update({
+    const updatedDoc = await prisma.surveyDocument.upsert({
       where: {
         surveyId_docType: {
           surveyId: existing.id,
-          docType: docType as DocumentType,
+          docType,
         },
       },
-      data: {
+      update: {
         documentNumber: documentNumber?.trim() || null,
+      },
+      create: {
+        surveyId: existing.id,
+        docType,
+        documentNumber: documentNumber?.trim() || null,
+        isUploaded: false,
+        isVerified: false,
+        fileUrl: null,
       },
     });
 
@@ -566,6 +742,7 @@ export interface Step3MainItemInput {
   equipmentCode?: string;
   preTestStatus?: PreTestStatus;
   preTestNotes?: string | null;
+  testedAt?: string | null;
 }
 
 export interface Step3SupportItemInput {
@@ -611,6 +788,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
       equipmentCode: string;
       preTestStatus: PreTestStatus;
       preTestNotes: string | null;
+      testedAt: Date | null;
     }> = [];
 
     for (const item of mainItems) {
@@ -635,13 +813,25 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
           ? item.preTestStatus
           : 'BELUM_DIUJI';
 
+      let parsedTestedAt: Date | null = null;
+      if (status !== 'BELUM_DIUJI') {
+        if (item.testedAt) {
+          const d = new Date(item.testedAt);
+          parsedTestedAt = Number.isNaN(d.getTime()) ? new Date() : d;
+        } else {
+          parsedTestedAt = new Date();
+        }
+      }
+
       resolvedMainItems.push({
         mainUnitId: unit.id,
         equipmentCode: unit.equipmentCode,
         preTestStatus: status,
-        preTestNotes: item.preTestNotes !== undefined && item.preTestNotes !== null
-          ? String(item.preTestNotes).trim() || null
-          : null,
+        preTestNotes:
+          item.preTestNotes !== undefined && item.preTestNotes !== null
+            ? String(item.preTestNotes).trim() || null
+            : null,
+        testedAt: parsedTestedAt,
       });
     }
 
@@ -723,7 +913,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
             preTestStatus: m.preTestStatus,
             preTestNotes: m.preTestNotes,
             testedById: m.preTestStatus !== 'BELUM_DIUJI' ? actorId : null,
-            testedAt: m.preTestStatus !== 'BELUM_DIUJI' ? new Date() : null,
+            testedAt: m.testedAt,
           },
         });
 

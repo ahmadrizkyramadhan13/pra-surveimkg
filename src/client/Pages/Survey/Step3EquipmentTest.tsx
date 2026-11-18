@@ -5,10 +5,12 @@ import NavbarCanto from '../../components/NavbarCanto';
 import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import {
   MainEquipmentUnit,
+  parseSurveyMatras,
   PreTestStatus,
   SupportEquipmentCatalog,
   SupportPreCheckStatus,
   Survey,
+  SurveyMatra,
 } from '../../types/domain';
 
 interface MainItemDraft {
@@ -16,10 +18,13 @@ interface MainItemDraft {
   equipmentCode: string;
   name: string;
   category: string;
+  division: string;
+  matra: string;
   bmnNumber: string | null;
   photoUrl: string;
   preTestStatus: PreTestStatus;
   preTestNotes: string;
+  testedAt: string; // YYYY-MM-DD
 }
 
 interface SupportItemDraft {
@@ -31,6 +36,16 @@ interface SupportItemDraft {
   qtyBrought: number;
   preCheckStatus: SupportPreCheckStatus;
   preCheckNotes: string;
+}
+
+const MATRA_TITLES: Record<SurveyMatra, string> = {
+  DARAT: 'Matra Darat',
+  LAUT: 'Matra Laut / Maritim',
+  UDARA: 'Matra Udara / Aerologi / Drone',
+};
+
+function todayDateString(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export const Step3EquipmentTest: React.FC = () => {
@@ -65,6 +80,8 @@ export const Step3EquipmentTest: React.FC = () => {
           if (surveyData?.survey) {
             const s = surveyData.survey;
             setSurvey(s);
+            const surveyDivision = s.division || 'METEOROLOGI';
+            const surveyMatras = parseSurveyMatras(s.matras);
 
             if (s.mainItems && s.mainItems.length > 0) {
               setMainRows(
@@ -73,27 +90,37 @@ export const Step3EquipmentTest: React.FC = () => {
                   equipmentCode: m.mainUnit.equipmentCode,
                   name: m.mainUnit.name,
                   category: m.mainUnit.category,
+                  division: m.mainUnit.division || surveyDivision,
+                  matra: m.mainUnit.matra || 'DARAT',
                   bmnNumber: m.mainUnit.bmnNumber ?? null,
                   photoUrl: m.mainUnit.photoUrl,
                   preTestStatus: m.preTestStatus,
                   preTestNotes: m.preTestNotes || '',
+                  testedAt: m.testedAt ? m.testedAt.slice(0, 10) : todayDateString(),
                 }))
               );
             } else {
-              // Default selection for brand new survey: available units with BELUM_DIUJI
-              const defaultMain = allMain
-                .filter((u) => u.availability === 'TERSEDIA' && u.condition === 'BAIK')
-                .slice(0, 3)
-                .map((u) => ({
-                  mainUnitId: u.id,
-                  equipmentCode: u.equipmentCode,
-                  name: u.name,
-                  category: u.category,
-                  bmnNumber: u.bmnNumber ?? null,
-                  photoUrl: u.photoUrl,
-                  preTestStatus: 'BELUM_DIUJI' as PreTestStatus,
-                  preTestNotes: u.lastNotes || '',
-                }));
+              // Filter default katalog sesuai divisi & matra yang dipilih di Langkah 1
+              const matchingMain = allMain.filter(
+                (u) =>
+                  u.availability === 'TERSEDIA' &&
+                  u.condition === 'BAIK' &&
+                  u.division === surveyDivision &&
+                  surveyMatras.includes(u.matra as SurveyMatra)
+              );
+              const defaultMain = matchingMain.slice(0, 3).map((u) => ({
+                mainUnitId: u.id,
+                equipmentCode: u.equipmentCode,
+                name: u.name,
+                category: u.category,
+                division: u.division,
+                matra: u.matra,
+                bmnNumber: u.bmnNumber ?? null,
+                photoUrl: u.photoUrl,
+                preTestStatus: 'BELUM_DIUJI' as PreTestStatus,
+                preTestNotes: u.lastNotes || '',
+                testedAt: todayDateString(),
+              }));
               setMainRows(defaultMain);
             }
 
@@ -102,7 +129,7 @@ export const Step3EquipmentTest: React.FC = () => {
                 s.supportItems.map((sp) => ({
                   supportCatalogId: sp.supportCatalogId,
                   name: sp.supportCatalog.name,
-                  unit: sp.supportCatalog.unit,
+                  unit: sp.supportCatalog.unit || 'Set',
                   photoUrl: sp.supportCatalog.photoUrl,
                   availableQty: sp.supportCatalog.availableQty,
                   qtyBrought: sp.qtyBrought,
@@ -113,14 +140,15 @@ export const Step3EquipmentTest: React.FC = () => {
             } else {
               const defaultSupport = allSupport
                 .filter((c) => c.availableQty >= 1)
+                .slice(0, 3)
                 .map((c) => ({
                   supportCatalogId: c.id,
                   name: c.name,
-                  unit: c.unit,
+                  unit: c.unit || 'Set',
                   photoUrl: c.photoUrl,
                   availableQty: c.availableQty,
                   qtyBrought: Math.min(2, c.availableQty),
-                  preCheckStatus: 'BELUM_DIUJI' as SupportPreCheckStatus,
+                  preCheckStatus: 'SIAP' as SupportPreCheckStatus,
                   preCheckNotes: '',
                 }));
               setSupportRows(defaultSupport);
@@ -130,6 +158,13 @@ export const Step3EquipmentTest: React.FC = () => {
       )
       .catch(() => {});
   }, [surveyCode]);
+
+  const activeDivision = survey?.division || 'METEOROLOGI';
+  const activeMatras = parseSurveyMatras(survey?.matras);
+
+  const filteredCatalogMain = catalogMain.filter(
+    (u) => u.division === activeDivision && activeMatras.includes(u.matra as SurveyMatra)
+  );
 
   const totalItems = mainRows.length + supportRows.length;
   const passedItems =
@@ -159,6 +194,13 @@ export const Step3EquipmentTest: React.FC = () => {
     if (exists) {
       setMainRows((prev) => prev.filter((r) => r.mainUnitId !== unit.id));
     } else {
+      if (unit.condition !== 'BAIK' || unit.availability !== 'TERSEDIA') {
+        setErrorMsg(
+          `Unit ${unit.equipmentCode} (${unit.name}) sedang berstatus ${unit.condition} / ${unit.availability} dan terkunci di katalog master.`
+        );
+        return;
+      }
+      setErrorMsg(null);
       setMainRows((prev) => [
         ...prev,
         {
@@ -166,10 +208,13 @@ export const Step3EquipmentTest: React.FC = () => {
           equipmentCode: unit.equipmentCode,
           name: unit.name,
           category: unit.category,
+          division: unit.division,
+          matra: unit.matra,
           bmnNumber: unit.bmnNumber ?? null,
           photoUrl: unit.photoUrl,
           preTestStatus: 'BELUM_DIUJI',
           preTestNotes: unit.lastNotes || '',
+          testedAt: todayDateString(),
         },
       ]);
     }
@@ -185,11 +230,11 @@ export const Step3EquipmentTest: React.FC = () => {
         {
           supportCatalogId: cat.id,
           name: cat.name,
-          unit: cat.unit,
+          unit: cat.unit || 'Set',
           photoUrl: cat.photoUrl,
           availableQty: cat.availableQty,
-          qtyBrought: Math.min(2, Math.max(1, cat.availableQty)),
-          preCheckStatus: 'BELUM_DIUJI',
+          qtyBrought: Math.min(1, Math.max(1, cat.availableQty)),
+          preCheckStatus: 'SIAP',
           preCheckNotes: '',
         },
       ]);
@@ -212,6 +257,9 @@ export const Step3EquipmentTest: React.FC = () => {
             equipmentCode: m.equipmentCode,
             preTestStatus: m.preTestStatus,
             preTestNotes: m.preTestNotes,
+            testedAt: m.testedAt
+              ? new Date(`${m.testedAt}T09:00:00+07:00`).toISOString()
+              : null,
           })),
           supportItems: supportRows.map((s) => ({
             supportCatalogId: s.supportCatalogId,
@@ -243,6 +291,15 @@ export const Step3EquipmentTest: React.FC = () => {
     }
   };
 
+  // Kelompokkan mainRows per Matra secara berurutan
+  const matraOrder: SurveyMatra[] = ['DARAT', 'LAUT', 'UDARA'];
+  const extraMatras = Array.from(
+    new Set(mainRows.map((m) => m.matra as SurveyMatra))
+  ).filter((m) => !activeMatras.includes(m));
+  const displayMatraGroups = Array.from(
+    new Set([...matraOrder.filter((m) => activeMatras.includes(m)), ...extraMatras])
+  );
+
   return (
     <div
       className={`bg-[#f8faff] text-slate-800 font-sans antialiased min-h-screen flex flex-col text-sm transition-all duration-300 ease-in-out ${
@@ -267,18 +324,30 @@ export const Step3EquipmentTest: React.FC = () => {
           className="bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           data-purpose="step3-kpi-summary-banner"
         >
-          <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
-            <strong className="text-slate-800">Aturan Uji Kesiapan:</strong> Setiap alat berstatus
-            awal{' '}
-            <code className="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-mono text-[11px]">
-              BELUM_DIUJI
-            </code>
-            . Seluruh alat wajib diuji fungsi sebelum diajukan. Jika minimal 1 alat{' '}
-            <code className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded font-mono text-[11px]">
-              TERKENDALA
-            </code>
-            , keberangkatan otomatis ditunda (<code className="font-mono text-[11px]">POSTPONED</code>).
-          </p>
+          <div className="space-y-1.5 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Divisi: {activeDivision}
+              </span>
+              {activeMatras.map((m) => (
+                <span
+                  key={m}
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  {m}
+                </span>
+              ))}
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Katalog alat utama otomatis difilter untuk divisi <strong>{activeDivision}</strong>{' '}
+              dan dikelompokkan per matra terpilih. Jika minimal 1 alat{' '}
+              <code className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded font-mono text-[11px]">
+                TERKENDALA
+              </code>
+              , status tiket otomatis ditunda (
+              <code className="font-mono text-[11px]">POSTPONED</code>).
+            </p>
+          </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 px-4 py-3 rounded-xl border border-[#ECEEF2]">
             <div className="text-center px-2">
@@ -286,10 +355,10 @@ export const Step3EquipmentTest: React.FC = () => {
                 Total Item
               </p>
               <p className="text-base font-bold text-slate-900">
-                {totalItems} <span className="text-xs font-normal text-slate-500">Jenis</span>
+                {totalItems} <span className="text-xs font-normal text-slate-500">Item</span>
               </p>
               <span className="text-[10px] text-slate-400 block">
-                {mainRows.length} Utama + {supportRows.length} Dukung
+                {mainRows.length} Utama + {supportRows.length} Set
               </span>
             </div>
 
@@ -342,15 +411,16 @@ export const Step3EquipmentTest: React.FC = () => {
           </div>
         )}
 
-        {/* BEGIN: Catalog Picker Chips for Adding/Replacing Equipment */}
-        <section className="bg-white border border-[#ECEEF2] rounded-2xl p-4 shadow-sm space-y-3">
+        {/* Katalog Picker (Filtered per Divisi & Matra) */}
+        <section className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Pilih / Ganti Unit dari Katalog Master Bergambar (db_presurvei)
+                Pilih Unit Alat Utama ({activeDivision} — {activeMatras.join(', ')}) &amp; Paket Alat Pendukung
               </h3>
               <p className="text-[11px] text-slate-500">
-                Klik unit katalog di bawah untuk menambahkan atau mengganti alat yang terkendala pada survei ini.
+                Klik unit di bawah untuk menambah/mengeluarkan dari daftar uji keberangkatan. Unit
+                dengan nomor BMN berbeda tetap ditampilkan terpisah.
               </p>
             </div>
             <button
@@ -360,78 +430,123 @@ export const Step3EquipmentTest: React.FC = () => {
                   prev.map((m) => ({
                     ...m,
                     preTestStatus: 'LOLOS',
+                    testedAt: m.testedAt || todayDateString(),
                     preTestNotes:
-                      m.preTestNotes || 'Lolos uji fungsi laboratorium sesuai standar BMKG.',
+                      m.preTestNotes ||
+                      'Tegangan baterai 12.6V normal, fungsi rekam data logger aktif.',
                   }))
                 );
                 setSupportRows((prev) =>
                   prev.map((s) => ({
                     ...s,
                     preCheckStatus: 'SIAP',
-                    preCheckNotes: s.preCheckNotes || 'Kuantitas fisik perkakas siap dibawa.',
                   }))
                 );
               }}
-              className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition"
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition"
             >
-              ✓ Tandai Semua Alat LOLOS / SIAP
+              Tandai Semua LOLOS / SIAP
             </button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {catalogMain.map((u) => {
-              const selected = mainRows.some((r) => r.mainUnitId === u.id);
+
+          <div className="space-y-3">
+            {activeMatras.map((matra) => {
+              const unitsInMatra = filteredCatalogMain.filter((u) => u.matra === matra);
               return (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => handleToggleCatalogMainUnit(u)}
-                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                    selected
-                      ? 'bg-indigo-50 text-indigo-700 border-indigo-300'
-                      : 'bg-slate-50 text-slate-600 border-[#ECEEF2] hover:bg-slate-100'
-                  }`}
-                >
-                  <img
-                    src={u.photoUrl}
-                    alt={u.name}
-                    className="w-5 h-5 rounded object-contain bg-white border border-[#ECEEF2]"
-                  />
-                  <span className="font-mono font-bold">{u.equipmentCode}</span>
-                  <span className="truncate max-w-[140px]">{u.name}</span>
-                  <span>{selected ? '✓' : '+'}</span>
-                </button>
+                <div key={matra} className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                    {MATRA_TITLES[matra]} ({unitsInMatra.length} Unit Tersedia di Katalog)
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {unitsInMatra.length === 0 ? (
+                      <span className="text-xs text-slate-400 italic">
+                        Tidak ada unit katalog pada matra {matra}.
+                      </span>
+                    ) : (
+                      unitsInMatra.map((u) => {
+                        const selected = mainRows.some((r) => r.mainUnitId === u.id);
+                        const locked = u.condition !== 'BAIK' || u.availability !== 'TERSEDIA';
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            disabled={locked && !selected}
+                            onClick={() => handleToggleCatalogMainUnit(u)}
+                            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                              selected
+                                ? 'bg-indigo-50 text-indigo-700 border-indigo-400 shadow-2xs'
+                                : locked
+                                ? 'bg-rose-50/60 text-rose-400 border-rose-200 cursor-not-allowed'
+                                : 'bg-slate-50 text-slate-700 border-[#ECEEF2] hover:bg-slate-100'
+                            }`}
+                          >
+                            <img
+                              src={u.photoUrl}
+                              alt={u.name}
+                              className="w-6 h-6 rounded object-contain bg-white border border-[#ECEEF2]"
+                            />
+                            <div className="text-left">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-bold">{u.equipmentCode}</span>
+                                {u.bmnNumber && (
+                                  <span className="text-[10px] font-mono bg-white px-1.5 py-0.2 rounded border border-slate-200 text-slate-500">
+                                    BMN: {u.bmnNumber}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] truncate max-w-[200px]">{u.name}</div>
+                            </div>
+                            <span className="ml-1 font-bold">
+                              {selected ? 'Dipilih' : locked ? u.availability : '+ Tambah'}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
               );
             })}
-            {catalogSupport.map((c) => {
-              const selected = supportRows.some((r) => r.supportCatalogId === c.id);
-              return (
-                <button
-                  key={`sup-${c.id}`}
-                  type="button"
-                  onClick={() => handleToggleCatalogSupport(c)}
-                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                    selected
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                      : 'bg-slate-50 text-slate-600 border-[#ECEEF2] hover:bg-slate-100'
-                  }`}
-                >
-                  <img
-                    src={c.photoUrl}
-                    alt={c.name}
-                    className="w-5 h-5 rounded object-contain bg-white border border-[#ECEEF2]"
-                  />
-                  <span className="truncate max-w-[150px]">{c.name}</span>
-                  <span className="text-[10px] font-mono">({c.availableQty} {c.unit})</span>
-                  <span>{selected ? '✓' : '+'}</span>
-                </button>
-              );
-            })}
+          </div>
+
+          <div className="pt-3 border-t border-[#ECEEF2] space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+              Alat Pendukung (Paketan / Set — Tanpa Nomor BMN)
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {catalogSupport.map((c) => {
+                const selected = supportRows.some((r) => r.supportCatalogId === c.id);
+                return (
+                  <button
+                    key={`sup-${c.id}`}
+                    type="button"
+                    onClick={() => handleToggleCatalogSupport(c)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                      selected
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-400'
+                        : 'bg-slate-50 text-slate-600 border-[#ECEEF2] hover:bg-slate-100'
+                    }`}
+                  >
+                    <img
+                      src={c.photoUrl}
+                      alt={c.name}
+                      className="w-5 h-5 rounded object-contain bg-white border border-[#ECEEF2]"
+                    />
+                    <span className="truncate max-w-[180px]">{c.name}</span>
+                    <span className="text-[10px] font-mono">
+                      ({c.availableQty} Set)
+                    </span>
+                    <span>{selected ? 'Dipilih' : '+'}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* BEGIN: TABLE A - ALAT UTAMA */}
+        {/* SECTION A: ALAT UTAMA — VERTICAL LIST DIKELOMPOKKAN PER MATRA */}
         <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm space-y-0"
+          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-a-primary-equipment"
         >
           <div className="p-5 border-b border-[#ECEEF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white">
@@ -441,205 +556,200 @@ export const Step3EquipmentTest: React.FC = () => {
                   A
                 </span>
                 <h2 className="text-base font-bold text-slate-900">
-                  Alat Utama (Sensor / Elektronik / Laptop)
+                  Uji Fungsi Alat Utama ({activeDivision})
                 </h2>
                 <span className="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">
-                  1 Alat = 1 Kode Unik
+                  Daftar Vertikal per Matra
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Catatan: 1 Unit Fisik = 1 Kode Unik. Nomor BMN bersifat opsional. Setiap alat wajib
-                dilakukan uji fungsi sebelum berangkat.
+                Periksa fisik, isi tanggal uji fungsi (testedAt), keterangan hasil uji, dan pilih
+                status uji bersih (LOLOS / TERKENDALA / BELUM_DIUJI).
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-[#ECEEF2] px-3 py-1.5 rounded-lg shrink-0">
-              <svg
-                className="w-4 h-4 text-indigo-600"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                />
-              </svg>
-              {mainRows.length} Unit Terdaftar
+              {mainRows.length} Unit Dipilih
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#ECEEF2] bg-slate-50/75 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4 w-20 text-center">Foto (48x48)</th>
-                  <th className="py-3 px-3 w-36">Kode Unik</th>
-                  <th className="py-3 px-3 min-w-[200px]">Nama &amp; Kategori</th>
-                  <th className="py-3 px-3 w-40">Nomor BMN (Opsional)</th>
-                  <th className="py-3 px-3 w-72">Hasil Uji Pra-Survei</th>
-                  <th className="py-3 px-4 min-w-[220px]">Catatan Hasil / Kendala</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {mainRows.map((row, idx) => {
-                  const isTerkendala = row.preTestStatus === 'TERKENDALA';
-                  const isLolos = row.preTestStatus === 'LOLOS';
+          <div className="p-5 space-y-6">
+            {mainRows.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                Belum ada Alat Utama yang dipilih. Pilih minimal 1 unit dari katalog di atas.
+              </div>
+            ) : (
+              displayMatraGroups.map((matra) => {
+                const itemsInGroup = mainRows
+                  .map((row, idx) => ({ row, idx }))
+                  .filter((x) => x.row.matra === matra);
 
-                  return (
-                    <tr
-                      key={row.mainUnitId}
-                      className={
-                        isTerkendala
-                          ? 'bg-rose-50/40 hover:bg-rose-50/60 transition-colors'
-                          : 'hover:bg-slate-50/70 transition-colors'
-                      }
-                    >
-                      <td className="py-3.5 px-4 text-center">
-                        <div className="w-12 h-12 mx-auto rounded-lg border border-[#ECEEF2] bg-slate-100 flex items-center justify-center overflow-hidden p-1 shadow-xs">
-                          <img
-                            src={row.photoUrl}
-                            alt={row.name}
-                            className="w-10 h-10 object-contain"
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <span
-                          className={`inline-flex items-center font-mono font-bold text-xs px-2 py-1 rounded border ${
-                            isTerkendala
-                              ? 'bg-rose-100 text-rose-700 border-rose-200'
-                              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                          }`}
-                        >
-                          {row.equipmentCode}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <p className="font-bold text-slate-900 leading-snug">{row.name}</p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span className="inline-block px-2 py-0.5 text-[10px] font-medium text-slate-700 bg-slate-100 rounded-full border border-[#ECEEF2]">
-                            Kategori: {row.category}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-3">
-                        {row.bmnNumber ? (
-                          <span className="font-mono text-[11px] font-semibold text-slate-700 bg-slate-50 px-2 py-1 rounded border border-[#ECEEF2] inline-block">
-                            {row.bmnNumber}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-slate-400 italic">
-                            - (Kosong / Opsional)
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-3">
-                            <label className="flex items-center gap-1 cursor-pointer text-slate-600 text-[11px]">
-                              <input
-                                type="radio"
-                                name={`main-test-${row.mainUnitId}`}
-                                checked={row.preTestStatus === 'BELUM_DIUJI'}
-                                onChange={() =>
-                                  setMainRows((prev) =>
-                                    prev.map((m, i) =>
-                                      i === idx ? { ...m, preTestStatus: 'BELUM_DIUJI' } : m
+                if (itemsInGroup.length === 0) return null;
+
+                return (
+                  <div key={matra} className="space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                        {MATRA_TITLES[matra as SurveyMatra] || `Matra ${matra}`} ({itemsInGroup.length} Unit)
+                      </h3>
+                    </div>
+
+                    {/* Vertical List Cards */}
+                    <div className="space-y-3">
+                      {itemsInGroup.map(({ row, idx }) => {
+                        const isTerkendala = row.preTestStatus === 'TERKENDALA';
+                        const isLolos = row.preTestStatus === 'LOLOS';
+                        const isBelum = row.preTestStatus === 'BELUM_DIUJI';
+
+                        return (
+                          <div
+                            key={row.mainUnitId}
+                            className={`rounded-2xl border p-4 sm:p-5 transition-colors space-y-4 ${
+                              isTerkendala
+                                ? 'bg-rose-50/40 border-rose-300'
+                                : isLolos
+                                ? 'bg-emerald-50/20 border-emerald-200'
+                                : 'bg-white border-[#ECEEF2]'
+                            }`}
+                          >
+                            {/* Top Row: Photo, Name, Code, BMN, Clean Status Buttons */}
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                              <div className="flex items-start gap-4">
+                                <div className="w-16 h-16 rounded-xl border border-[#ECEEF2] bg-slate-50 flex items-center justify-center overflow-hidden p-1.5 shrink-0 shadow-2xs">
+                                  <img
+                                    src={row.photoUrl}
+                                    alt={row.name}
+                                    className="w-12 h-12 object-contain"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <h4 className="text-sm font-bold text-slate-900">{row.name}</h4>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                      Kode Unit: {row.equipmentCode}
+                                    </span>
+                                    <span className="font-mono font-semibold text-xs px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                      No. BMN: {row.bmnNumber || 'Tidak ada'}
+                                    </span>
+                                    <span className="text-[11px] text-slate-500">
+                                      Kategori: {row.category}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Clean Status Toggle Buttons (No double checklist bug) */}
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setMainRows((prev) =>
+                                      prev.map((m, i) =>
+                                        i === idx ? { ...m, preTestStatus: 'LOLOS' } : m
+                                      )
                                     )
-                                  )
-                                }
-                                className="text-slate-500 focus:ring-0 w-3.5 h-3.5"
-                              />
-                              <span>Belum Diuji</span>
-                            </label>
-                            <label className="flex items-center gap-1 cursor-pointer text-emerald-700 font-semibold text-[11px]">
-                              <input
-                                type="radio"
-                                name={`main-test-${row.mainUnitId}`}
-                                checked={row.preTestStatus === 'LOLOS'}
-                                onChange={() =>
-                                  setMainRows((prev) =>
-                                    prev.map((m, i) =>
-                                      i === idx ? { ...m, preTestStatus: 'LOLOS' } : m
+                                  }
+                                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                                    isLolos
+                                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                      : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                                  }`}
+                                >
+                                  LOLOS
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setMainRows((prev) =>
+                                      prev.map((m, i) =>
+                                        i === idx ? { ...m, preTestStatus: 'TERKENDALA' } : m
+                                      )
                                     )
-                                  )
-                                }
-                                className="text-emerald-600 focus:ring-0 w-3.5 h-3.5"
-                              />
-                              <span>Lolos</span>
-                            </label>
-                            <label className="flex items-center gap-1 cursor-pointer text-rose-700 font-bold text-[11px]">
-                              <input
-                                type="radio"
-                                name={`main-test-${row.mainUnitId}`}
-                                checked={row.preTestStatus === 'TERKENDALA'}
-                                onChange={() =>
-                                  setMainRows((prev) =>
-                                    prev.map((m, i) =>
-                                      i === idx ? { ...m, preTestStatus: 'TERKENDALA' } : m
+                                  }
+                                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                                    isTerkendala
+                                      ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                                      : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                                  }`}
+                                >
+                                  TERKENDALA
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setMainRows((prev) =>
+                                      prev.map((m, i) =>
+                                        i === idx ? { ...m, preTestStatus: 'BELUM_DIUJI' } : m
+                                      )
                                     )
-                                  )
-                                }
-                                className="text-rose-600 focus:ring-0 w-3.5 h-3.5"
-                              />
-                              <span>Terkendala</span>
-                            </label>
+                                  }
+                                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                                    isBelum
+                                      ? 'bg-slate-600 text-white border-slate-600 shadow-xs'
+                                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  BELUM_DIUJI
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Bottom Row: Tanggal Uji Fungsi & Keterangan Uji Fungsi */}
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+                              <div className="md:col-span-3 space-y-1">
+                                <label className="block text-[11px] font-semibold text-slate-700">
+                                  Tanggal Uji Fungsi (testedAt)
+                                </label>
+                                <input
+                                  type="date"
+                                  value={row.testedAt}
+                                  onChange={(e) =>
+                                    setMainRows((prev) =>
+                                      prev.map((m, i) =>
+                                        i === idx ? { ...m, testedAt: e.target.value } : m
+                                      )
+                                    )
+                                  }
+                                  className="w-full text-xs font-medium rounded-xl px-3 py-2 border border-slate-200 bg-white text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                                />
+                              </div>
+
+                              <div className="md:col-span-9 space-y-1">
+                                <label className="block text-[11px] font-semibold text-slate-700">
+                                  Keterangan Uji Fungsi (testNotes)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={row.preTestNotes}
+                                  onChange={(e) =>
+                                    setMainRows((prev) =>
+                                      prev.map((m, i) =>
+                                        i === idx ? { ...m, preTestNotes: e.target.value } : m
+                                      )
+                                    )
+                                  }
+                                  placeholder="Contoh: Tegangan baterai 12.6V normal, fungsi rekam data logger aktif"
+                                  className={`w-full text-xs rounded-xl px-3 py-2 border ${
+                                    isTerkendala
+                                      ? 'bg-white border-rose-300 text-rose-800'
+                                      : 'bg-white border-slate-200 text-slate-800'
+                                  }`}
+                                />
+                              </div>
+                            </div>
                           </div>
-
-                          {isLolos && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                              ✓ LOLOS UJI KANTOR
-                            </span>
-                          )}
-                          {isTerkendala && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-rose-600 px-2 py-0.5 rounded shadow-xs">
-                              ✕ TERKENDALA (PICU POSTPONED)
-                            </span>
-                          )}
-                          {row.preTestStatus === 'BELUM_DIUJI' && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-[#ECEEF2]">
-                              BELUM DIUJI
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <input
-                          type="text"
-                          value={row.preTestNotes}
-                          onChange={(e) =>
-                            setMainRows((prev) =>
-                              prev.map((m, i) =>
-                                i === idx ? { ...m, preTestNotes: e.target.value } : m
-                              )
-                            )
-                          }
-                          placeholder={
-                            isTerkendala
-                              ? 'Wajib isi rincian kendala alat...'
-                              : 'Catatan hasil kalibrasi / uji fungsi...'
-                          }
-                          className={`w-full text-xs rounded-lg px-2.5 py-1.5 border ${
-                            isTerkendala
-                              ? 'bg-white border-rose-300 text-rose-800'
-                              : 'bg-slate-50 border-[#ECEEF2] text-slate-800'
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
-        {/* END: TABLE A */}
 
-        {/* BEGIN: TABLE B - ALAT PENDUKUNG */}
+        {/* SECTION B: ALAT PENDUKUNG (PAKETAN / SET — SEDERHANA) */}
         <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm space-y-0"
+          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-b-supporting-equipment"
         >
           <div className="p-5 border-b border-[#ECEEF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white">
@@ -649,202 +759,143 @@ export const Step3EquipmentTest: React.FC = () => {
                   B
                 </span>
                 <h2 className="text-base font-bold text-slate-900">
-                  Alat Pendukung (Perkakas Lapangan)
+                  Alat Pendukung (Paketan / Set)
                 </h2>
                 <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Tanpa Kode Unik, Per Jumlah Unit
+                  Satuan Set • Tanpa BMN &amp; Tanpa Uji Teknis Rumit
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Catatan: Dicatat per kuantitas unit (1 &lt;= qtyBrought &lt;= availableQty). Stok
-                tersedia di gudang akan dipotong saat keberangkatan disetujui Admin.
+                Cukup centang kesiapan (SIAP) dan tentukan jumlah Set yang akan dibawa (1 &lt;=
+                qtyBrought &lt;= availableQty).
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-[#ECEEF2] px-3 py-1.5 rounded-lg shrink-0">
-              {supportRows.length} Kategori Perkakas Terdaftar
+              {supportRows.length} Paket Set Dipilih
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#ECEEF2] bg-slate-50/75 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4 w-20 text-center">Foto (48x48)</th>
-                  <th className="py-3 px-3 min-w-[220px]">Nama Perkakas</th>
-                  <th className="py-3 px-3 w-24 text-center">Satuan</th>
-                  <th className="py-3 px-3 w-36 text-center">Stok Gudang (availableQty)</th>
-                  <th className="py-3 px-3 w-40 text-center">Jumlah Dibawa (qtyBrought)</th>
-                  <th className="py-3 px-4 w-64">Ceklis Kesiapan (preCheckStatus)</th>
-                  <th className="py-3 px-4 min-w-[180px]">Catatan Perkakas</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {supportRows.map((row, idx) => (
-                  <tr key={row.supportCatalogId} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 text-center">
-                      <div className="w-12 h-12 mx-auto rounded-lg border border-[#ECEEF2] bg-slate-100 flex items-center justify-center overflow-hidden p-1 shadow-xs">
+          <div className="p-5 space-y-3">
+            {supportRows.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                Tidak ada Alat Pendukung yang dipilih (opsional).
+              </div>
+            ) : (
+              supportRows.map((row, idx) => {
+                const isSiap = row.preCheckStatus === 'SIAP';
+                return (
+                  <div
+                    key={row.supportCatalogId}
+                    className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition ${
+                      isSiap
+                        ? 'bg-emerald-50/20 border-emerald-200'
+                        : 'bg-white border-[#ECEEF2]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-12 h-12 rounded-xl border border-[#ECEEF2] bg-slate-50 flex items-center justify-center p-1.5 shrink-0">
                         <img
                           src={row.photoUrl}
                           alt={row.name}
-                          className="w-10 h-10 object-contain"
+                          className="w-9 h-9 object-contain"
                         />
                       </div>
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <p className="font-bold text-slate-900 leading-snug">{row.name}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Perkakas operasional lapangan BMKG
-                      </p>
-                    </td>
-                    <td className="py-3.5 px-3 text-center">
-                      <span className="inline-block px-2.5 py-0.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-md border border-[#ECEEF2]">
-                        {row.unit}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-3 text-center">
-                      <span className="inline-flex items-center gap-1 font-semibold text-xs text-slate-700 bg-slate-100 px-3 py-1 rounded-md border border-[#ECEEF2]">
-                        {row.availableQty} {row.unit}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-3 text-center">
-                      <div className="inline-flex items-center border border-slate-300 rounded-lg bg-white shadow-xs overflow-hidden">
-                        <input
-                          type="number"
-                          min={1}
-                          max={row.availableQty}
-                          value={row.qtyBrought}
-                          onChange={(e) => {
-                            const val = Math.max(
-                              1,
-                              Math.min(row.availableQty, Number(e.target.value) || 1)
-                            );
-                            setSupportRows((prev) =>
-                              prev.map((s, i) => (i === idx ? { ...s, qtyBrought: val } : s))
-                            );
-                          }}
-                          className="w-14 text-center text-xs font-bold text-indigo-700 py-1 px-1 border-0 focus:ring-0 focus:outline-none"
-                        />
-                        <span className="px-2 py-1 bg-indigo-50 text-indigo-700 text-[10px] font-semibold border-l border-[#ECEEF2]">
-                          {row.unit}
-                        </span>
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">{row.name}</p>
+                        <p className="text-xs text-slate-500">
+                          Stok tersedia di gudang:{' '}
+                          <strong className="text-slate-700">{row.availableQty} Set</strong>
+                        </p>
                       </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-3">
-                          <label className="flex items-center gap-1 cursor-pointer text-slate-600 text-[11px]">
-                            <input
-                              type="radio"
-                              name={`sup-chk-${row.supportCatalogId}`}
-                              checked={row.preCheckStatus === 'BELUM_DIUJI'}
-                              onChange={() =>
-                                setSupportRows((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, preCheckStatus: 'BELUM_DIUJI' } : s
-                                  )
-                                )
-                              }
-                              className="text-slate-400 focus:ring-0 w-3.5 h-3.5"
-                            />
-                            <span>Belum Diuji</span>
-                          </label>
-                          <label className="flex items-center gap-1 cursor-pointer text-emerald-700 font-bold text-[11px]">
-                            <input
-                              type="radio"
-                              name={`sup-chk-${row.supportCatalogId}`}
-                              checked={row.preCheckStatus === 'SIAP'}
-                              onChange={() =>
-                                setSupportRows((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, preCheckStatus: 'SIAP' } : s
-                                  )
-                                )
-                              }
-                              className="text-emerald-600 focus:ring-0 w-3.5 h-3.5"
-                            />
-                            <span>SIAP</span>
-                          </label>
-                          <label className="flex items-center gap-1 cursor-pointer text-rose-700 font-bold text-[11px]">
-                            <input
-                              type="radio"
-                              name={`sup-chk-${row.supportCatalogId}`}
-                              checked={row.preCheckStatus === 'TERKENDALA'}
-                              onChange={() =>
-                                setSupportRows((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, preCheckStatus: 'TERKENDALA' } : s
-                                  )
-                                )
-                              }
-                              className="text-rose-600 focus:ring-0 w-3.5 h-3.5"
-                            />
-                            <span>Terkendala</span>
-                          </label>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4">
+                      {/* Jumlah Set */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-600">Jumlah Dibawa:</span>
+                        <div className="inline-flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
+                          <input
+                            type="number"
+                            min={1}
+                            max={row.availableQty}
+                            value={row.qtyBrought}
+                            onChange={(e) => {
+                              const val = Math.max(
+                                1,
+                                Math.min(row.availableQty, Number(e.target.value) || 1)
+                              );
+                              setSupportRows((prev) =>
+                                prev.map((s, i) => (i === idx ? { ...s, qtyBrought: val } : s))
+                              );
+                            }}
+                            className="w-14 text-center text-xs font-bold text-indigo-700 py-1.5 px-1 border-0 focus:ring-0"
+                          />
+                          <span className="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold border-l border-[#ECEEF2]">
+                            Set
+                          </span>
                         </div>
-                        {row.preCheckStatus === 'SIAP' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            ✓ SIAP DIBAWA ({row.qtyBrought} {row.unit.toUpperCase()})
-                          </span>
-                        )}
-                        {row.preCheckStatus === 'TERKENDALA' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-rose-600 px-2 py-0.5 rounded">
-                            ✕ TERKENDALA (PICU POSTPONED)
-                          </span>
-                        )}
                       </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <input
-                        type="text"
-                        value={row.preCheckNotes}
-                        onChange={(e) =>
-                          setSupportRows((prev) =>
-                            prev.map((s, i) =>
-                              i === idx ? { ...s, preCheckNotes: e.target.value } : s
+
+                      {/* Checkbox SIAP */}
+                      <label
+                        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold border cursor-pointer transition select-none ${
+                          isSiap
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSiap}
+                          onChange={(e) =>
+                            setSupportRows((prev) =>
+                              prev.map((s, i) =>
+                                i === idx
+                                  ? {
+                                      ...s,
+                                      preCheckStatus: e.target.checked ? 'SIAP' : 'BELUM_DIUJI',
+                                    }
+                                  : s
+                              )
                             )
-                          )
-                        }
-                        placeholder="Catatan kesiapan perkakas..."
-                        className="w-full text-xs rounded-lg px-2.5 py-1.5 bg-slate-50 border border-[#ECEEF2] text-slate-800"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          }
+                          className="sr-only"
+                        />
+                        <span>{isSiap ? 'SIAP DIBAWA' : 'Tandai SIAP'}</span>
+                      </label>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
-        {/* END: TABLE B */}
 
-        {/* BEGIN: POSTPONED RULE CALLOUT BANNER */}
+        {/* GUARD CONDITION BANNER */}
         {hasTerkendala ? (
           <section
             className="bg-amber-50 border border-amber-300 rounded-2xl p-5 shadow-sm"
             data-purpose="guard-condition-banner"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                ⚠️
+              <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 font-bold">
+                !
               </div>
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-sm font-bold text-amber-900 tracking-tight">
-                    ⚠️ Aturan Keberangkatan PRD v2.0 (Guard Condition):
+                    Aturan Keberangkatan (Guard Condition): Tiket Ditunda
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-200 text-amber-900">
-                    SOP BLOKIR PENGAJUAN
+                    POSTPONED
                   </span>
                 </div>
                 <p className="text-xs text-amber-900/90 leading-relaxed">
-                  Seluruh alat yang dipilih wajib diuji di kantor (tidak boleh ada yang{' '}
-                  <span className="font-bold underline">BELUM_DIUJI</span>). Karena terdapat{' '}
-                  <strong>{terkendalaItems} alat berstatus TERKENDALA</strong> (
+                  Terdapat <strong>{terkendalaItems} alat berstatus TERKENDALA</strong> (
                   <span className="font-mono font-bold bg-amber-100 px-1 py-0.5 rounded">
                     {terkendalaCodeList.join(', ')}
                   </span>
-                  ), tiket tidak dapat diajukan ke Admin. Keberangkatan survei harus{' '}
-                  <strong>DITUNDA (POSTPONED)</strong> sampai unit diperbaiki atau diganti dengan
-                  unit lain yang tersedia di katalog.
+                  ). Tiket tidak dapat diajukan ke Admin sampai unit diganti atau lolos uji ulang.
                 </p>
               </div>
             </div>
@@ -855,13 +906,13 @@ export const Step3EquipmentTest: React.FC = () => {
             data-purpose="guard-condition-banner"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 font-bold">
                 ✓
               </div>
               <div className="space-y-1 flex-1">
                 <h3 className="text-sm font-bold text-emerald-900">
                   {canProceedToStep4
-                    ? '✓ Seluruh Alat Lolos Uji Kesiapan (100% LOLOS / SIAP)'
+                    ? 'Seluruh Alat Lolos Uji Kesiapan (100% LOLOS / SIAP)'
                     : 'Silakan selesaikan pengujian seluruh peralatan yang masih berstatus BELUM_DIUJI'}
                 </h3>
                 <p className="text-xs text-emerald-800">
@@ -873,9 +924,8 @@ export const Step3EquipmentTest: React.FC = () => {
             </div>
           </section>
         )}
-        {/* END: POSTPONED RULE CALLOUT BANNER */}
 
-        {/* BEGIN: NavigationFooter */}
+        {/* Navigation Footer */}
         <footer
           className="bg-white border border-[#ECEEF2] rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           data-purpose="step-actions-footer"
@@ -900,7 +950,7 @@ export const Step3EquipmentTest: React.FC = () => {
             >
               <span>
                 {hasTerkendala
-                  ? '⚠️ Simpan sebagai Ditunda (POSTPONED)'
+                  ? 'Simpan sebagai Ditunda (POSTPONED)'
                   : 'Simpan Hasil Uji Alat'}
               </span>
             </button>
@@ -924,7 +974,6 @@ export const Step3EquipmentTest: React.FC = () => {
             </button>
           </div>
         </footer>
-        {/* END: NavigationFooter */}
       </main>
     </div>
   );

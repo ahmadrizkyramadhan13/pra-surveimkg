@@ -333,6 +333,10 @@ export const PrintChecklistA4: React.FC = () => {
                               <span className="w-3 h-3 border border-slate-600 inline-block" />
                               <span>Rusak</span>
                             </span>
+                            <span className="inline-flex items-center space-x-1">
+                              <span className="w-3 h-3 border border-slate-600 inline-block" />
+                              <span>Hilang</span>
+                            </span>
                           </div>
                         </td>
                       </tr>

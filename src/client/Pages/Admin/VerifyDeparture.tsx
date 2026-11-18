@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
-import { DocumentType, Survey } from '../../types/domain';
+import StatusBadge from '../../components/StatusBadge';
+import { DocumentType, parseSurveyMatras, Survey } from '../../types/domain';
 
 interface EvaluationChecks {
   mainItemsOk: boolean;
@@ -15,6 +16,29 @@ interface EvaluationChecks {
   canApprove: boolean;
 }
 
+const DOC_META: Array<{ docType: DocumentType; title: string; required: boolean }> = [
+  {
+    docType: 'APPROVAL_LETTER',
+    title: '1. Surat Persetujuan Unit (Approval)',
+    required: true,
+  },
+  {
+    docType: 'BMN_EXIT_PERMIT',
+    title: '2. Surat Izin Keluar Barang BMN',
+    required: true,
+  },
+  {
+    docType: 'REQUEST_LETTER',
+    title: '3. Surat Permintaan Survei / Peminjaman Alat',
+    required: false,
+  },
+  {
+    docType: 'PKS_DOCUMENT',
+    title: '4. Dokumen PKS (Perjanjian Kerja Sama)',
+    required: false,
+  },
+];
+
 export const VerifyDeparture: React.FC = () => {
   const { surveyCode = 'SRV-2026-002' } = useParams<{ surveyCode: string }>();
   const { isSidebarOpen } = useSidebar();
@@ -22,14 +46,19 @@ export const VerifyDeparture: React.FC = () => {
 
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [checks, setChecks] = useState<EvaluationChecks | null>(null);
-  const [approvalVerified, setApprovalVerified] = useState<boolean>(false);
-  const [approvalNotes, setApprovalNotes] = useState<string>(
-    'Disetujui. Surat disposisi Kepala Balai sah.'
-  );
-  const [bmnVerified, setBmnVerified] = useState<boolean>(false);
-  const [bmnNotes, setBmnNotes] = useState<string>(
-    'Disetujui. Bertandatangan basah Pengelola BMN Gudang.'
-  );
+  const [pendingSurveys, setPendingSurveys] = useState<Survey[]>([]);
+  const [docVerifyMap, setDocVerifyMap] = useState<Record<DocumentType, boolean>>({
+    APPROVAL_LETTER: false,
+    BMN_EXIT_PERMIT: false,
+    REQUEST_LETTER: false,
+    PKS_DOCUMENT: false,
+  });
+  const [docNotesMap, setDocNotesMap] = useState<Record<DocumentType, string>>({
+    APPROVAL_LETTER: 'Disetujui. Surat persetujuan unit sah.',
+    BMN_EXIT_PERMIT: 'Disetujui. Bertandatangan basah Pengelola BMN Gudang.',
+    REQUEST_LETTER: '',
+    PKS_DOCUMENT: '',
+  });
   const [revisionNotes, setRevisionNotes] = useState<string>('');
   const [processing, setProcessing] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -41,28 +70,49 @@ export const VerifyDeparture: React.FC = () => {
       .then((data: { survey?: Survey; checks?: EvaluationChecks }) => {
         if (data?.survey) {
           setSurvey(data.survey);
-          const doc1 = data.survey.documents?.find((d) => d.docType === 'APPROVAL_LETTER');
-          const doc2 = data.survey.documents?.find((d) => d.docType === 'BMN_EXIT_PERMIT');
-          if (doc1) {
-            setApprovalVerified(doc1.isVerified);
-            if (doc1.adminNotes) setApprovalNotes(doc1.adminNotes);
+          const nextVerified: Record<DocumentType, boolean> = {
+            APPROVAL_LETTER: false,
+            BMN_EXIT_PERMIT: false,
+            REQUEST_LETTER: false,
+            PKS_DOCUMENT: false,
+          };
+          const nextNotes: Record<DocumentType, string> = {
+            APPROVAL_LETTER: 'Disetujui. Surat persetujuan unit sah.',
+            BMN_EXIT_PERMIT: 'Disetujui. Bertandatangan basah Pengelola BMN Gudang.',
+            REQUEST_LETTER: '',
+            PKS_DOCUMENT: '',
+          };
+          for (const doc of data.survey.documents || []) {
+            nextVerified[doc.docType] = doc.isVerified;
+            if (doc.adminNotes !== null && doc.adminNotes !== undefined) {
+              nextNotes[doc.docType] = doc.adminNotes;
+            }
           }
-          if (doc2) {
-            setBmnVerified(doc2.isVerified);
-            if (doc2.adminNotes) setBmnNotes(doc2.adminNotes);
-          }
-          if (data.survey.revisionNotes) {
-            setRevisionNotes(data.survey.revisionNotes);
-          }
+          setDocVerifyMap(nextVerified);
+          setDocNotesMap(nextNotes);
+          setRevisionNotes(data.survey.revisionNotes || '');
         }
         if (data?.checks) {
           setChecks(data.checks);
         }
       })
       .catch(() => {});
+
+    fetch('/api/dashboard', { credentials: 'include' })
+      .then((res) => res.json())
+      .then((data: { surveys?: Survey[] }) => {
+        if (data?.surveys) {
+          setPendingSurveys(
+            data.surveys.filter((s) => s.status === 'WAITING_ADMIN_VERIFY')
+          );
+        }
+      })
+      .catch(() => {});
   };
 
   useEffect(() => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
     loadEvaluation();
   }, [surveyCode]);
 
@@ -72,8 +122,7 @@ export const VerifyDeparture: React.FC = () => {
     notes: string
   ) => {
     setErrorMsg(null);
-    if (docType === 'APPROVAL_LETTER') setApprovalVerified(nextVal);
-    if (docType === 'BMN_EXIT_PERMIT') setBmnVerified(nextVal);
+    setDocVerifyMap((prev) => ({ ...prev, [docType]: nextVal }));
 
     try {
       const res = await fetch(
@@ -92,12 +141,32 @@ export const VerifyDeparture: React.FC = () => {
       loadEvaluation();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal memperbarui verifikasi surat.');
+      loadEvaluation();
     }
   };
+
+  const isWaitingVerify = survey?.status === 'WAITING_ADMIN_VERIFY';
+  const mandatoryVerified =
+    docVerifyMap.APPROVAL_LETTER && docVerifyMap.BMN_EXIT_PERMIT;
+  const canSubmitApproval = Boolean(
+    isWaitingVerify &&
+      mandatoryVerified &&
+      checks?.mainItemsOk &&
+      checks?.supportStockOk &&
+      checks?.preTestAllPassed &&
+      checks?.bothDocsUploaded
+  );
 
   const handleRejectForRevision = async () => {
     setErrorMsg(null);
     setSuccessMsg(null);
+
+    if (!isWaitingVerify) {
+      setErrorMsg(
+        `Tiket ${surveyCode} saat ini berstatus ${survey?.status}, bukan WAITING_ADMIN_VERIFY.`
+      );
+      return;
+    }
 
     if (!revisionNotes.trim()) {
       setErrorMsg(
@@ -114,10 +183,10 @@ export const VerifyDeparture: React.FC = () => {
         credentials: 'include',
         body: JSON.stringify({
           revisionNotes: revisionNotes.trim(),
-          approvalVerified,
-          approvalAdminNotes: approvalNotes,
-          bmnVerified,
-          bmnAdminNotes: bmnNotes,
+          approvalVerified: docVerifyMap.APPROVAL_LETTER,
+          approvalAdminNotes: docNotesMap.APPROVAL_LETTER,
+          bmnVerified: docVerifyMap.BMN_EXIT_PERMIT,
+          bmnAdminNotes: docNotesMap.BMN_EXIT_PERMIT,
         }),
       });
       const data = await res.json();
@@ -139,21 +208,41 @@ export const VerifyDeparture: React.FC = () => {
   const handleApproveDeparture = async () => {
     setErrorMsg(null);
     setSuccessMsg(null);
-    setProcessing(true);
 
+    if (!isWaitingVerify) {
+      setErrorMsg(
+        `Tiket ${surveyCode} saat ini berstatus ${survey?.status}, sehingga tidak dapat disetujui lagi.`
+      );
+      return;
+    }
+
+    if (!mandatoryVerified) {
+      setErrorMsg(
+        'Centang verifikasi (isVerified) pada kedua surat WAJIB (Surat Persetujuan Unit & Surat Izin Keluar BMN) terlebih dahulu.'
+      );
+      return;
+    }
+
+    setProcessing(true);
     try {
-      // Save current document verification states first
+      // Pastikan state verifikasi terbaru tersimpan ke server
       await fetch(`/api/admin/surveys/${surveyCode}/documents/APPROVAL_LETTER/verify`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ isVerified: approvalVerified, adminNotes: approvalNotes }),
+        body: JSON.stringify({
+          isVerified: docVerifyMap.APPROVAL_LETTER,
+          adminNotes: docNotesMap.APPROVAL_LETTER,
+        }),
       });
       await fetch(`/api/admin/surveys/${surveyCode}/documents/BMN_EXIT_PERMIT/verify`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ isVerified: bmnVerified, adminNotes: bmnNotes }),
+        body: JSON.stringify({
+          isVerified: docVerifyMap.BMN_EXIT_PERMIT,
+          adminNotes: docNotesMap.BMN_EXIT_PERMIT,
+        }),
       });
 
       const res = await fetch(`/api/admin/surveys/${surveyCode}/approve`, {
@@ -184,10 +273,7 @@ export const VerifyDeparture: React.FC = () => {
     }
   };
 
-  const approvalDoc = survey?.documents?.find((d) => d.docType === 'APPROVAL_LETTER');
-  const bmnDoc = survey?.documents?.find((d) => d.docType === 'BMN_EXIT_PERMIT');
-
-  const formatDate = (iso?: string) => {
+  const formatDate = (iso?: string | null) => {
     if (!iso) return '-';
     return new Date(iso).toLocaleDateString('id-ID', {
       day: '2-digit',
@@ -195,6 +281,11 @@ export const VerifyDeparture: React.FC = () => {
       year: 'numeric',
     });
   };
+
+  const mainItems = survey?.mainItems || [];
+  const bmnMainItems = mainItems.filter((m) => Boolean(m.mainUnit.bmnNumber));
+  const nonBmnMainItems = mainItems.filter((m) => !m.mainUnit.bmnNumber);
+  const surveyMatras = parseSurveyMatras(survey?.matras);
 
   return (
     <div
@@ -205,7 +296,43 @@ export const VerifyDeparture: React.FC = () => {
       <NavbarCanto />
 
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* BEGIN: Title & Status Ticket Banner */}
+        {/* Status Banner if ticket is NOT WAITING_ADMIN_VERIFY */}
+        {survey && !isWaitingVerify && (
+          <section className="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900">
+                  STATUS SAAT INI: {survey.status}
+                </span>
+                <span className="text-xs font-bold text-amber-950">
+                  Tiket {survey.surveyCode} tidak sedang menunggu verifikasi keberangkatan.
+                </span>
+              </div>
+              <p className="text-xs text-amber-900">
+                Tombol Setujui / Kembalikan Revisi dinonaktifkan karena status tiket bukan{' '}
+                <code className="font-mono font-bold">WAITING_ADMIN_VERIFY</code>.
+                {pendingSurveys.length > 0
+                  ? ' Pilih tiket lain yang sedang menunggu verifikasi Admin di sebelah kanan.'
+                  : ' Saat ini tidak ada tiket lain dengan status WAITING_ADMIN_VERIFY.'}
+              </p>
+            </div>
+            {pendingSurveys.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {pendingSurveys.map((ps) => (
+                  <Link
+                    key={ps.surveyCode}
+                    to={`/admin/surveys/${ps.surveyCode}/verify`}
+                    className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
+                  >
+                    Verifikasi {ps.surveyCode} →
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Title & Status Ticket Banner */}
         <section className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-4">
           <nav
             aria-label="Breadcrumb"
@@ -224,9 +351,9 @@ export const VerifyDeparture: React.FC = () => {
             <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-[#ECEEF2]">
               Kode Tiket: {surveyCode}
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              {survey?.status || 'WAITING_ADMIN_VERIFY'}
+            {survey && <StatusBadge status={survey.status} />}
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              {survey?.division || 'METEOROLOGI'} ({surveyMatras.join(', ')})
             </span>
           </div>
 
@@ -235,43 +362,36 @@ export const VerifyDeparture: React.FC = () => {
               Verifikasi Keberangkatan Survei Lapangan: {survey?.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-4xl">
-              Pemeriksaan keabsahan 2 dokumen surat unggahan USER (tanpa PIN TTE BSrE), serta
-              validasi otomatis anti-bentrok jadwal Alat Utama &amp; ketersediaan stok Alat
-              Pendukung.
+              Verifikasi 2 surat wajib (dan cek surat opsional bila diunggah), serta pemeriksaan
+              aset peralatan utama ber-Nomor BMN sebelum menyetujui keberangkatan.
             </p>
           </div>
 
           <div className="pt-3 border-t border-[#ECEEF2] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  Ketua Tim Pengusul
-                </span>
-                <span className="font-bold text-slate-800">
-                  {survey?.leaderName} (NIP: {survey?.leaderNip})
-                </span>
-              </div>
+            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
+              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+                Ketua Tim Pengusul
+              </span>
+              <span className="font-bold text-slate-800">
+                {survey?.leaderName} (NIP: {survey?.leaderNip})
+              </span>
             </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  Rencana Keberangkatan
-                </span>
-                <span className="font-bold text-slate-800">
-                  {formatDate(survey?.plannedDeparture)} –{' '}
-                  {formatDate(survey?.plannedReturn)}
-                </span>
-              </div>
+            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
+              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+                Rencana Keberangkatan
+              </span>
+              <span className="font-bold text-slate-800">
+                {formatDate(survey?.plannedDeparture)} – {formatDate(survey?.plannedReturn)}
+              </span>
             </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  Lokasi Survei
-                </span>
-                <span className="font-bold text-slate-800">
-                  {survey?.locationName} ({survey?.stationCode || 'Mandiri'})
-                </span>
-              </div>
+            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
+              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+                Wilayah &amp; Lokasi Survei
+              </span>
+              <span className="font-bold text-slate-800">
+                {[survey?.district, survey?.city, survey?.province].filter(Boolean).join(', ') ||
+                  survey?.locationName}
+              </span>
             </div>
           </div>
         </section>
@@ -287,7 +407,7 @@ export const VerifyDeparture: React.FC = () => {
           </div>
         )}
 
-        {/* BEGIN: Panel 2 - Validasi Transaksional Otomatis (Real-time Conflict & Stock Check) */}
+        {/* Panel Validasi Transaksional Otomatis */}
         <section
           className={`rounded-2xl border p-5 shadow-xs ${
             checks?.mainItemsOk && checks?.supportStockOk
@@ -303,12 +423,10 @@ export const VerifyDeparture: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-emerald-950">
-                  Hasil Pengecekan Sistem Otomatis (prisma.$transaction Real-time Conflict &amp;
-                  Stock Check)
+                  Hasil Pengecekan Sistem Otomatis (Anti-Bentrok &amp; Stok Gudang)
                 </h3>
                 <p className="text-[11px] text-emerald-800">
-                  Validasi sinkronisasi jadwal alat utama, saldo fisik stok pendukung, dan
-                  verifikasi kelaikan uji pra-survei.
+                  Validasi ketersediaan alat utama, stok set alat pendukung, dan kelulusan uji pra-survei.
                 </p>
               </div>
             </div>
@@ -320,22 +438,14 @@ export const VerifyDeparture: React.FC = () => {
           </div>
 
           <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-            {/* Check Item 1: Alat Utama */}
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-bold text-slate-700 block">
-                  Cek Ketersediaan &amp; Bentrok Tanggal Alat Utama
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  Rentang: {formatDate(survey?.plannedDeparture)} –{' '}
-                  {formatDate(survey?.plannedReturn)}
-                </span>
-              </div>
-              <div className="mt-3">
+            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 block">
+                Cek Ketersediaan &amp; Bentrok Alat Utama
+              </span>
+              <div className="mt-2">
                 {checks?.mainItemsOk ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ✓ Aman — Seluruh kode Alat Utama berstatus TERSEDIA &amp; BAIK, bebas bentrok
-                    tanggal
+                    ✓ Aman — Seluruh alat TERSEDIA &amp; BAIK
                   </span>
                 ) : (
                   <div className="space-y-1">
@@ -352,20 +462,14 @@ export const VerifyDeparture: React.FC = () => {
               </div>
             </div>
 
-            {/* Check Item 2: Alat Pendukung */}
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-bold text-slate-700 block">
-                  Cek Kecukupan Stok Alat Pendukung
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  availableQty &gt;= qtyBrought
-                </span>
-              </div>
-              <div className="mt-3">
+            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 block">
+                Cek Kecukupan Stok Paket Pendukung (Set)
+              </span>
+              <div className="mt-2">
                 {checks?.supportStockOk ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ✓ Mencukupi — Seluruh stok perkakas pendukung di gudang memadai
+                    ✓ Mencukupi — Stok Set tersedia memadai
                   </span>
                 ) : (
                   <div className="space-y-1">
@@ -382,325 +486,305 @@ export const VerifyDeparture: React.FC = () => {
               </div>
             </div>
 
-            {/* Check Item 3: Hasil Uji Pra-Survei */}
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-bold text-slate-700 block">
-                  Hasil Uji Pra-Survei Lapangan
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  Cek Fisik &amp; Kelaikan Telemetri
-                </span>
-              </div>
-              <div className="mt-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  ✓ 100% Lolos / Siap ({survey?.mainItems?.length || 0} Utama Lolos,{' '}
-                  {survey?.supportItems?.length || 0} Pendukung Siap)
+            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 block">
+                Hasil Uji Pra-Survei &amp; 2 Surat Wajib
+              </span>
+              <div className="mt-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                    checks?.preTestAllPassed && checks?.bothDocsUploaded
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}
+                >
+                  {checks?.preTestAllPassed ? '✓ Alat 100% Lolos/Siap' : '! Alat Belum Lengkap'} •{' '}
+                  {checks?.bothDocsUploaded ? '2 Surat Wajib Ada' : 'Surat Wajib Belum Ada'}
                 </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* BEGIN: Panel 1 - Pemeriksaan & Verifikasi Dokumen Surat */}
+        {/* Panel 1: Pemeriksaan & Verifikasi 4 Dokumen Surat (2 Wajib + 2 Opsional) */}
         <section
           className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm"
           data-purpose="document-verification-panel"
         >
-          <div className="flex items-center justify-between pb-4 border-b border-[#ECEEF2]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#ECEEF2]">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Panel 1: Pemeriksaan &amp; Verifikasi 2 Dokumen Surat (Tanpa PIN TTE BSrE)
+                Panel 1: Pemeriksaan Dokumen Surat (2 Wajib + 2 Opsional)
               </h3>
               <p className="text-[11px] text-slate-500">
-                2 Slot Dokumen Unggahan USER yang wajib diperiksa &amp; ditandai keabsahannya
-                (isVerified: true) oleh Admin sebelum persetujuan.
+                Cukup <strong>2 surat WAJIB</strong> (Slot 1 &amp; 2) yang harus dicentang{' '}
+                <code className="font-mono">isVerified = true</code> agar tombol Setujui
+                Keberangkatan aktif. Surat opsional dapat diverifikasi apabila diunggah.
               </p>
             </div>
             <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-semibold border border-[#ECEEF2]">
-              {(survey?.documents || []).filter((d) => d.isUploaded).length} Dokumen Terunggah
+              {(survey?.documents || []).filter((d) => d.isUploaded).length} / 4 Terunggah
             </span>
           </div>
 
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Slot 1: APPROVAL_LETTER */}
-            <div className="p-4 rounded-xl bg-slate-50/70 border border-[#ECEEF2] flex flex-col justify-between space-y-4">
-              <div>
-                <div className="flex items-start justify-between gap-3">
+            {DOC_META.map((meta) => {
+              const doc = survey?.documents?.find((d) => d.docType === meta.docType);
+              const isUploaded = Boolean(doc?.isUploaded && doc?.fileUrl);
+              const isVerified = docVerifyMap[meta.docType];
+              const notes = docNotesMap[meta.docType] || '';
+
+              return (
+                <div
+                  key={meta.docType}
+                  className={`p-4 rounded-xl border flex flex-col justify-between space-y-4 ${
+                    meta.required
+                      ? 'bg-slate-50/70 border-[#ECEEF2]'
+                      : 'bg-slate-50/30 border-dashed border-slate-300'
+                  }`}
+                >
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                      Slot 1 • APPROVAL_LETTER
-                    </span>
-                    <h4 className="text-xs font-bold text-slate-900 mt-1">
-                      Surat Persetujuan Unit (APPROVAL_LETTER)
-                    </h4>
-                    <p className="text-[11px] text-slate-600 font-medium mt-0.5">
-                      No. Dok:{' '}
-                      <span className="font-mono text-slate-800">
-                        {approvalDoc?.documentNumber || 'SP-UNIT/BMKG/2026'}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                              meta.required
+                                ? 'text-rose-700 bg-rose-50 border-rose-200'
+                                : 'text-slate-600 bg-slate-100 border-slate-200'
+                            }`}
+                          >
+                            {meta.required ? 'WAJIB' : 'OPSIONAL'}
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-500">
+                            {meta.docType}
+                          </span>
+                        </div>
+                        <h4 className="text-xs font-bold text-slate-900 mt-1.5">{meta.title}</h4>
+                        <p className="text-[11px] text-slate-600 font-medium mt-0.5">
+                          No. Dok:{' '}
+                          <span className="font-mono text-slate-800">
+                            {doc?.documentNumber || '-'}
+                          </span>
+                        </p>
+                      </div>
+                      {isUploaded && doc?.fileUrl ? (
+                        <a
+                          href={doc.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#ECEEF2] text-slate-700 rounded-lg text-xs hover:bg-slate-100 font-semibold shadow-xs transition shrink-0"
+                        >
+                          Lihat Berkas
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 italic shrink-0">
+                          Belum diunggah
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-[#ECEEF2] flex items-center justify-between">
+                      <label
+                        className={`flex items-center gap-2 ${
+                          isUploaded ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={!isUploaded}
+                          checked={isVerified}
+                          onChange={(e) =>
+                            handleToggleDocumentVerify(meta.docType, e.target.checked, notes)
+                          }
+                          className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                        />
+                        <span className="text-xs font-bold text-emerald-700">
+                          Tandai Terverifikasi (isVerified)
+                        </span>
+                      </label>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                          isVerified
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : isUploaded
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                        }`}
+                      >
+                        {isVerified
+                          ? 'Terverifikasi'
+                          : isUploaded
+                          ? 'Belum Diverifikasi'
+                          : 'Kosong'}
                       </span>
-                    </p>
+                    </div>
                   </div>
-                  {approvalDoc?.fileUrl && (
-                    <a
-                      href={approvalDoc.fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#ECEEF2] text-slate-700 rounded-lg text-xs hover:bg-slate-100 font-semibold shadow-xs transition"
-                    >
-                      Lihat Berkas PDF
-                    </a>
-                  )}
-                </div>
 
-                <div className="mt-4 pt-3 border-t border-[#ECEEF2] flex items-center justify-between">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={approvalVerified}
-                      onChange={(e) =>
-                        handleToggleDocumentVerify(
-                          'APPROVAL_LETTER',
-                          e.target.checked,
-                          approvalNotes
-                        )
-                      }
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
-                    />
-                    <span className="text-xs font-bold text-emerald-700">
-                      ✓ Tandai Terverifikasi (isVerified: true)
-                    </span>
-                  </label>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      approvalVerified
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}
-                  >
-                    {approvalVerified ? 'Valid (isVerified: true)' : 'Belum Diverifikasi'}
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Catatan Admin (adminNotes - Opsional):
-                </label>
-                <input
-                  type="text"
-                  value={approvalNotes}
-                  onChange={(e) => setApprovalNotes(e.target.value)}
-                  onBlur={() =>
-                    handleToggleDocumentVerify(
-                      'APPROVAL_LETTER',
-                      approvalVerified,
-                      approvalNotes
-                    )
-                  }
-                  className="w-full text-xs text-slate-800 bg-white border border-[#ECEEF2] rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500"
-                />
-              </div>
-            </div>
-
-            {/* Slot 2: BMN_EXIT_PERMIT */}
-            <div className="p-4 rounded-xl bg-slate-50/70 border border-[#ECEEF2] flex flex-col justify-between space-y-4">
-              <div>
-                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                      Slot 2 • BMN_EXIT_PERMIT
-                    </span>
-                    <h4 className="text-xs font-bold text-slate-900 mt-1">
-                      Surat Izin Keluar Barang BMN / Surat Jalan (BMN_EXIT_PERMIT)
-                    </h4>
-                    <p className="text-[11px] text-slate-600 font-medium mt-0.5">
-                      No. Dok:{' '}
-                      <span className="font-mono text-slate-800">
-                        {bmnDoc?.documentNumber || 'SIK-BMN/BMKG/2026'}
-                      </span>
-                    </p>
-                  </div>
-                  {bmnDoc?.fileUrl && (
-                    <a
-                      href={bmnDoc.fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#ECEEF2] text-slate-700 rounded-lg text-xs hover:bg-slate-100 font-semibold shadow-xs transition"
-                    >
-                      Lihat Berkas PDF
-                    </a>
-                  )}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-[#ECEEF2] flex items-center justify-between">
-                  <label className="flex items-center gap-2 cursor-pointer">
+                    <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      Catatan Admin (Opsional):
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={bmnVerified}
+                      type="text"
+                      disabled={!isUploaded}
+                      value={notes}
                       onChange={(e) =>
-                        handleToggleDocumentVerify(
-                          'BMN_EXIT_PERMIT',
-                          e.target.checked,
-                          bmnNotes
-                        )
+                        setDocNotesMap((prev) => ({
+                          ...prev,
+                          [meta.docType]: e.target.value,
+                        }))
                       }
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                      onBlur={() => {
+                        if (isUploaded) {
+                          handleToggleDocumentVerify(meta.docType, isVerified, notes);
+                        }
+                      }}
+                      placeholder={
+                        isUploaded ? 'Catatan verifikasi Admin...' : 'Belum ada file diunggah'
+                      }
+                      className="w-full text-xs text-slate-800 bg-white border border-[#ECEEF2] rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-100"
                     />
-                    <span className="text-xs font-bold text-emerald-700">
-                      ✓ Tandai Terverifikasi (isVerified: true)
-                    </span>
-                  </label>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      bmnVerified
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}
-                  >
-                    {bmnVerified ? 'Valid (isVerified: true)' : 'Belum Diverifikasi'}
-                  </span>
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Catatan Admin (adminNotes - Opsional):
-                </label>
-                <input
-                  type="text"
-                  value={bmnNotes}
-                  onChange={(e) => setBmnNotes(e.target.value)}
-                  onBlur={() =>
-                    handleToggleDocumentVerify('BMN_EXIT_PERMIT', bmnVerified, bmnNotes)
-                  }
-                  className="w-full text-xs text-slate-800 bg-white border border-[#ECEEF2] rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500"
-                />
-              </div>
-            </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* BEGIN: Panel 3 - Tabel Manifes Peralatan */}
+        {/* Panel 3: Fokus Pemeriksaan Alat Utama Ber-BMN */}
         <section
           className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-6"
           data-purpose="manifest-panel"
         >
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Panel 3: Manifes Peralatan Pra-Survei Lapangan
-            </h3>
-            <p className="text-[11px] text-slate-500">
-              Pemeriksaan detail unit Alat Utama (1 Unit = 1 Kode Unik) dan saldo ketersediaan
-              Alat Pendukung.
-            </p>
-          </div>
-
-          {/* TABEL A: Alat Utama */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Tabel A: Alat Utama ({survey?.mainItems?.length || 0} Unit)
-              </h4>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                100% Lolos Uji
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Panel 2: Pemeriksaan Peralatan — Fokus Aset Alat Utama Ber-Nomor BMN
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Fokus verifikasi Admin pada aset Alat Utama yang memiliki Nomor BMN resmi (
+                <strong>{bmnMainItems.length} unit ber-BMN</strong> dari total {mainItems.length}{' '}
+                unit utama).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {bmnMainItems.length} Unit Ber-BMN
               </span>
+              {nonBmnMainItems.length > 0 && (
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                  {nonBmnMainItems.length} Unit Non-BMN
+                </span>
+              )}
             </div>
+          </div>
+
+          <div className="space-y-3">
             <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 text-[10px] uppercase font-semibold tracking-wider">
-                    <th className="py-2.5 px-3">Kode Alat</th>
-                    <th className="py-2.5 px-3">Nama Instrumen</th>
-                    <th className="py-2.5 px-3">Kode BMN (Opsional)</th>
+                    <th className="py-2.5 px-3">Nomor BMN (Fokus Aset)</th>
+                    <th className="py-2.5 px-3">Kode Unit</th>
+                    <th className="py-2.5 px-3">Nama Instrumen &amp; Matra</th>
+                    <th className="py-2.5 px-3">Tgl &amp; Catatan Uji Fungsi</th>
                     <th className="py-2.5 px-3 text-center">Status Uji</th>
-                    <th className="py-2.5 px-3 text-right">Status Ketersediaan</th>
+                    <th className="py-2.5 px-3 text-right">Status Master</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#ECEEF2] text-slate-700">
-                  {(survey?.mainItems || []).map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3 px-3 font-mono font-bold text-indigo-700">
-                        {item.mainUnit.equipmentCode}
-                      </td>
-                      <td className="py-3 px-3 font-semibold text-slate-900">
-                        {item.mainUnit.name}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-slate-500">
-                        {item.mainUnit.bmnNumber || '-'}
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          {item.preTestStatus}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
-                          {item.mainUnit.availability} ({item.mainUnit.condition})
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {[...bmnMainItems, ...nonBmnMainItems].map((item) => {
+                    const hasBmn = Boolean(item.mainUnit.bmnNumber);
+                    return (
+                      <tr
+                        key={item.id}
+                        className={
+                          hasBmn
+                            ? 'bg-indigo-50/20 hover:bg-indigo-50/40 transition'
+                            : 'hover:bg-slate-50/60 transition'
+                        }
+                      >
+                        <td className="py-3 px-3">
+                          {hasBmn ? (
+                            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+                              BMN: {item.mainUnit.bmnNumber}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-slate-400 italic">Non-BMN</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-slate-800">
+                          {item.mainUnit.equipmentCode}
+                        </td>
+                        <td className="py-3 px-3">
+                          <div className="font-semibold text-slate-900">{item.mainUnit.name}</div>
+                          <div className="text-[10px] text-slate-500">
+                            {item.mainUnit.division} • Matra {item.mainUnit.matra}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-[11px] text-slate-600">
+                          <div className="font-mono text-[10px] text-slate-400">
+                            Tgl Uji: {formatDate(item.testedAt)}
+                          </div>
+                          <div>{item.preTestNotes || '-'}</div>
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            {item.preTestStatus}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
+                            {item.mainUnit.availability} ({item.mainUnit.condition})
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* TABEL B: Alat Pendukung */}
-          <div className="space-y-3 pt-2">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Tabel B: Alat Pendukung ({survey?.supportItems?.length || 0} Kategori)
-            </h4>
-            <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 text-[10px] uppercase font-semibold tracking-wider">
-                    <th className="py-2.5 px-3">Nama Alat Pendukung</th>
-                    <th className="py-2.5 px-3">Jumlah Dibawa (qtyBrought)</th>
-                    <th className="py-2.5 px-3">Saldo Ketersediaan Gudang (availableQty)</th>
-                    <th className="py-2.5 px-3 text-right">Status Kesiapan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEEF2] text-slate-700">
-                  {(survey?.supportItems || []).map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3 px-3 font-semibold text-slate-900">
-                        {item.supportCatalog.name}
-                      </td>
-                      <td className="py-3 px-3 font-bold text-indigo-700">
-                        {item.qtyBrought} {item.supportCatalog.unit}
-                      </td>
-                      <td className="py-3 px-3 text-slate-600">
-                        Tersedia:{' '}
-                        <span className="font-semibold text-slate-800">
-                          {item.supportCatalog.availableQty} {item.supportCatalog.unit}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
-                          {item.preCheckStatus}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Ringkasan Paket Alat Pendukung */}
+          {(survey?.supportItems?.length || 0) > 0 && (
+            <div className="space-y-2 pt-2">
+              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Paket Alat Pendukung ({survey?.supportItems?.length || 0} Paket Set — Tanpa BMN)
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {(survey?.supportItems || []).map((item) => (
+                  <div
+                    key={item.id}
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-[#ECEEF2] text-xs flex items-center gap-2"
+                  >
+                    <span className="font-semibold text-slate-800">{item.supportCatalog.name}</span>
+                    <span className="font-mono font-bold text-indigo-700">
+                      {item.qtyBrought} {item.supportCatalog.unit || 'Set'}
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      (Tersedia: {item.supportCatalog.availableQty})
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
-        {/* BEGIN: Panel 4 - Keputusan Akhir Verifikasi Keberangkatan */}
+        {/* Panel 4: Keputusan Akhir Verifikasi Keberangkatan */}
         <section
           className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-5"
           data-purpose="admin-action-panel"
         >
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              Panel 4: Keputusan Akhir Verifikasi Keberangkatan
+              Panel 3: Keputusan Akhir Verifikasi Keberangkatan
             </h3>
             <p className="text-[11px] text-slate-500">
-              Persetujuan menjalankan prisma.$transaction yang mengubah Alat Utama ke DIPINJAM,
-              memotong availableQty Alat Pendukung, dan mengubah status tiket ke ON_SURVEY.
+              Persetujuan akan mengubah Alat Utama ke DIPINJAM, memotong stok Set Alat Pendukung,
+              dan mengubah status tiket ke ON_SURVEY secara atomik.
             </p>
           </div>
 
@@ -714,50 +798,58 @@ export const VerifyDeparture: React.FC = () => {
                 <span className="text-rose-600 font-normal">
                   (Wajib diisi jika dikembalikan untuk revisi)
                 </span>
-                :
               </label>
-              <span className="text-[11px] text-slate-400">
-                Tercatat permanen dalam AuditLog
-              </span>
+              <span className="text-[11px] text-slate-400">Tercatat dalam AuditLog</span>
             </div>
             <textarea
               id="revisionNotes"
               rows={3}
+              disabled={!isWaitingVerify}
               value={revisionNotes}
               onChange={(e) => setRevisionNotes(e.target.value)}
               placeholder="Masukkan instruksi revisi spesifik jika berkas belum sah, atau catatan keberangkatan bila disetujui..."
-              className="w-full text-xs text-slate-800 bg-slate-50 border border-[#ECEEF2] rounded-xl p-3 focus:bg-white focus:ring-1 focus:ring-indigo-500 leading-relaxed transition"
+              className="w-full text-xs text-slate-800 bg-slate-50 border border-[#ECEEF2] rounded-xl p-3 focus:bg-white focus:ring-1 focus:ring-indigo-500 leading-relaxed transition disabled:opacity-60"
             />
           </div>
+
+          {isWaitingVerify && !mandatoryVerified && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+              Centang verifikasi pada <strong>2 surat WAJIB</strong> (Surat Persetujuan Unit &amp;
+              Surat Izin Keluar Barang BMN) di Panel 1 untuk mengaktifkan tombol Setujui
+              Keberangkatan.
+            </div>
+          )}
 
           <div className="pt-3 border-t border-[#ECEEF2] flex flex-col sm:flex-row items-center justify-between gap-4">
             <Link
               to={`/surveys/${surveyCode}/print-checklist`}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 transition"
             >
-              <span>🖨️ Unduh / Cetak Draf Manifes Ceklis (A4)</span>
+              <span>Unduh / Cetak Draf Manifes Ceklis (A4)</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
               <button
                 type="button"
-                disabled={processing}
+                disabled={processing || !isWaitingVerify}
                 onClick={handleRejectForRevision}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 rounded-xl transition shadow-xs"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 rounded-xl transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Kembalikan untuk Revisi</span>
               </button>
 
               <button
                 type="button"
-                disabled={processing}
+                disabled={processing || !canSubmitApproval}
                 onClick={handleApproveDeparture}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm disabled:bg-slate-300 disabled:cursor-not-allowed"
               >
                 <span>
                   {processing
-                    ? 'Memproses prisma.$transaction...'
-                    : '✓ Setujui Keberangkatan Survei (ON_SURVEY)'}
+                    ? 'Memproses Persetujuan...'
+                    : !isWaitingVerify
+                    ? `Tiket Berstatus ${survey?.status || '-'}`
+                    : 'Setujui Keberangkatan Survei (ON_SURVEY)'}
                 </span>
               </button>
             </div>

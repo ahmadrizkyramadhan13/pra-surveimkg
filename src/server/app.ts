@@ -41,7 +41,10 @@ import {
   createSupportEquipmentCatalog,
   updateSupportEquipmentCatalog,
 } from './controllers/catalogController';
-import { getBasicSurveyForSync } from './controllers/publicSyncController';
+import {
+  getBasicSurveyForSync,
+  listPublicSurveysForSync,
+} from './controllers/publicSyncController';
 
 export const app = express();
 
@@ -167,7 +170,8 @@ app.put(
   updateSupportEquipmentCatalog
 );
 
-// Fase F6 — Endpoint Antar-Layanan Berpengaman Token (Golden Rule #10)
+// Fase F6 — Endpoint Antar-Layanan Berpengaman Token (Auto-Fill Pasca-Survei)
+app.get('/api/public/surveys', verifyServiceToken, listPublicSurveysForSync);
 app.get('/api/public/surveys/:surveyCode/basic', verifyServiceToken, getBasicSurveyForSync);
 
 // Unmatched API routes return JSON 404 instead of falling through to SPA HTML

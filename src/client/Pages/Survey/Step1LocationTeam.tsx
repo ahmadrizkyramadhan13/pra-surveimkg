@@ -5,7 +5,39 @@ import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import LeafletMapPicker from '../../components/LeafletMapPicker';
-import { Station, Survey, SurveyTeamMember } from '../../types/domain';
+import { INDONESIA_PROVINCES } from '../../constants/indonesiaProvinces';
+import {
+  MATRAS_BY_DIVISION,
+  parseSurveyMatras,
+  Survey,
+  SurveyDivision,
+  SurveyMatra,
+  SurveyTeamMember,
+} from '../../types/domain';
+
+const DIVISIONS: Array<{ value: SurveyDivision; label: string; desc: string }> = [
+  {
+    value: 'METEOROLOGI',
+    label: 'Meteorologi',
+    desc: 'Pengamatan cuaca permukaan, maritim, dan udara atas (Darat, Laut, Udara)',
+  },
+  {
+    value: 'KLIMATOLOGI',
+    label: 'Klimatologi',
+    desc: 'Pengamatan iklim, kualitas udara, radiasi, dan curah hujan (Darat, Laut, Udara)',
+  },
+  {
+    value: 'GEOFISIKA',
+    label: 'Geofisika',
+    desc: 'Seismologi, geomagnet, dan pemetaan udara geofisika (Hanya Darat & Udara)',
+  },
+];
+
+const MATRA_LABELS: Record<SurveyMatra, string> = {
+  DARAT: 'Matra Darat',
+  LAUT: 'Matra Laut / Maritim',
+  UDARA: 'Matra Udara / Drone / Aerologi',
+};
 
 export const Step1LocationTeam: React.FC = () => {
   const { surveyCode: paramSurveyCode } = useParams<{ surveyCode?: string }>();
@@ -18,11 +50,19 @@ export const Step1LocationTeam: React.FC = () => {
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [surveyCode, setSurveyCode] = useState<string>(paramSurveyCode || 'SRV-2026-005');
   const [title, setTitle] = useState<string>('Kalibrasi & Interkomparasi Sensor AWS Kemayoran');
-  const [stations, setStations] = useState<Station[]>([]);
-  const [selectedStationCode, setSelectedStationCode] = useState<string>('ST-MET-KMY-01');
-  const [locationName, setLocationName] = useState<string>(
-    'Stasiun Meteorologi Kelas I Kemayoran'
+
+  // Divisi & Matra
+  const [division, setDivision] = useState<SurveyDivision>('METEOROLOGI');
+  const [matras, setMatras] = useState<SurveyMatra[]>(['DARAT']);
+
+  // Wilayah Administratif (pengganti Kode Stasiun)
+  const [province, setProvince] = useState<string>('DKI Jakarta');
+  const [city, setCity] = useState<string>('Kota Jakarta Pusat');
+  const [district, setDistrict] = useState<string>('Kemayoran');
+  const [locationDetail, setLocationDetail] = useState<string>(
+    'Taman Alat Stasiun Meteorologi Kelas I Kemayoran, Jl. Angkasa I No. 2'
   );
+
   const [latitude, setLatitude] = useState<number>(-6.1558);
   const [longitude, setLongitude] = useState<number>(106.8414);
   const [plannedDeparture, setPlannedDeparture] = useState<string>('2026-03-01');
@@ -33,30 +73,26 @@ export const Step1LocationTeam: React.FC = () => {
     {
       memberName: 'Johanes Kevin, S.Tr.Inst',
       memberNip: '199408142019021002',
+      institution: 'BMKG',
       roleInTeam: 'Teknisi Uji Alat',
     },
     {
       memberName: 'Rizwan Pratama, A.Md.Inst',
       memberNip: '199601112020121003',
+      institution: 'BMKG',
       roleInTeam: 'Anggota Tim',
     },
   ]);
 
   const [newMemberName, setNewMemberName] = useState<string>('');
   const [newMemberNip, setNewMemberNip] = useState<string>('');
+  const [newMemberInstitution, setNewMemberInstitution] = useState<string>('BMKG');
   const [newMemberRole, setNewMemberRole] = useState<string>('Anggota Tim');
   const [saving, setSaving] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/stations', { credentials: 'include' })
-      .then((res) => res.json())
-      .then((data: { stations?: Station[] }) => {
-        if (data.stations) setStations(data.stations);
-      })
-      .catch(() => {});
-
     if (isEditMode && paramSurveyCode) {
       fetch(`/api/surveys/${paramSurveyCode}`, { credentials: 'include' })
         .then((res) => res.json())
@@ -66,8 +102,17 @@ export const Step1LocationTeam: React.FC = () => {
             setSurvey(s);
             setSurveyCode(s.surveyCode);
             setTitle(s.title);
-            setSelectedStationCode(s.stationCode || '');
-            setLocationName(s.locationName);
+            const loadedDiv = (['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'].includes(s.division)
+              ? s.division
+              : 'METEOROLOGI') as SurveyDivision;
+            setDivision(loadedDiv);
+            const allowed = MATRAS_BY_DIVISION[loadedDiv];
+            const loadedMatras = parseSurveyMatras(s.matras).filter((m) => allowed.includes(m));
+            setMatras(loadedMatras.length > 0 ? loadedMatras : ['DARAT']);
+            setProvince(s.province || 'DKI Jakarta');
+            setCity(s.city || '');
+            setDistrict(s.district || '');
+            setLocationDetail(s.locationDetail || s.locationName || '');
             setLatitude(s.latitude);
             setLongitude(s.longitude);
             setPlannedDeparture(s.plannedDeparture.slice(0, 10));
@@ -75,7 +120,12 @@ export const Step1LocationTeam: React.FC = () => {
             setLeaderName(s.leaderName);
             setLeaderNip(s.leaderNip);
             if (s.teamMembers) {
-              setTeamMembers(s.teamMembers);
+              setTeamMembers(
+                s.teamMembers.map((m) => ({
+                  ...m,
+                  institution: m.institution || 'BMKG',
+                }))
+              );
             }
           }
         })
@@ -90,14 +140,23 @@ export const Step1LocationTeam: React.FC = () => {
     }
   }, [isEditMode, paramSurveyCode]);
 
-  const handleStationChange = (code: string) => {
-    setSelectedStationCode(code);
-    const found = stations.find((st) => st.stationCode === code);
-    if (found) {
-      setLocationName(found.locationName);
-      setLatitude(found.latitude);
-      setLongitude(found.longitude);
-    }
+  const handleDivisionChange = (nextDiv: SurveyDivision) => {
+    setDivision(nextDiv);
+    const allowed = MATRAS_BY_DIVISION[nextDiv];
+    setMatras((prev) => {
+      const filtered = prev.filter((m) => allowed.includes(m));
+      return filtered.length > 0 ? filtered : ['DARAT'];
+    });
+  };
+
+  const handleToggleMatra = (matra: SurveyMatra) => {
+    setMatras((prev) => {
+      if (prev.includes(matra)) {
+        if (prev.length === 1) return prev; // Minimal 1 matra aktif
+        return prev.filter((m) => m !== matra);
+      }
+      return [...prev, matra];
+    });
   };
 
   const handleCoordinatesChange = (lat: number, lng: number) => {
@@ -106,11 +165,15 @@ export const Step1LocationTeam: React.FC = () => {
   };
 
   const handleAddMember = () => {
-    if (!newMemberName.trim() || !newMemberNip.trim()) {
-      setErrorMsg('Nama anggota dan NIP anggota wajib diisi berdampingan.');
+    if (!newMemberName.trim()) {
+      setErrorMsg('Nama anggota tim wajib diisi.');
       return;
     }
-    if (teamMembers.some((m) => m.memberNip.trim() === newMemberNip.trim())) {
+    const trimmedNip = newMemberNip.trim();
+    if (
+      trimmedNip &&
+      teamMembers.some((m) => m.memberNip && m.memberNip.trim() === trimmedNip)
+    ) {
       setErrorMsg('NIP anggota tersebut sudah ada di dalam daftar tim.');
       return;
     }
@@ -119,17 +182,19 @@ export const Step1LocationTeam: React.FC = () => {
       ...prev,
       {
         memberName: newMemberName.trim(),
-        memberNip: newMemberNip.trim(),
+        memberNip: trimmedNip || null,
+        institution: newMemberInstitution.trim() || 'BMKG',
         roleInTeam: newMemberRole.trim() || 'Anggota Tim',
       },
     ]);
     setNewMemberName('');
     setNewMemberNip('');
+    setNewMemberInstitution('BMKG');
     setNewMemberRole('Anggota Tim');
   };
 
-  const handleRemoveMember = (nip: string) => {
-    setTeamMembers((prev) => prev.filter((m) => m.memberNip !== nip));
+  const handleRemoveMember = (index: number) => {
+    setTeamMembers((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const durationDays = (() => {
@@ -139,9 +204,31 @@ export const Step1LocationTeam: React.FC = () => {
     return diff > 0 ? diff + 1 : 0;
   })();
 
+  const composedLocationName =
+    [locationDetail.trim(), district.trim(), city.trim(), province.trim()]
+      .filter(Boolean)
+      .join(', ') || locationDetail.trim();
+
   const saveStep1 = async (proceedToStep2: boolean) => {
     setErrorMsg(null);
     setSuccessMsg(null);
+
+    if (!title.trim()) {
+      setErrorMsg('Nama kegiatan survei wajib diisi.');
+      return;
+    }
+
+    if (!province.trim() || !city.trim() || !district.trim() || !locationDetail.trim()) {
+      setErrorMsg(
+        'Provinsi, Kota/Kabupaten, Kecamatan, dan Keterangan Rinci Lokasi wajib diisi.'
+      );
+      return;
+    }
+
+    if (matras.length === 0) {
+      setErrorMsg('Pilih minimal 1 Matra (DARAT / LAUT / UDARA).');
+      return;
+    }
 
     if (new Date(plannedReturn) <= new Date(plannedDeparture)) {
       setErrorMsg(
@@ -153,16 +240,26 @@ export const Step1LocationTeam: React.FC = () => {
     setSaving(true);
     try {
       const payload = {
-        title,
-        stationCode: selectedStationCode || null,
-        locationName,
+        title: title.trim(),
+        division,
+        matras,
+        province: province.trim(),
+        city: city.trim(),
+        district: district.trim(),
+        locationDetail: locationDetail.trim(),
+        locationName: composedLocationName,
         latitude: Number(latitude),
         longitude: Number(longitude),
         plannedDeparture: new Date(`${plannedDeparture}T07:30:00+07:00`).toISOString(),
         plannedReturn: new Date(`${plannedReturn}T17:00:00+07:00`).toISOString(),
         leaderName,
         leaderNip,
-        teamMembers,
+        teamMembers: teamMembers.map((m) => ({
+          memberName: m.memberName,
+          memberNip: m.memberNip?.trim() || null,
+          institution: m.institution?.trim() || 'BMKG',
+          roleInTeam: m.roleInTeam || 'Anggota Tim',
+        })),
       };
 
       const url = isEditMode ? `/api/surveys/${surveyCode}/step1` : '/api/surveys';
@@ -199,6 +296,8 @@ export const Step1LocationTeam: React.FC = () => {
     }
   };
 
+  const availableMatras = MATRAS_BY_DIVISION[division];
+
   return (
     <div
       className={`bg-[#F4F5F7] text-slate-700 min-h-screen flex flex-col text-sm antialiased transition-all duration-300 ease-in-out ${
@@ -226,21 +325,22 @@ export const Step1LocationTeam: React.FC = () => {
           </div>
         )}
 
-        {/* BEGIN: FormContainer */}
         <div
           className="bg-white rounded-2xl border border-[#ECEEF2] p-6 sm:p-8 shadow-sm space-y-8"
           data-purpose="survey-step-1-form"
         >
-          {/* SECTION 1: Identitas Survei */}
-          <div className="space-y-4">
+          {/* SECTION 1: Identitas Survei, Divisi & Kombinasi Matra */}
+          <div className="space-y-5">
             <div className="border-b border-[#ECEEF2] pb-3">
               <h2 className="text-sm font-bold text-slate-800">
-                1. Identitas Tiket &amp; Kegiatan
+                1. Identitas Tiket, Divisi &amp; Matra Survei
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Penomoran otomatis dan rincian agenda tugas survei lapangan.
+                Penomoran otomatis, nama kegiatan, serta pemilihan bidang divisi &amp; kombinasi matra
+                operasional untuk memfilter katalog peralatan di Langkah 3.
               </p>
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -248,17 +348,15 @@ export const Step1LocationTeam: React.FC = () => {
                     Kode Tiket (surveyCode)
                   </label>
                   <span className="inline-flex items-center text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
-                    Dibuat otomatis oleh sistem
+                    Otomatis Sistem
                   </span>
                 </div>
-                <div className="relative">
-                  <input
-                    type="text"
-                    readOnly
-                    value={surveyCode}
-                    className="w-full text-xs font-semibold font-mono border border-[#ECEEF2] rounded-xl px-4 py-2.5 bg-slate-100 text-slate-700 cursor-not-allowed select-none"
-                  />
-                </div>
+                <input
+                  type="text"
+                  readOnly
+                  value={surveyCode}
+                  className="w-full text-xs font-semibold font-mono border border-[#ECEEF2] rounded-xl px-4 py-2.5 bg-slate-100 text-slate-700 cursor-not-allowed select-none"
+                />
               </div>
 
               <div className="md:col-span-2 space-y-1.5">
@@ -276,9 +374,84 @@ export const Step1LocationTeam: React.FC = () => {
                 </p>
               </div>
             </div>
+
+            {/* Divisi & Multi-Select Matra */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 bg-slate-50/60 border border-[#ECEEF2] rounded-2xl p-5">
+              <div className="space-y-2.5">
+                <label className="block text-xs font-bold text-slate-800">
+                  Pilih Divisi Survei (division) <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {DIVISIONS.map((d) => {
+                    const active = division === d.value;
+                    return (
+                      <button
+                        key={d.value}
+                        type="button"
+                        onClick={() => handleDivisionChange(d.value)}
+                        className={`p-3 rounded-xl border text-left transition ${
+                          active
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{d.label}</div>
+                        <div
+                          className={`text-[10px] mt-0.5 leading-snug ${
+                            active ? 'text-indigo-100' : 'text-slate-400'
+                          }`}
+                        >
+                          {d.value === 'GEOFISIKA' ? 'Darat & Udara' : 'Darat, Laut, Udara'}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-slate-800">
+                    Pilih Kombinasi Matra (matras) <span className="text-red-500">*</span>
+                  </label>
+                  {division === 'GEOFISIKA' && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      Geofisika: Hanya Darat &amp; Udara
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {availableMatras.map((m) => {
+                    const checked = matras.includes(m);
+                    return (
+                      <label
+                        key={m}
+                        className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition select-none ${
+                          checked
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-400 shadow-2xs'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleMatra(m)}
+                          className="rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                        />
+                        <span>{MATRA_LABELS[m]}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Dapat memilih lebih dari 1 matra. Daftar alat di Langkah 3 otomatis dikelompokkan
+                  sesuai divisi &amp; matra terpilih.
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* SECTION 2: Lokasi & Peta Interaktif Leaflet */}
+          {/* SECTION 2: Wilayah Administratif & Peta Interaktif Leaflet */}
           <div
             className="border border-[#ECEEF2] rounded-2xl p-6 space-y-5 bg-slate-50/50"
             data-purpose="georeference-card"
@@ -286,10 +459,11 @@ export const Step1LocationTeam: React.FC = () => {
             <div className="border-b border-slate-200/80 pb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                  2. Lokasi Stasiun &amp; Georeferensi (Peta Leaflet OpenStreetMap)
+                  2. Lokasi Wilayah Administratif &amp; Georeferensi (Peta Leaflet OpenStreetMap)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Penetapan koordinat stasiun telemetry menggunakan sistem koordinat WGS-84.
+                  Isi wilayah administratif (Provinsi, Kota/Kabupaten, Kecamatan, Keterangan Lokasi)
+                  serta tentukan titik koordinat WGS-84 di peta.
                 </p>
               </div>
               <span className="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-xs">
@@ -297,49 +471,70 @@ export const Step1LocationTeam: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Kode Stasiun (stationCode - Opsional) */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-800">
-                    Kode Stasiun (stationCode - Opsional)
-                  </label>
-                  <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    ✓ Database Terkoneksi
-                  </span>
-                </div>
-                <select
-                  value={selectedStationCode}
-                  onChange={(e) => handleStationChange(e.target.value)}
-                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
-                >
-                  {stations.map((st) => (
-                    <option key={st.stationCode} value={st.stationCode}>
-                      {st.stationCode} ({st.wmoId || 'BMKG'}) — {st.locationName}
-                    </option>
-                  ))}
-                  <option value="">-- Tandai Baru di Peta (Tanpa Kode WMO) --</option>
-                </select>
-                <p className="text-[11px] text-slate-400">
-                  Pilih stasiun dari master database atau tandai langsung di peta
-                </p>
-              </div>
-
-              {/* Nama Lokasi (locationName - Required) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Provinsi (38 Provinsi Indonesia) */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800">
-                  Nama Lokasi (locationName) <span className="text-red-500">*</span>
+                  Provinsi (province) <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value)}
+                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                >
+                  <option value="">-- Pilih Provinsi (38 Provinsi) --</option>
+                  {INDONESIA_PROVINCES.map((prov) => (
+                    <option key={prov} value={prov}>
+                      {prov}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kota / Kabupaten */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Kota / Kabupaten (city) <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
-                  value={locationName}
-                  onChange={(e) => setLocationName(e.target.value)}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Contoh: Kota Bogor / Kab. Sleman"
                   className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
                 />
-                <p className="text-[11px] text-slate-400">
-                  Nama resmi fasilitas, stasiun, atau tapak pengukuran.
-                </p>
               </div>
+
+              {/* Kecamatan */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Kecamatan (district) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder="Contoh: Kemayoran / Tanah Sareal"
+                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                />
+              </div>
+            </div>
+
+            {/* Keterangan Rinci Lokasi */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-800">
+                Keterangan Rinci Lokasi (locationDetail) <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                rows={2}
+                value={locationDetail}
+                onChange={(e) => setLocationDetail(e.target.value)}
+                placeholder="Contoh: Desa Sukamaju, Area Pos Hujan Otomatis dekat Balai Desa / Patokan spesifik lapangan..."
+                className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+              />
+              <p className="text-[11px] text-slate-400">
+                Ringkasan alamat lokasi: <strong className="text-slate-600">{composedLocationName || '-'}</strong>
+              </p>
             </div>
 
             {/* Dua Koordinat Input */}
@@ -384,7 +579,7 @@ export const Step1LocationTeam: React.FC = () => {
             <LeafletMapPicker
               latitude={latitude}
               longitude={longitude}
-              locationName={locationName}
+              locationName={composedLocationName}
               onChangeCoordinates={handleCoordinatesChange}
             />
           </div>
@@ -442,7 +637,7 @@ export const Step1LocationTeam: React.FC = () => {
                   Durasi Rencana: {durationDays} Hari Kerja.
                 </span>
                 <p className="text-slate-600 text-[11px] leading-relaxed">
-                  <strong className="text-indigo-700">Catatan PRD v2.0:</strong> Jadwal kepulangan fisik bersifat fleksibel dan dicatat pada kolom{' '}
+                  Jadwal kepulangan fisik bersifat fleksibel dan dicatat pada kolom{' '}
                   <code className="bg-white/80 px-1 py-0.5 rounded border border-indigo-200 text-indigo-800 font-mono">
                     returnedAt
                   </code>{' '}
@@ -452,13 +647,19 @@ export const Step1LocationTeam: React.FC = () => {
             </div>
           </div>
 
-          {/* SECTION 4: Personel Tim Lapangan */}
+          {/* SECTION 4: Personel Tim Lapangan (Tanpa batas jumlah, NIP opsional, ada Instansi) */}
           <div className="space-y-5" data-purpose="survey-team-section">
-            <div className="border-b border-[#ECEEF2] pb-3">
-              <h2 className="text-sm font-bold text-slate-800">4. Personel Tim Lapangan</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Data ketua dan teknisi pelaksana tugas survei lapangan (Role: USER / Surveyor BMKG).
-              </p>
+            <div className="border-b border-[#ECEEF2] pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-slate-800">4. Personel Tim Lapangan</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Data ketua dan seluruh anggota tim survei (tanpa batas jumlah anggota). NIP anggota
+                  bersifat opsional untuk personel non-PNS / mitra kampus / instansi eksternal.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">
+                Total: {teamMembers.length + 1} Personel (Tanpa Batas Maksimal)
+              </span>
             </div>
 
             {/* Ketua Tim */}
@@ -494,45 +695,53 @@ export const Step1LocationTeam: React.FC = () => {
 
             {/* Dynamic Table: Anggota Tim Survei */}
             <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-2.5">
                 <div>
                   <label className="text-xs font-semibold text-slate-800">
-                    Anggota Tim Survei (SurveyTeamMember)
+                    Tambah Anggota Tim Survei (SurveyTeamMember)
                   </label>
                   <p className="text-[11px] text-slate-400">
-                    Tambahkan anggota teknisi/analis pendamping survei (Nama &amp; NIP berdampingan).
+                    Nama anggota wajib diisi; NIP opsional (boleh dikosongkan untuk non-pegawai);
+                    Instansi default &ldquo;BMKG&rdquo; (bisa diubah ke nama kampus/instansi luar).
                   </p>
                 </div>
 
                 {/* Inline Add Member Row */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-slate-50/70 p-3.5 rounded-2xl border border-[#ECEEF2]">
                   <input
                     type="text"
                     value={newMemberName}
                     onChange={(e) => setNewMemberName(e.target.value)}
-                    placeholder="Nama Anggota..."
-                    className="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white w-44"
+                    placeholder="Nama Anggota *"
+                    className="lg:col-span-3 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
                   />
                   <input
                     type="text"
                     value={newMemberNip}
                     onChange={(e) => setNewMemberNip(e.target.value)}
-                    placeholder="NIP 18 Digit..."
-                    className="text-xs font-mono border border-slate-200 rounded-xl px-3 py-2 bg-white w-44"
+                    placeholder="NIP (Opsional)"
+                    className="lg:col-span-3 text-xs font-mono border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={newMemberInstitution}
+                    onChange={(e) => setNewMemberInstitution(e.target.value)}
+                    placeholder="Instansi (Default: BMKG)"
+                    className="lg:col-span-2 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
                   />
                   <input
                     type="text"
                     value={newMemberRole}
                     onChange={(e) => setNewMemberRole(e.target.value)}
-                    placeholder="Peran..."
-                    className="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white w-36"
+                    placeholder="Peran Penugasan"
+                    className="lg:col-span-2 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
                   />
                   <button
                     type="button"
                     onClick={handleAddMember}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
+                    className="lg:col-span-2 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs"
                   >
-                    <span>+ Tambah Anggota Tim</span>
+                    <span>+ Tambah Anggota</span>
                   </button>
                 </div>
               </div>
@@ -541,42 +750,50 @@ export const Step1LocationTeam: React.FC = () => {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                     <tr>
+                      <th className="px-4 py-3 w-12 text-center">No</th>
                       <th className="px-4 py-3">Nama Anggota (memberName)</th>
-                      <th className="px-4 py-3">NIP (memberNip)</th>
+                      <th className="px-4 py-3">NIP (Opsional)</th>
+                      <th className="px-4 py-3">Instansi</th>
                       <th className="px-4 py-3">Peran Penugasan (roleInTeam)</th>
-                      <th className="px-4 py-3">Status Ketersediaan</th>
                       <th className="px-4 py-3 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#ECEEF2] bg-white">
                     {teamMembers.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-4 py-4 text-center text-slate-400">
+                        <td colSpan={6} className="px-4 py-4 text-center text-slate-400">
                           Belum ada anggota tim yang ditambahkan.
                         </td>
                       </tr>
                     ) : (
-                      teamMembers.map((member) => (
-                        <tr key={member.memberNip} className="hover:bg-slate-50/70 transition">
+                      teamMembers.map((member, index) => (
+                        <tr
+                          key={`${member.memberName}-${index}`}
+                          className="hover:bg-slate-50/70 transition"
+                        >
+                          <td className="px-4 py-3 text-center font-mono text-slate-400">
+                            {index + 1}
+                          </td>
                           <td className="px-4 py-3 font-semibold text-slate-800">
                             {member.memberName}
                           </td>
                           <td className="px-4 py-3 font-mono text-slate-600">
-                            {member.memberNip}
+                            {member.memberNip || (
+                              <span className="text-slate-400 italic">- (Non-NIP)</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {member.institution || 'BMKG'}
+                            </span>
                           </td>
                           <td className="px-4 py-3 font-medium text-slate-700">
                             {member.roleInTeam}
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              Bebas Bentrok Jadwal
-                            </span>
-                          </td>
                           <td className="px-4 py-3 text-center">
                             <button
                               type="button"
-                              onClick={() => handleRemoveMember(member.memberNip)}
+                              onClick={() => handleRemoveMember(index)}
                               className="text-slate-400 hover:text-red-600 p-1 transition"
                               title="Hapus Anggota"
                             >
@@ -594,7 +811,6 @@ export const Step1LocationTeam: React.FC = () => {
 
           <div className="h-px bg-[#ECEEF2] w-full pt-2" />
 
-          {/* BEGIN: BottomNavigationActions */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <Link
               to="/"
@@ -622,9 +838,7 @@ export const Step1LocationTeam: React.FC = () => {
               </button>
             </div>
           </div>
-          {/* END: BottomNavigationActions */}
         </div>
-        {/* END: FormContainer */}
       </main>
     </div>
   );

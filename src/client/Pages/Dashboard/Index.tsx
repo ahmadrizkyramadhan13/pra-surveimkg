@@ -7,6 +7,7 @@ import StatusBadge from '../../components/StatusBadge';
 import {
   DashboardKPI,
   MainEquipmentUnit,
+  parseSurveyMatras,
   Station,
   Survey,
   isRevisionStatus,
@@ -70,17 +71,14 @@ export const DashboardIndex: React.FC = () => {
   };
 
   const getDomainTag = (survey: Survey) => {
-    const code = survey.stationCode || '';
-    if (code.includes('GEO')) {
+    const div = (survey.division || 'METEOROLOGI').toUpperCase();
+    if (div === 'GEOFISIKA') {
       return { label: 'GEOFISIKA', cls: 'bg-emerald-100 text-emerald-700' };
     }
-    if (code.includes('MAR')) {
-      return { label: 'OSEANOGRAFI', cls: 'bg-blue-100 text-blue-700' };
-    }
-    if (code.includes('KLI')) {
+    if (div === 'KLIMATOLOGI') {
       return { label: 'KLIMATOLOGI', cls: 'bg-purple-100 text-purple-700' };
     }
-    return { label: 'METEOROLOGI', cls: 'bg-purple-100 text-purple-700' };
+    return { label: 'METEOROLOGI', cls: 'bg-blue-100 text-blue-700' };
   };
 
   const filteredSurveys = surveys.filter((s) => {
@@ -571,8 +569,11 @@ export const DashboardIndex: React.FC = () => {
               ) : (
                 filteredSurveys.map((survey) => {
                   const domain = getDomainTag(survey);
-                  const uploadedDocsCount = (survey.documents || []).filter(
-                    (d) => d.isUploaded
+                  const matrasList = parseSurveyMatras(survey.matras);
+                  const mandatoryDocsCount = (survey.documents || []).filter(
+                    (d) =>
+                      d.isUploaded &&
+                      (d.docType === 'APPROVAL_LETTER' || d.docType === 'BMN_EXIT_PERMIT')
                   ).length;
 
                   return (
@@ -581,21 +582,24 @@ export const DashboardIndex: React.FC = () => {
                       className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm space-y-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${domain.cls}`}
                           >
                             {domain.label}
                           </span>
+                          {matrasList.map((m) => (
+                            <span
+                              key={m}
+                              className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold"
+                            >
+                              {m}
+                            </span>
+                          ))}
                           <span className="w-1 h-1 rounded-full bg-slate-300" />
                           <span className="text-xs text-slate-500 font-bold font-mono">
                             {survey.surveyCode}
                           </span>
-                          {survey.station?.wmoId && (
-                            <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">
-                              {survey.station.wmoId.replace('-', ' ')}
-                            </span>
-                          )}
                         </div>
                         <StatusBadge status={survey.status} />
                       </div>
@@ -623,7 +627,11 @@ export const DashboardIndex: React.FC = () => {
                               strokeWidth="2"
                             />
                           </svg>
-                          {survey.locationName}
+                          <span>
+                            {[survey.district, survey.city, survey.province]
+                              .filter(Boolean)
+                              .join(', ') || survey.locationName}
+                          </span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <svg
@@ -715,7 +723,7 @@ export const DashboardIndex: React.FC = () => {
                                   strokeWidth="2"
                                 />
                               </svg>
-                              {uploadedDocsCount} Surat Terunggah • 100% Alat Lolos Uji
+                              {mandatoryDocsCount}/2 Surat Wajib Terunggah • 100% Alat Lolos Uji
                             </div>
                             <div className="flex items-center gap-2">
                               <Link
@@ -792,7 +800,7 @@ export const DashboardIndex: React.FC = () => {
                           <>
                             <div className="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
                               <span>
-                                Dokumen terunggah: {uploadedDocsCount}/2 • Lanjutkan pengisian wizard
+                                Surat wajib terunggah: {mandatoryDocsCount}/2 • Lanjutkan pengisian wizard
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
@@ -827,7 +835,17 @@ export const DashboardIndex: React.FC = () => {
                                   : 'Ceklis kembali terisi • Menunggu konfirmasi Admin'}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={`http://localhost:3002?surveyCode=${encodeURIComponent(
+                                  survey.surveyCode
+                                )}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5"
+                              >
+                                Pasca-Survei / Arsip Laporan →
+                              </a>
                               <Link
                                 to={`/admin/surveys/${survey.surveyCode}/confirm-return`}
                                 className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"

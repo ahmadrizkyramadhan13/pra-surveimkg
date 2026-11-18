@@ -88,6 +88,12 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     const createRes = await agent.post('/api/surveys').send({
       surveyCode: 'SRV-2026-099',
       title: 'Survei E2E Fase F3-F6 Kalibrasi AWS Bogor',
+      division: 'KLIMATOLOGI',
+      matras: ['DARAT'],
+      province: 'Jawa Barat',
+      city: 'Kota Bogor',
+      district: 'Tanah Sareal',
+      locationDetail: 'Stasiun Klimatologi Jawa Barat, Bogor',
       locationName: 'Stasiun Klimatologi Bogor, Jawa Barat',
       latitude: -6.6524,
       longitude: 106.7891,
@@ -97,7 +103,17 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
       leaderName: 'Budi Santoso, S.Tr.Inst',
       leaderNip: '199104102015031004',
       teamMembers: [
-        { memberName: 'Hendra Wijaya, S.T.', memberNip: '199408172019021003' },
+        {
+          memberName: 'Hendra Wijaya, S.T.',
+          memberNip: '199408172019021003',
+          institution: 'BMKG',
+        },
+        {
+          memberName: 'Dewi Anggraini',
+          memberNip: null,
+          institution: 'IPB University',
+          roleInTeam: 'Mitra Akademik',
+        },
       ],
     });
 
@@ -196,18 +212,21 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     expect(submitUntested.body.error).toContain('BELUM_DIUJI');
   });
 
-  it('F3.4 — Langkah 3 & 4: 100% Alat LOLOS/SIAP + 2 Surat Terunggah berhasil diajukan ke WAITING_ADMIN_VERIFY', async () => {
+  it('F3.4 — Langkah 3 & 4: 100% Alat LOLOS/SIAP (dengan testedAt) + 2 Surat Wajib Terunggah berhasil diajukan ke WAITING_ADMIN_VERIFY', async () => {
+    const customTestedAt = '2026-12-09T09:00:00.000Z';
     const step3Ok = await agent.put(`/api/surveys/${testSurveyCode}/step3`).send({
       mainItems: [
         {
           mainUnitId: testMainUnit1Id,
           preTestStatus: 'LOLOS',
           preTestNotes: 'Kalibrasi zero wind 0.00 m/s akurat',
+          testedAt: customTestedAt,
         },
         {
           mainUnitId: testMainUnit2Id,
           preTestStatus: 'LOLOS',
           preTestNotes: 'Desiccant telah diganti baru, respon tegangan normal',
+          testedAt: customTestedAt,
         },
       ],
       supportItems: [
@@ -222,6 +241,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
 
     expect(step3Ok.status).toBe(200);
     expect(step3Ok.body.hasTerkendala).toBe(false);
+    expect(step3Ok.body.survey.mainItems[0].testedAt).toBe(customTestedAt);
 
     const submitOk = await agent.post(`/api/surveys/${testSurveyCode}/submit`).send({});
     expect(submitOk.status).toBe(200);
@@ -366,6 +386,29 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     expect(badSupportMath.status).toBe(400);
     expect(badSupportMath.body.error).toContain('qtyReturnedGood');
 
+    // Validasi 2b: Alat Utama HILANG tanpa returnNotes harus ditolak 400
+    const badLostNotes = await agent
+      .post(`/api/surveys/${testSurveyCode}/return-checklist`)
+      .send({
+        actualDeparture: '2026-12-10T08:00:00.000Z',
+        returnedAt: '2026-12-15T16:00:00.000Z',
+        scheduleNotes: 'Perpanjangan 1 hari',
+        mainReturns: [
+          { mainUnitId: testMainUnit1Id, returnCondition: 'HILANG', returnNotes: '' },
+          { mainUnitId: testMainUnit2Id, returnCondition: 'BAIK', returnNotes: '' },
+        ],
+        supportReturns: [
+          {
+            catalogId: testSupportCatId,
+            qtyReturnedGood: 3,
+            qtyDamagedOrLost: 0,
+            returnNotes: '',
+          },
+        ],
+      });
+    expect(badLostNotes.status).toBe(400);
+    expect(badLostNotes.body.error).toContain('returnNotes');
+
     // Submit Ceklis Kembali yang valid:
     // - Unit 1: BAIK
     // - Unit 2: RUSAK (dengan returnNotes)
@@ -448,19 +491,108 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     expect(recoverRes.body.mainUnit.condition).toBe('BAIK');
     expect(recoverRes.body.mainUnit.availability).toBe('TERSEDIA');
 
-    // Tambah Alat Utama baru tanpa nomor BMN (menguji aturan BMN opsional/nullable)
+    // Tambah Alat Utama baru tanpa nomor BMN (menguji aturan BMN opsional/nullable & Divisi/Matra)
     const addMainRes = await agent.post('/api/admin/catalog/main').send({
       equipmentCode: createdCatalogMainCode,
       name: 'Sensor Uji Tekanan Udara Portabel',
       category: 'Sensor',
+      division: 'GEOFISIKA',
+      matra: 'UDARA',
       bmnNumber: '',
     });
     expect(addMainRes.status).toBe(201);
     expect(addMainRes.body.mainUnit.equipmentCode).toBe(createdCatalogMainCode);
     expect(addMainRes.body.mainUnit.bmnNumber).toBeNull();
+    expect(addMainRes.body.mainUnit.division).toBe('GEOFISIKA');
+    expect(addMainRes.body.mainUnit.matra).toBe('UDARA');
+
+    // Uji skenario HILANG: User melaporkan unit TEST-SNS-99 HILANG saat kembali -> Admin confirm -> terkunci HILANG
+    await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+    const lostSurveyRes = await agent.post('/api/surveys').send({
+      title: 'Uji Siklus Unit Hilang',
+      division: 'GEOFISIKA',
+      matras: ['UDARA'],
+      province: 'DKI Jakarta',
+      city: 'Kota Jakarta Pusat',
+      district: 'Kemayoran',
+      locationDetail: 'Area Uji Lapangan',
+      latitude: -6.15,
+      longitude: 106.84,
+      plannedDeparture: '2026-12-20',
+      plannedReturn: '2026-12-22',
+      leaderName: 'Budi Santoso, S.Tr.Inst',
+      leaderNip: '199104102015031004',
+    });
+    expect(lostSurveyRes.status).toBe(201);
+    const lostSurveyCode = lostSurveyRes.body.survey.surveyCode;
+
+    try {
+      const pdfBuf = Buffer.from('%PDF-1.4\n%Uji Hilang\n%%EOF\n');
+      await agent
+        .post(`/api/surveys/${lostSurveyCode}/documents`)
+        .field('docType', 'APPROVAL_LETTER')
+        .attach('file', pdfBuf, { filename: 'ap.pdf', contentType: 'application/pdf' });
+      await agent
+        .post(`/api/surveys/${lostSurveyCode}/documents`)
+        .field('docType', 'BMN_EXIT_PERMIT')
+        .attach('file', pdfBuf, { filename: 'bmn.pdf', contentType: 'application/pdf' });
+
+      await agent.put(`/api/surveys/${lostSurveyCode}/step3`).send({
+        mainItems: [
+          {
+            mainUnitId: addMainRes.body.mainUnit.id,
+            preTestStatus: 'LOLOS',
+            preTestNotes: 'Normal',
+            testedAt: '2026-12-19T10:00:00.000Z',
+          },
+        ],
+        supportItems: [],
+      });
+      await agent.post(`/api/surveys/${lostSurveyCode}/submit`).send({});
+
+      await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+      await agent
+        .patch(`/api/admin/surveys/${lostSurveyCode}/documents/APPROVAL_LETTER/verify`)
+        .send({ isVerified: true });
+      await agent
+        .patch(`/api/admin/surveys/${lostSurveyCode}/documents/BMN_EXIT_PERMIT/verify`)
+        .send({ isVerified: true });
+      const appLost = await agent.post(`/api/admin/surveys/${lostSurveyCode}/approve`).send({});
+      expect(appLost.status).toBe(200);
+
+      await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+      const retLost = await agent.post(`/api/surveys/${lostSurveyCode}/return-checklist`).send({
+        actualDeparture: '2026-12-20T08:00:00.000Z',
+        returnedAt: '2026-12-22T17:00:00.000Z',
+        scheduleNotes: 'Alat terjatuh di jurang saat survei udara',
+        mainReturns: [
+          {
+            mainUnitId: addMainRes.body.mainUnit.id,
+            returnCondition: 'HILANG',
+            returnNotes: 'Unit hilang terbawa arus saat survei.',
+          },
+        ],
+        supportReturns: [],
+      });
+      expect(retLost.status).toBe(200);
+
+      await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+      const confLost = await agent
+        .post(`/api/admin/surveys/${lostSurveyCode}/confirm-return`)
+        .send({});
+      expect(confLost.status).toBe(200);
+
+      const lockedUnit = await prisma.mainEquipmentUnit.findUnique({
+        where: { id: addMainRes.body.mainUnit.id },
+      });
+      expect(lockedUnit?.condition).toBe('HILANG');
+      expect(lockedUnit?.availability).toBe('HILANG');
+    } finally {
+      await prisma.survey.deleteMany({ where: { surveyCode: lostSurveyCode } });
+    }
   });
 
-  it('F6.1 — Endpoint Antar-Layanan GET /api/public/surveys/:surveyCode/basic dengan X-Service-Token', async () => {
+  it('F6.1 — Endpoint Antar-Layanan GET /api/public/surveys/:surveyCode/basic & GET /api/public/surveys dengan X-Service-Token untuk Auto-Fill Pasca-Survei', async () => {
     // 1. Tanpa X-Service-Token -> 401
     const noTokenRes = await request(app).get(`/api/public/surveys/${testSurveyCode}/basic`);
     expect(noTokenRes.status).toBe(401);
@@ -479,27 +611,38 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
       .set('X-Service-Token', validToken);
     expect(postponedRes.status).toBe(422);
 
-    // 4. Tiket yang sudah ON_SURVEY / COMPLETED -> 200 dengan tepat 7 atribut kontrak
+    // 4. Tiket yang sudah ON_SURVEY / COMPLETED -> 200 dengan JSON lengkap untuk Auto-Fill Pasca-Survei
     const syncRes = await request(app)
       .get(`/api/public/surveys/${testSurveyCode}/basic`)
       .set('X-Service-Token', validToken);
     expect(syncRes.status).toBe(200);
 
-    const keys = Object.keys(syncRes.body).sort();
-    expect(keys).toEqual(
-      [
-        'latitude',
-        'locationName',
-        'longitude',
-        'plannedDeparture',
-        'plannedReturn',
-        'stationCode',
-        'surveyCode',
-      ].sort()
-    );
     expect(syncRes.body.surveyCode).toBe(testSurveyCode);
-    expect(syncRes.body.stationCode).toBe('ST-KLI-BGR-04');
+    expect(syncRes.body.title).toBe('Survei E2E Fase F3-F6 Kalibrasi AWS Bogor');
+    expect(syncRes.body.division).toBe('KLIMATOLOGI');
+    expect(syncRes.body.matras).toEqual(['DARAT']);
+    expect(syncRes.body.province).toBe('Jawa Barat');
+    expect(syncRes.body.city).toBe('Kota Bogor');
+    expect(syncRes.body.district).toBe('Tanah Sareal');
+    expect(syncRes.body.locationDetail).toBe('Stasiun Klimatologi Jawa Barat, Bogor');
+    expect(syncRes.body.status).toBe('COMPLETED');
+    expect(syncRes.body.actualDeparture).toBeTruthy();
+    expect(syncRes.body.returnedAt).toBeTruthy();
     expect(typeof syncRes.body.latitude).toBe('number');
     expect(typeof syncRes.body.longitude).toBe('number');
+    expect(Array.isArray(syncRes.body.teamMembers)).toBe(true);
+    expect(syncRes.body.teamMembers.length).toBe(2);
+    expect(syncRes.body.teamMembers[1].memberNip).toBeNull();
+    expect(syncRes.body.teamMembers[1].institution).toBe('IPB University');
+
+    // 5. List endpoint GET /api/public/surveys
+    const listRes = await request(app)
+      .get('/api/public/surveys')
+      .set('X-Service-Token', validToken);
+    expect(listRes.status).toBe(200);
+    expect(Array.isArray(listRes.body.surveys)).toBe(true);
+    expect(
+      listRes.body.surveys.some((s: { surveyCode: string }) => s.surveyCode === testSurveyCode)
+    ).toBe(true);
   });
 });

@@ -28,27 +28,27 @@ const WIZARD_STEPS: Array<{
 }> = [
   {
     step: 1,
-    label: 'Lokasi & Tim',
+    label: 'Divisi, Lokasi & Tim',
     description:
-      'Lengkapi instrumen administratif, titik koordinat lokasi di peta, jadwal rencana, dan anggota tim survei.',
+      'Pilih divisi & matra, lengkapi wilayah administratif, titik koordinat di peta, jadwal rencana, dan personel tim survei.',
   },
   {
     step: 2,
     label: 'Dokumen Surat',
     description:
-      'Unggah 2 dokumen wajib (Surat Persetujuan Survei & Surat Izin Keluar Barang BMN) agar terceklis otomatis.',
+      'Unggah 2 surat wajib (Persetujuan Unit & Izin Keluar BMN) dan 2 surat opsional (Permintaan/PKS jika eksternal).',
   },
   {
     step: 3,
     label: 'Katalog & Uji Alat',
     description:
-      'Pilih katalog alat bergambar dan uji fungsi seluruh alat sebelum diajukan ke Admin.',
+      'Pilih alat utama sesuai divisi & matra, catat tanggal & keterangan uji fungsi, serta atur Set alat pendukung.',
   },
   {
     step: 4,
     label: 'Tinjau & Ajukan',
     description:
-      'Periksa kembali ringkasan survei, kelengkapan 2 surat, dan hasil uji kesiapan alat sebelum dikirim.',
+      'Periksa kembali ringkasan wilayah, divisi & matra, kelengkapan 2 surat wajib, dan hasil uji kesiapan alat sebelum dikirim.',
   },
 ];
 

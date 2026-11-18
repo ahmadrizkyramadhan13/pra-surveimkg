@@ -152,7 +152,7 @@ export async function getVerifyDepartureEvaluation(req: Request, res: Response) 
 }
 
 /**
- * Toggle verifikasi dokumen surat (APPROVAL_LETTER | BMN_EXIT_PERMIT) + adminNotes oleh ADMIN
+ * Toggle verifikasi dokumen surat (APPROVAL_LETTER | BMN_EXIT_PERMIT | REQUEST_LETTER | PKS_DOCUMENT) + adminNotes oleh ADMIN
  */
 export async function verifySurveyDocumentByAdmin(req: Request, res: Response) {
   try {
@@ -168,9 +168,16 @@ export async function verifySurveyDocumentByAdmin(req: Request, res: Response) {
       });
     }
 
-    if (docType !== 'APPROVAL_LETTER' && docType !== 'BMN_EXIT_PERMIT') {
+    const isValidDocType =
+      docType === 'APPROVAL_LETTER' ||
+      docType === 'BMN_EXIT_PERMIT' ||
+      docType === 'REQUEST_LETTER' ||
+      docType === 'PKS_DOCUMENT';
+
+    if (!isValidDocType) {
       return res.status(400).json({
-        error: 'Jenis dokumen (docType) wajib APPROVAL_LETTER atau BMN_EXIT_PERMIT.',
+        error:
+          'Jenis dokumen (docType) wajib APPROVAL_LETTER, BMN_EXIT_PERMIT, REQUEST_LETTER, atau PKS_DOCUMENT.',
       });
     }
 
@@ -180,7 +187,7 @@ export async function verifySurveyDocumentByAdmin(req: Request, res: Response) {
     };
 
     const targetDoc = existing.documents.find((d) => d.docType === docType);
-    if (!targetDoc) {
+    if (!targetDoc || !targetDoc.isUploaded) {
       return res.status(404).json({
         error: `Dokumen ${docType} belum diunggah pada survei ${existing.surveyCode}.`,
       });

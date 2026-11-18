@@ -73,7 +73,7 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
     expect(survey.surveyCode).toBe('SRV-2026-001');
     expect(survey.mainItems.length).toBeGreaterThanOrEqual(2);
     expect(survey.supportItems.length).toBeGreaterThanOrEqual(2);
-    expect(survey.documents.length).toBe(2);
+    expect(survey.documents.length).toBe(4);
 
     // Pastikan aturan BMN opsional (nullable) & equipmentCode wajib terpenuhi
     const codes = survey.mainItems.map((m: { mainUnit: { equipmentCode: string } }) => m.mainUnit.equipmentCode);
@@ -108,20 +108,52 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
     expect(res.body.error).toContain('plannedReturn');
   });
 
-  it('F2.3 — POST /api/surveys berhasil menyimpan Langkah 1 (Lokasi Peta, Koordinat, Stasiun Opsional, & Tim)', async () => {
+  it('F2.3 — POST /api/surveys menolak GEOFISIKA + LAUT, dan berhasil menyimpan Langkah 1 (Divisi, Matra, Wilayah, NIP opsional & Instansi)', async () => {
+    const badGeo = await agent.post('/api/surveys').send({
+      title: 'Uji Validasi Geofisika Matra Laut',
+      division: 'GEOFISIKA',
+      matras: ['DARAT', 'LAUT'],
+      province: 'Jawa Barat',
+      city: 'Kota Bogor',
+      district: 'Tanah Sareal',
+      locationDetail: 'Pos Geofisika',
+      latitude: -6.7,
+      longitude: 106.9,
+      plannedDeparture: '2026-12-01',
+      plannedReturn: '2026-12-05',
+      leaderName: 'Budi Santoso, S.Tr.Inst',
+      leaderNip: '199104102015031004',
+      teamMembers: [],
+    });
+    expect(badGeo.status).toBe(400);
+
     const res = await agent.post('/api/surveys').send({
       title: 'Kalibrasi & Pemeliharaan Pos Hujan Otomatis Puncak Bogor',
-      locationName: 'Pos Hujan Otomatis Puncak Bogor, Jawa Barat',
+      division: 'GEOFISIKA',
+      matras: ['DARAT', 'UDARA'],
+      province: 'Jawa Barat',
+      city: 'Kabupaten Bogor',
+      district: 'Cisarua',
+      locationDetail: 'Pos Hujan Otomatis Puncak Bogor',
+      stationCode: 'ST-KLI-BGR-04',
       latitude: -6.702415,
       longitude: 106.995312,
-      stationCode: 'ST-KLI-BGR-04',
       plannedDeparture: '2026-12-01',
       plannedReturn: '2026-12-05',
       leaderName: 'Budi Santoso, S.Tr.Inst',
       leaderNip: '199104102015031004',
       teamMembers: [
-        { memberName: 'Hendra Wijaya, S.T.', memberNip: '199408172019021003' },
-        { memberName: 'Siti Rahmawati, A.Md.', memberNip: '199711032022032005' },
+        {
+          memberName: 'Hendra Wijaya, S.T.',
+          memberNip: '199408172019021003',
+          institution: 'BMKG',
+        },
+        {
+          memberName: 'Siti Rahmawati',
+          memberNip: null,
+          institution: 'ITB',
+          roleInTeam: 'Peneliti Eksternal',
+        },
       ],
     });
 
@@ -129,11 +161,17 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
     expect(res.body.survey).toBeDefined();
     createdSurveyCode = res.body.survey.surveyCode;
     expect(res.body.survey.status).toBe('DRAFT');
-    expect(res.body.survey.stationCode).toBe('ST-KLI-BGR-04');
+    expect(res.body.survey.division).toBe('GEOFISIKA');
+    expect(res.body.survey.province).toBe('Jawa Barat');
+    expect(res.body.survey.city).toBe('Kabupaten Bogor');
+    expect(res.body.survey.district).toBe('Cisarua');
     expect(res.body.survey.teamMembers.length).toBe(2);
+    expect(res.body.survey.teamMembers[1].memberNip).toBeNull();
+    expect(res.body.survey.teamMembers[1].institution).toBe('ITB');
+    expect(res.body.survey.documents.length).toBe(4);
   });
 
-  it('F2.4 — POST /api/surveys/:code/documents mengunggah 2 surat dan otomatis mencentang isUploaded = true', async () => {
+  it('F2.4 — POST /api/surveys/:code/documents mengunggah 2 surat wajib + 1 opsional dan otomatis mencentang isUploaded = true', async () => {
     expect(createdSurveyCode).toBeTruthy();
 
     const pdfBuffer = Buffer.from('%PDF-1.4\n%Dokumen Uji Persetujuan & BMN BMKG\n%%EOF\n');
@@ -167,7 +205,20 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
     expect(up2.body.document.docType).toBe('BMN_EXIT_PERMIT');
     expect(up2.body.document.isUploaded).toBe(true);
     expect(up2.body.document.isVerified).toBe(false);
-    expect(up2.body.survey.documents.length).toBe(2);
-    expect(up2.body.survey.documents.every((d: { isUploaded: boolean }) => d.isUploaded)).toBe(true);
+
+    // Upload Dokumen 3 (Opsional): REQUEST_LETTER
+    const up3 = await agent
+      .post(`/api/surveys/${createdSurveyCode}/documents`)
+      .field('docType', 'REQUEST_LETTER')
+      .field('documentNumber', 'REQ/ITB/XI/2026')
+      .attach('file', pdfBuffer, {
+        filename: 'surat_permintaan_uji.pdf',
+        contentType: 'application/pdf',
+      });
+
+    expect(up3.status).toBe(200);
+    expect(up3.body.document.docType).toBe('REQUEST_LETTER');
+    expect(up3.body.document.isUploaded).toBe(true);
+    expect(up3.body.survey.documents.length).toBe(4);
   });
 });

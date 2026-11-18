@@ -5,8 +5,13 @@ import NavbarCanto from '../../components/NavbarCanto';
 import StatusBadge from '../../components/StatusBadge';
 import {
   MainEquipmentUnit,
+  MATRAS_BY_DIVISION,
   SupportEquipmentCatalog,
   Survey,
+  SurveyDivision,
+  SurveyMatra,
+  UnitAvailability,
+  UnitCondition,
 } from '../../types/domain';
 
 export const ConfirmReturnAndCatalog: React.FC = () => {
@@ -36,12 +41,12 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
   // Add/Edit Main Equipment Form State
   const [mainCode, setMainCode] = useState<string>('');
   const [mainName, setMainName] = useState<string>('');
-  const [mainCategory, setMainCategory] = useState<string>('Sensor');
+  const [mainCategory, setMainCategory] = useState<string>('Sensor Utama');
+  const [mainDivision, setMainDivision] = useState<SurveyDivision>('METEOROLOGI');
+  const [mainMatra, setMainMatra] = useState<SurveyMatra>('DARAT');
   const [mainBmn, setMainBmn] = useState<string>('');
-  const [mainCondition, setMainCondition] = useState<'BAIK' | 'RUSAK'>('BAIK');
-  const [mainAvailability, setMainAvailability] = useState<
-    'TERSEDIA' | 'DIPINJAM' | 'DALAM_PERBAIKAN'
-  >('TERSEDIA');
+  const [mainCondition, setMainCondition] = useState<UnitCondition>('BAIK');
+  const [mainAvailability, setMainAvailability] = useState<UnitAvailability>('TERSEDIA');
   const [mainPhotoFile, setMainPhotoFile] = useState<File | null>(null);
 
   // Add/Edit Support Catalog Form State
@@ -161,7 +166,9 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
     setEditingMainUnit(null);
     setMainCode('');
     setMainName('');
-    setMainCategory('Sensor');
+    setMainCategory('Sensor Utama');
+    setMainDivision('METEOROLOGI');
+    setMainMatra('DARAT');
     setMainBmn('');
     setMainCondition('BAIK');
     setMainAvailability('TERSEDIA');
@@ -174,6 +181,14 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
     setMainCode(u.equipmentCode);
     setMainName(u.name);
     setMainCategory(u.category);
+    setMainDivision(
+      (['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'].includes(u.division)
+        ? u.division
+        : 'METEOROLOGI') as SurveyDivision
+    );
+    setMainMatra(
+      (['DARAT', 'LAUT', 'UDARA'].includes(u.matra) ? u.matra : 'DARAT') as SurveyMatra
+    );
     setMainBmn(u.bmnNumber || '');
     setMainCondition(u.condition);
     setMainAvailability(u.availability);
@@ -190,6 +205,8 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
     formData.append('equipmentCode', mainCode);
     formData.append('name', mainName);
     formData.append('category', mainCategory);
+    formData.append('division', mainDivision);
+    formData.append('matra', mainMatra);
     formData.append('bmnNumber', mainBmn);
     formData.append('condition', mainCondition);
     formData.append('availability', mainAvailability);
@@ -292,6 +309,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
   const goodMainItems = mainSurveyItems.filter((m) => (m.returnCondition || 'BAIK') === 'BAIK');
   const damagedMainItems = mainSurveyItems.filter((m) => m.returnCondition === 'RUSAK');
+  const lostMainItems = mainSurveyItems.filter((m) => m.returnCondition === 'HILANG');
 
   return (
     <div
@@ -397,10 +415,12 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-[#1E293B]">
-                    Bagian 1: Konfirmasi Ceklis Pengembalian Fisik &amp; Rekonsiliasi Tiket
+                    Bagian 1: Verifikasi Laporan Pengembalian Alat &amp; Penutupan Siklus Survei
                   </h2>
                   <p className="text-xs text-[#64748B]">
-                    Verifikasi fisik peralatan yang dikembalikan oleh tim survei sebelum pelepasan inventaris
+                    Admin tidak perlu menguji ulang alat; cukup verifikasi laporan pengembalian dari
+                    petugas lapangan (khususnya status aset ber-BMN: BAIK / RUSAK / HILANG) lalu
+                    konfirmasi selesai.
                   </p>
                 </div>
               </div>
@@ -456,11 +476,11 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                 <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-emerald-700">
-                      Alat Utama BAIK ({goodMainItems.length} Kode)
+                      Alat Utama BAIK ({goodMainItems.length})
                     </span>
                     <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">
                       {goodMainItems.length} Unit
@@ -470,13 +490,9 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                     {goodMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || '—'}
                   </div>
                   <p className="text-[11px] text-[#64748B] leading-snug">
-                    Status dipulihkan ke{' '}
+                    Pulih ke{' '}
                     <code className="text-emerald-700 font-semibold font-mono">
-                      condition: BAIK
-                    </code>{' '}
-                    dan{' '}
-                    <code className="text-emerald-700 font-semibold font-mono">
-                      availability: TERSEDIA
+                      BAIK / TERSEDIA
                     </code>
                     .
                   </p>
@@ -485,7 +501,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-rose-700">
-                      Alat Utama RUSAK ({damagedMainItems.length} Kode)
+                      Alat Utama RUSAK ({damagedMainItems.length})
                     </span>
                     <span className="text-[10px] font-mono bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">
                       {damagedMainItems.length} Unit
@@ -495,11 +511,9 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                     {damagedMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || 'Tidak ada'}
                   </div>
                   <p className="text-[11px] text-[#64748B] leading-snug">
-                    Status diubah ke{' '}
-                    <code className="text-rose-700 font-semibold font-mono">condition: RUSAK</code>{' '}
-                    &amp;{' '}
+                    Dikunci ke{' '}
                     <code className="text-rose-700 font-semibold font-mono">
-                      availability: DALAM_PERBAIKAN
+                      RUSAK / DALAM_PERBAIKAN
                     </code>
                     .
                   </p>
@@ -507,9 +521,30 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
                 <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#4F46E5]">Rekonsiliasi Stok Pendukung</span>
+                    <span className="font-bold text-slate-800">
+                      Alat Utama HILANG ({lostMainItems.length})
+                    </span>
+                    <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bold">
+                      {lostMainItems.length} Unit
+                    </span>
+                  </div>
+                  <div className="font-mono text-[11px] text-[#1E293B]">
+                    {lostMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || 'Tidak ada'}
+                  </div>
+                  <p className="text-[11px] text-[#64748B] leading-snug">
+                    Dikunci ke{' '}
+                    <code className="text-slate-800 font-semibold font-mono">
+                      HILANG / HILANG
+                    </code>{' '}
+                    (tidak bisa dipinjam).
+                  </p>
+                </div>
+
+                <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[#4F46E5]">Rekonsiliasi Paket Set</span>
                     <span className="text-[10px] font-mono bg-[#EEF2FF] text-[#4F46E5] px-1.5 py-0.5 rounded font-bold">
-                      {supportSurveyItems.length} Baris
+                      {supportSurveyItems.length} Paket
                     </span>
                   </div>
                   <ul className="text-[11px] text-[#64748B] space-y-0.5 leading-snug">
@@ -518,8 +553,8 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       const lost = s.qtyDamagedOrLost ?? 0;
                       return (
                         <li key={s.id}>
-                          • <strong>{s.supportCatalog.name}:</strong> availableQty +{good}
-                          {lost > 0 ? `, totalStock -${lost}` : ''}
+                          • <strong>{s.supportCatalog.name}:</strong> +{good} Set
+                          {lost > 0 ? `, stok -${lost} Set` : ''}
                         </li>
                       );
                     })}
@@ -543,36 +578,58 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
                     <tr>
-                      <th className="py-3 px-4">Item &amp; Kode Alat</th>
-                      <th className="py-3 px-4">Laporan Kondisi User</th>
-                      <th className="py-3 px-4">Verifikasi Fisik Admin</th>
-                      <th className="py-3 px-4">Dampak Transaksi Database</th>
+                      <th className="py-3 px-4">Item, Kode &amp; Nomor BMN</th>
+                      <th className="py-3 px-4">Laporan Kondisi Lapangan</th>
+                      <th className="py-3 px-4">Status Verifikasi BMN Admin</th>
+                      <th className="py-3 px-4">Dampak Katalog Master</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#ECEEF2] bg-white font-normal">
                     {mainSurveyItems.map((m) => {
                       const isDamaged = m.returnCondition === 'RUSAK';
+                      const isLost = m.returnCondition === 'HILANG';
+                      const isIssue = isDamaged || isLost;
                       return (
                         <tr
                           key={m.id}
                           className={
-                            isDamaged
+                            isIssue
                               ? 'hover:bg-rose-50/30 transition-colors bg-rose-50/15'
                               : 'hover:bg-[#F4F5F7]/60 transition-colors'
                           }
                         >
                           <td className="py-3 px-4">
-                            <div
-                              className={`font-mono font-bold ${
-                                isDamaged ? 'text-rose-600' : 'text-[#4F46E5]'
-                              }`}
-                            >
-                              {m.mainUnit.equipmentCode}
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`font-mono font-bold ${
+                                  isIssue ? 'text-rose-600' : 'text-[#4F46E5]'
+                                }`}
+                              >
+                                {m.mainUnit.equipmentCode}
+                              </span>
+                              {m.mainUnit.bmnNumber && (
+                                <span className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 font-mono text-[10px] font-bold text-indigo-800">
+                                  BMN: {m.mainUnit.bmnNumber}
+                                </span>
+                              )}
                             </div>
-                            <div className="text-[11px] text-[#1E293B]">{m.mainUnit.name}</div>
+                            <div className="text-[11px] text-[#1E293B] mt-0.5">
+                              {m.mainUnit.name}
+                            </div>
                           </td>
                           <td className="py-3 px-4">
-                            {isDamaged ? (
+                            {isLost ? (
+                              <>
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-white">
+                                  HILANG
+                                </span>
+                                {m.returnNotes && (
+                                  <div className="text-[10px] text-rose-700 mt-0.5">
+                                    &ldquo;{m.returnNotes}&rdquo;
+                                  </div>
+                                )}
+                              </>
+                            ) : isDamaged ? (
                               <>
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
                                   RUSAK
@@ -590,24 +647,32 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            {isDamaged ? (
+                            {isLost ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                                Dilaporkan Hilang (Dikunci)
+                              </span>
+                            ) : isDamaged ? (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                Terverifikasi Rusak Fisik
+                                Dilaporkan Rusak (Dikunci)
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                ✓ Terverifikasi Baik
+                                ✓ Sesuai Laporan: Baik
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            {isDamaged ? (
+                            {isLost ? (
+                              <span className="font-mono text-[11px] text-slate-800 font-semibold">
+                                Dikunci ke HILANG (Tidak dapat dipinjam)
+                              </span>
+                            ) : isDamaged ? (
                               <span className="font-mono text-[11px] text-rose-700 font-semibold">
-                                Dikunci ke DALAM_PERBAIKAN (Servis Lab)
+                                Dikunci ke DALAM_PERBAIKAN (Tidak dapat dipinjam)
                               </span>
                             ) : (
                               <span className="font-mono text-[11px] text-emerald-700 font-semibold">
-                                Pulih ke TERSEDIA (ready for loan)
+                                Pulih ke TERSEDIA
                               </span>
                             )}
                           </td>
@@ -675,8 +740,19 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
             </div>
 
-            {/* Dua Tombol Keputusan Admin */}
+            {/* Dua Tombol Keputusan Admin + Tautan Pasca-Survei */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-[#ECEEF2]">
+              {(survey.status === 'RETURN_CHECKED' || survey.status === 'COMPLETED') && (
+                <a
+                  href={`http://localhost:3002?surveyCode=${encodeURIComponent(survey.surveyCode)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs transition-colors"
+                >
+                  <span>Buka Arsip / Laporan Pasca-Survei →</span>
+                </a>
+              )}
+
               <button
                 type="button"
                 disabled={submitting || survey.status === 'COMPLETED'}
@@ -790,7 +866,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       <th className="py-3 px-4 w-16">Foto Alat</th>
                       <th className="py-3 px-4">Kode Unik Alat</th>
                       <th className="py-3 px-4">Nama Perangkat</th>
-                      <th className="py-3 px-4">Kategori</th>
+                      <th className="py-3 px-4">Divisi &amp; Matra</th>
                       <th className="py-3 px-4">No. BMN (Opsional)</th>
                       <th className="py-3 px-4">Kondisi Fisik</th>
                       <th className="py-3 px-4">Status Ketersediaan</th>
@@ -806,13 +882,16 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       </tr>
                     ) : (
                       mainUnits.map((unit) => {
-                        const isBroken =
-                          unit.condition === 'RUSAK' || unit.availability === 'DALAM_PERBAIKAN';
+                        const isLocked =
+                          unit.condition === 'RUSAK' ||
+                          unit.condition === 'HILANG' ||
+                          unit.availability === 'DALAM_PERBAIKAN' ||
+                          unit.availability === 'HILANG';
                         return (
                           <tr
                             key={unit.id}
                             className={
-                              isBroken
+                              isLocked
                                 ? 'hover:bg-rose-50/20 transition-colors bg-rose-50/10'
                                 : 'hover:bg-[#F4F5F7]/60 transition-colors'
                             }
@@ -826,13 +905,23 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                             </td>
                             <td
                               className={`py-3 px-4 font-mono font-bold ${
-                                isBroken ? 'text-rose-600' : 'text-[#4F46E5]'
+                                isLocked ? 'text-rose-600' : 'text-[#4F46E5]'
                               }`}
                             >
                               {unit.equipmentCode}
                             </td>
-                            <td className="py-3 px-4 font-medium text-[#1E293B]">{unit.name}</td>
-                            <td className="py-3 px-4 text-[#64748B]">{unit.category}</td>
+                            <td className="py-3 px-4">
+                              <div className="font-medium text-[#1E293B]">{unit.name}</div>
+                              <div className="text-[11px] text-[#64748B]">{unit.category}</div>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1">
+                                {unit.division}
+                              </span>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                                {unit.matra}
+                              </span>
+                            </td>
                             <td className="py-3 px-4 font-mono text-[11px] text-[#64748B]">
                               {unit.bmnNumber || '—'}
                             </td>
@@ -841,6 +930,8 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                                   unit.condition === 'BAIK'
                                     ? 'bg-emerald-50 text-emerald-700'
+                                    : unit.condition === 'HILANG'
+                                    ? 'bg-slate-800 text-white font-bold'
                                     : 'bg-rose-100 text-rose-800 font-bold'
                                 }`}
                               >
@@ -854,6 +945,8 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : unit.availability === 'DIPINJAM'
                                     ? 'bg-indigo-50 text-indigo-700'
+                                    : unit.availability === 'HILANG'
+                                    ? 'bg-slate-800 text-white'
                                     : 'bg-rose-50 text-rose-700'
                                 }`}
                               >
@@ -871,7 +964,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="inline-flex items-center gap-1.5">
-                                {isBroken && (
+                                {isLocked && (
                                   <button
                                     type="button"
                                     onClick={() => handleRecoverMainUnit(unit.equipmentCode)}
@@ -1030,30 +1123,62 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
+                    <label className="block font-semibold mb-1">Divisi *</label>
+                    <select
+                      value={mainDivision}
+                      onChange={(e) => {
+                        const div = e.target.value as SurveyDivision;
+                        setMainDivision(div);
+                        if (!MATRAS_BY_DIVISION[div].includes(mainMatra)) {
+                          setMainMatra('DARAT');
+                        }
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                    >
+                      <option value="METEOROLOGI">METEOROLOGI</option>
+                      <option value="KLIMATOLOGI">KLIMATOLOGI</option>
+                      <option value="GEOFISIKA">GEOFISIKA</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Matra *</label>
+                    <select
+                      value={mainMatra}
+                      onChange={(e) => setMainMatra(e.target.value as SurveyMatra)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                    >
+                      {MATRAS_BY_DIVISION[mainDivision].map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
                     <label className="block font-semibold mb-1">Kondisi Fisik</label>
                     <select
                       value={mainCondition}
-                      onChange={(e) => setMainCondition(e.target.value as 'BAIK' | 'RUSAK')}
+                      onChange={(e) => setMainCondition(e.target.value as UnitCondition)}
                       className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
                     >
                       <option value="BAIK">BAIK</option>
                       <option value="RUSAK">RUSAK</option>
+                      <option value="HILANG">HILANG</option>
                     </select>
                   </div>
                   <div>
                     <label className="block font-semibold mb-1">Ketersediaan</label>
                     <select
                       value={mainAvailability}
-                      onChange={(e) =>
-                        setMainAvailability(
-                          e.target.value as 'TERSEDIA' | 'DIPINJAM' | 'DALAM_PERBAIKAN'
-                        )
-                      }
+                      onChange={(e) => setMainAvailability(e.target.value as UnitAvailability)}
                       className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
                     >
                       <option value="TERSEDIA">TERSEDIA</option>
                       <option value="DIPINJAM">DIPINJAM</option>
                       <option value="DALAM_PERBAIKAN">DALAM_PERBAIKAN</option>
+                      <option value="HILANG">HILANG</option>
                     </select>
                   </div>
                 </div>

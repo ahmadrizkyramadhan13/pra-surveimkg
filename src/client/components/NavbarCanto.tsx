@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   LogOut,
   Search,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSidebar } from '../context/SidebarContext';
@@ -131,6 +132,13 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
       active: location.pathname.includes('/print-checklist'),
     },
   ];
+
+  const activeSurveyCodeMatch = location.pathname.match(/\/surveys\/([^/]+)/);
+  const currentSurveyCode = activeSurveyCodeMatch?.[1];
+  const pascaSurveiUrl =
+    currentSurveyCode && currentSurveyCode !== 'create'
+      ? `http://localhost:3002?surveyCode=${encodeURIComponent(currentSurveyCode)}`
+      : 'http://localhost:3002';
 
   const navGroup2 = [
     {
@@ -253,6 +261,22 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                     </li>
                   );
                 })}
+                <li>
+                  <a
+                    href={pascaSurveiUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/70 transition-colors"
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <ExternalLink className="w-4 h-4 shrink-0 text-emerald-600" />
+                      <span className="truncate font-semibold">Pasca-Survei / Arsip</span>
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white text-emerald-700 border border-emerald-200">
+                      :3002
+                    </span>
+                  </a>
+                </li>
               </ul>
             </div>
           </nav>
@@ -262,20 +286,23 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
         <div className="p-4 border-t border-[#ECEEF2] space-y-3 bg-white shrink-0">
           {/* Module Switcher */}
           <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-[#ECEEF2] text-[11px] font-semibold">
-            <button
-              type="button"
+            <Link
+              to="/"
               className="px-2 py-1.5 rounded-lg bg-white text-[#4F46E5] shadow-sm font-bold flex items-center justify-center gap-1.5 truncate"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
               <span className="truncate">Pra-Survei</span>
-            </button>
-            <button
-              type="button"
-              className="px-2 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition truncate"
-              title="Modul Pasca-Survei"
+            </Link>
+            <a
+              href={pascaSurveiUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="px-2 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/70 transition flex items-center justify-center gap-1 truncate"
+              title="Buka Website Pasca-Survei / Arsip Laporan"
             >
-              Pasca-Survei
-            </button>
+              <span className="truncate">Pasca-Survei</span>
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
           </div>
 
           {/* User Profile Card */}

@@ -1,5 +1,36 @@
 export type Role = 'USER' | 'ADMIN';
 
+export type SurveyDivision = 'METEOROLOGI' | 'KLIMATOLOGI' | 'GEOFISIKA';
+export type SurveyMatra = 'DARAT' | 'LAUT' | 'UDARA';
+
+export const MATRAS_BY_DIVISION: Record<SurveyDivision, SurveyMatra[]> = {
+  METEOROLOGI: ['DARAT', 'LAUT', 'UDARA'],
+  KLIMATOLOGI: ['DARAT', 'LAUT', 'UDARA'],
+  GEOFISIKA: ['DARAT', 'UDARA'],
+};
+
+export function parseSurveyMatras(raw?: string | string[] | null): SurveyMatra[] {
+  if (Array.isArray(raw)) {
+    return raw.filter((m): m is SurveyMatra => m === 'DARAT' || m === 'LAUT' || m === 'UDARA');
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (m): m is SurveyMatra => m === 'DARAT' || m === 'LAUT' || m === 'UDARA'
+        );
+      }
+    } catch {
+      return raw
+        .split(',')
+        .map((m) => m.trim().toUpperCase())
+        .filter((m): m is SurveyMatra => m === 'DARAT' || m === 'LAUT' || m === 'UDARA');
+    }
+  }
+  return ['DARAT'];
+}
+
 export type SurveyStatus =
   | 'DRAFT'
   | 'POSTPONED'
@@ -10,15 +41,21 @@ export type SurveyStatus =
   | 'RETURN_CHECKED'
   | 'COMPLETED';
 
-export type DocumentType = 'APPROVAL_LETTER' | 'BMN_EXIT_PERMIT';
+export type DocumentType =
+  | 'APPROVAL_LETTER'
+  | 'BMN_EXIT_PERMIT'
+  | 'REQUEST_LETTER'
+  | 'PKS_DOCUMENT';
 
 export type PreTestStatus = 'BELUM_DIUJI' | 'LOLOS' | 'TERKENDALA';
 
 export type SupportPreCheckStatus = 'BELUM_DIUJI' | 'SIAP' | 'TERKENDALA';
 
-export type UnitCondition = 'BAIK' | 'RUSAK';
+export type UnitCondition = 'BAIK' | 'RUSAK' | 'HILANG';
 
-export type UnitAvailability = 'TERSEDIA' | 'DIPINJAM' | 'DALAM_PERBAIKAN';
+export type ReturnCondition = 'BAIK' | 'RUSAK' | 'HILANG';
+
+export type UnitAvailability = 'TERSEDIA' | 'DIPINJAM' | 'DALAM_PERBAIKAN' | 'HILANG';
 
 export interface User {
   id: number;
@@ -43,6 +80,8 @@ export interface MainEquipmentUnit {
   bmnNumber?: string | null;
   name: string;
   category: string;
+  division: string;
+  matra: string;
   photoUrl: string;
   condition: UnitCondition;
   availability: UnitAvailability;
@@ -62,7 +101,8 @@ export interface SurveyTeamMember {
   id?: number;
   surveyId?: number;
   memberName: string;
-  memberNip: string;
+  memberNip?: string | null;
+  institution?: string | null;
   roleInTeam: string;
 }
 
@@ -71,7 +111,7 @@ export interface SurveyDocument {
   surveyId: number;
   docType: DocumentType;
   documentNumber?: string | null;
-  fileUrl: string;
+  fileUrl?: string | null;
   fileSizeByte?: number | null;
   mimeType?: string | null;
   isUploaded: boolean;
@@ -91,7 +131,7 @@ export interface SurveyMainItem {
   testedById?: number | null;
   testedAt?: string | null;
   isReturned: boolean;
-  returnCondition?: UnitCondition | null;
+  returnCondition?: ReturnCondition | null;
   returnNotes?: string | null;
   returnedAt?: string | null;
   mainUnit: MainEquipmentUnit;
@@ -116,10 +156,16 @@ export interface Survey {
   id: number;
   surveyCode: string;
   title: string;
+  division: string;
+  matras: string;
   status: SurveyStatus;
   stationId?: number | null;
   station?: Station | null;
   stationCode?: string | null;
+  province?: string | null;
+  city?: string | null;
+  district?: string | null;
+  locationDetail?: string | null;
   locationName: string;
   latitude: number;
   longitude: number;

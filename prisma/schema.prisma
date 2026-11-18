@@ -24,8 +24,10 @@ enum SurveyStatus {
 }
 
 enum DocumentType {
-  APPROVAL_LETTER  // Surat Persetujuan dari Unit
-  BMN_EXIT_PERMIT  // Surat Izin Keluar Barang BMN / Surat Jalan
+  APPROVAL_LETTER  // Surat Persetujuan Unit / Approval Kapus (WAJIB)
+  BMN_EXIT_PERMIT  // Surat Izin Keluar Barang BMN (WAJIB)
+  REQUEST_LETTER   // Surat Permintaan Survei / Peminjaman Alat Eksternal (OPSIONAL)
+  PKS_DOCUMENT     // Perjanjian Kerja Sama / PKS (OPSIONAL)
 }
 
 enum PreTestStatus {
@@ -43,12 +45,20 @@ enum SupportPreCheckStatus {
 enum UnitCondition {
   BAIK
   RUSAK
+  HILANG
+}
+
+enum ReturnCondition {
+  BAIK
+  RUSAK
+  HILANG
 }
 
 enum UnitAvailability {
   TERSEDIA
   DIPINJAM
   DALAM_PERBAIKAN
+  HILANG
 }
 
 model User {
@@ -88,6 +98,8 @@ model MainEquipmentUnit {
   bmnNumber     String?                  // Opsional (tidak wajib)
   name          String
   category      String
+  division      String           @default("METEOROLOGI") // METEOROLOGI | KLIMATOLOGI | GEOFISIKA
+  matra         String           @default("DARAT")       // DARAT | LAUT | UDARA
   photoUrl      String
   condition     UnitCondition    @default(BAIK)
   availability  UnitAvailability @default(TERSEDIA)
@@ -102,7 +114,7 @@ model SupportEquipmentCatalog {
   id           Int                 @id @default(autoincrement())
   name         String              @unique
   photoUrl     String
-  unit         String              @default("Unit")
+  unit         String              @default("Set")
   totalStock   Int
   availableQty Int
   createdAt    DateTime            @default(now())
@@ -115,11 +127,17 @@ model Survey {
   id                  Int                 @id @default(autoincrement())
   surveyCode          String              @unique
   title               String
+  division            String              @default("METEOROLOGI")
+  matras              String              @default("[\"DARAT\"]")
   status              SurveyStatus        @default(DRAFT)
 
   stationId           Int?
   station             Station?            @relation(fields: [stationId], references: [id])
   stationCode         String?
+  province            String?
+  city                String?
+  district            String?
+  locationDetail      String?             @db.Text
   locationName        String
   latitude            Float
   longitude           Float
@@ -159,15 +177,16 @@ model Survey {
 }
 
 model SurveyTeamMember {
-  id         Int    @id @default(autoincrement())
-  surveyId   Int
-  memberName String
-  memberNip  String
-  roleInTeam String @default("Anggota Tim")
+  id          Int     @id @default(autoincrement())
+  surveyId    Int
+  memberName  String
+  memberNip   String?
+  institution String? @default("BMKG")
+  roleInTeam  String  @default("Anggota Tim")
 
-  survey     Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  survey      Survey  @relation(fields: [surveyId], references: [id], onDelete: Cascade)
 
-  @@unique([surveyId, memberNip])
+  @@index([surveyId])
 }
 
 model SurveyDocument {
@@ -175,10 +194,10 @@ model SurveyDocument {
   surveyId       Int
   docType        DocumentType
   documentNumber String?
-  fileUrl        String
+  fileUrl        String?
   fileSizeByte   Int?
   mimeType       String?
-  isUploaded     Boolean      @default(true)
+  isUploaded     Boolean      @default(false)
   isVerified     Boolean      @default(false)
   verifiedById   Int?
   verifiedAt     DateTime?
@@ -202,7 +221,7 @@ model SurveyMainItem {
   testedAt        DateTime?
 
   isReturned      Boolean           @default(false)
-  returnCondition UnitCondition?
+  returnCondition ReturnCondition?
   returnNotes     String?           @db.Text
   returnedAt      DateTime?
 
