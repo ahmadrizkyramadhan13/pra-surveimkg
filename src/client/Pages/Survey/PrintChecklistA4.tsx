@@ -83,7 +83,7 @@ export const PrintChecklistA4: React.FC = () => {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center px-4 py-1.5 border border-transparent shadow-sm text-xs font-semibold rounded text-white bg-[#0e3b6e] hover:bg-[#092b52] transition-colors"
+            className="inline-flex items-center px-4 py-1.5 border border-transparent shadow-sm text-xs font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
           >
             <svg
               className="w-3.5 h-3.5 mr-1.5"
@@ -115,7 +115,7 @@ export const PrintChecklistA4: React.FC = () => {
         >
           <div>
             {/* BEGIN: KopSurat */}
-            <header className="pb-2.5 border-b-2 border-black" data-purpose="letterhead">
+            <header className="pb-2.5 border-b-2 border-indigo-700" data-purpose="letterhead">
               <div className="flex items-center justify-between gap-3">
                 <div className="w-16 h-16 flex-shrink-0 flex items-center justify-center">
                   <svg
@@ -124,37 +124,37 @@ export const PrintChecklistA4: React.FC = () => {
                     viewBox="0 0 100 100"
                     xmlns="http://www.w3.org/2000/svg"
                   >
-                    <circle cx="50" cy="50" r="48" stroke="#000000" strokeWidth="2" />
-                    <circle cx="50" cy="50" r="44" stroke="#000000" strokeWidth="0.8" />
-                    <ellipse cx="50" cy="50" rx="36" ry="14" stroke="#0055b8" strokeWidth="1.2" />
-                    <ellipse cx="50" cy="50" rx="14" ry="36" stroke="#0055b8" strokeWidth="1.2" />
-                    <circle cx="50" cy="50" fill="none" r="28" stroke="#0055b8" strokeWidth="1.2" />
+                    <circle cx="50" cy="50" r="48" stroke="#4338CA" strokeWidth="2" />
+                    <circle cx="50" cy="50" r="44" stroke="#4338CA" strokeWidth="0.8" />
+                    <ellipse cx="50" cy="50" rx="36" ry="14" stroke="#4F46E5" strokeWidth="1.2" />
+                    <ellipse cx="50" cy="50" rx="14" ry="36" stroke="#4F46E5" strokeWidth="1.2" />
+                    <circle cx="50" cy="50" fill="none" r="28" stroke="#4F46E5" strokeWidth="1.2" />
                     <path d="M50 22 L50 78" stroke="#d97706" strokeWidth="2" />
                     <path d="M22 50 L78 50" stroke="#d97706" strokeWidth="2" />
-                    <circle cx="50" cy="50" fill="#003580" fillOpacity="0.85" r="10" />
+                    <circle cx="50" cy="50" fill="#3730A3" fillOpacity="0.9" r="10" />
                   </svg>
                 </div>
                 <div className="text-center flex-grow px-2">
-                  <h1 className="text-[13px] font-extrabold tracking-tight text-black leading-tight uppercase">
+                  <h1 className="text-[13px] font-extrabold tracking-tight text-slate-900 leading-tight uppercase">
                     Badan Meteorologi, Klimatologi, Dan Geofisika
                   </h1>
-                  <h2 className="text-[11px] font-bold tracking-tight text-black leading-tight uppercase mt-0.5">
+                  <h2 className="text-[11px] font-bold tracking-tight text-indigo-900 leading-tight uppercase mt-0.5">
                     Direktorat Seismologi Teknik, Geofisika Potensial Dan Tanda Waktu
                   </h2>
-                  <p className="text-[8.5px] text-slate-700 leading-snug mt-1">
+                  <p className="text-[8.5px] text-slate-600 leading-snug mt-1">
                     Jalan Angkasa I No. 2 Kemayoran, Jakarta Pusat 10610 | Telepon: (021) 4246321 | Faksimile: (021) 4246703
                   </p>
-                  <p className="text-[8.5px] text-slate-700 leading-tight">
+                  <p className="text-[8.5px] text-slate-600 leading-tight">
                     Laman Resmi: www.bmkg.go.id | Pos Elektronik: seismologi.teknik@bmkg.go.id
                   </p>
                 </div>
-                <div className="border border-black p-1 text-center w-28 flex-shrink-0 leading-tight">
-                  <p className="text-[7.5px] uppercase font-bold text-slate-700">Formulir Mutu</p>
-                  <p className="font-bold text-[9px] text-black">FM-BMKG-ST-04</p>
-                  <p className="text-[7.5px] text-slate-600 mt-0.5">Rev: 03 / Tgl: 2026</p>
+                <div className="border border-indigo-200 bg-indigo-50/70 rounded-lg p-1.5 text-center w-28 flex-shrink-0 leading-tight">
+                  <p className="text-[7.5px] uppercase font-bold text-indigo-700">Formulir Mutu</p>
+                  <p className="font-bold text-[9px] text-indigo-950">FM-BMKG-ST-04</p>
+                  <p className="text-[7.5px] text-indigo-700/80 mt-0.5">Rev: 03 / Tgl: 2026</p>
                 </div>
               </div>
-              <div className="border-b border-black mt-1.5" />
+              <div className="border-b border-indigo-200 mt-1.5" />
             </header>
             {/* END: KopSurat */}
 
@@ -167,7 +167,7 @@ export const PrintChecklistA4: React.FC = () => {
                 Standar Operasional Prosedur: SOP BMKG-04 / Pra-Survei Kesiapan Logistik &amp; Instrumen
               </p>
 
-              <div className="mt-2 border border-slate-400 p-2 text-left grid grid-cols-2 gap-x-6 text-[8.5px] leading-relaxed bg-white">
+              <div className="mt-2 border border-indigo-200 rounded-lg p-2.5 text-left grid grid-cols-2 gap-x-6 text-[8.5px] leading-relaxed bg-indigo-50/20">
                 <div className="space-y-1">
                   <div className="flex">
                     <span className="w-32 text-slate-700">Nomor Tiket</span>
@@ -248,8 +248,8 @@ export const PrintChecklistA4: React.FC = () => {
             <section className="mt-3" data-purpose="primary-equipment-manifest">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center space-x-1.5">
-                  <span className="w-2 h-3.5 bg-black inline-block" />
-                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-black">
+                  <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
+                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
                     Bagian I: Manifes Alat Utama (1 Unit = 1 Kode Unik)
                   </h3>
                 </div>
@@ -258,28 +258,28 @@ export const PrintChecklistA4: React.FC = () => {
                 </span>
               </div>
 
-              <table className="w-full border-collapse border border-slate-400 text-[8px]">
+              <table className="w-full border-collapse border border-indigo-200 text-[8px]">
                 <thead>
-                  <tr className="bg-slate-900 text-white">
-                    <th className="border border-slate-700 px-1 py-1.5 text-center font-bold w-6">
+                  <tr className="bg-indigo-50 text-indigo-950 border-b border-indigo-200">
+                    <th className="border border-indigo-200 px-1 py-1.5 text-center font-bold w-6">
                       No
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-left font-bold w-24">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-24">
                       Kode Unik Alat
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-left font-bold">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold">
                       Nama &amp; Model Alat
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-left font-bold w-28">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-28">
                       No. BMN (Opsional)
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-left font-bold w-36">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-36">
                       Kondisi Pra-Uji Lab
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-center font-bold w-28">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-28">
                       [ ] Cek Keluar
                     </th>
-                    <th className="border border-slate-700 px-2 py-1.5 text-center font-bold w-36">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-36">
                       [ ] Cek Kembali
                     </th>
                   </tr>
@@ -351,9 +351,9 @@ export const PrintChecklistA4: React.FC = () => {
             <section className="mt-3.5" data-purpose="supporting-equipment-manifest">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center space-x-1.5">
-                  <span className="w-2 h-3.5 bg-black inline-block" />
-                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-black">
-                    Bagian II: Manifes Alat Pendukung &amp; Perkakas (Per Kuantitas Unit)
+                  <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
+                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
+                    Bagian II: Manifes Alat Pendukung &amp; Perkakas (Satuan Set)
                   </h3>
                 </div>
                 <span className="text-[7.5px] text-slate-500 italic">
@@ -361,28 +361,28 @@ export const PrintChecklistA4: React.FC = () => {
                 </span>
               </div>
 
-              <table className="w-full border-collapse border border-slate-400 text-[8px]">
+              <table className="w-full border-collapse border border-indigo-200 text-[8px]">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-900 border-b border-slate-400">
-                    <th className="border border-slate-400 px-1 py-1.5 text-center font-bold w-6">
+                  <tr className="bg-indigo-50 text-indigo-950 border-b border-indigo-200">
+                    <th className="border border-indigo-200 px-1 py-1.5 text-center font-bold w-6">
                       No
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-left font-bold">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold">
                       Nama Perkakas / Kelengkapan
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-center font-bold w-20">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-20">
                       Satuan
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-center font-bold w-28">
-                      Jumlah Dibawa (qtyBrought)
+                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-28">
+                      Jumlah Dibawa
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-center font-bold w-24">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-24">
                       Status Pra-Survei
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-left font-bold w-36">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-36">
                       [ ] Cek Keluar Fisik
                     </th>
-                    <th className="border border-slate-400 px-2 py-1.5 text-left font-bold w-48">
+                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-48">
                       [ ] Cek Kembali (Jml Baik / Rusak)
                     </th>
                   </tr>
@@ -450,8 +450,8 @@ export const PrintChecklistA4: React.FC = () => {
             {/* BEGIN: Section3Signatures */}
             <section className="mt-4" data-purpose="endorsements-and-signatures">
               <div className="flex items-center space-x-1.5 mb-1.5">
-                <span className="w-2 h-3.5 bg-black inline-block" />
-                <h3 className="text-[9.5px] font-black uppercase tracking-wider text-black">
+                <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
+                <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
                   Bagian III: Lembar Pengesahan Tanda Tangan Fisik
                 </h3>
               </div>

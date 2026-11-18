@@ -98,6 +98,9 @@ export const UserReturnChecklist: React.FC = () => {
 
   const supportGoodSum = supportRows.reduce((acc, s) => acc + s.qtyReturnedGood, 0);
   const supportDamagedSum = supportRows.reduce((acc, s) => acc + s.qtyDamagedOrLost, 0);
+  const hasSupportMismatch = supportRows.some(
+    (s) => s.qtyReturnedGood + s.qtyDamagedOrLost !== s.qtyBrought
+  );
 
   const handleSubmitReturn = async () => {
     setErrorMsg(null);
@@ -240,31 +243,31 @@ export const UserReturnChecklist: React.FC = () => {
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="font-bold text-[11px] tracking-wider uppercase text-amber-700">
-                TRANSISI: ON_SURVEY → RETURN_CHECKED
+              <span className="font-bold text-[11px] tracking-wider uppercase text-amber-700 whitespace-nowrap">
+                Ceklis Pengembalian Lapangan
               </span>
             </div>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
             <div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                  Layar 10 — Ceklis Pengembalian &amp; Kondisi Fisik Alat Lapangan
+                  Ceklis Pengembalian &amp; Kondisi Fisik Alat Lapangan
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-bold text-xs">
+                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-bold text-xs whitespace-nowrap">
                   {surveyCode}
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1">
                 Lokasi: <strong className="text-slate-800">{survey?.locationName}</strong> •
-                Formulir pencatatan fisik saat peralatan tiba kembali di kantor oleh Tim Survei
-                (USER) untuk rekonsiliasi stok dan status instrumen master.
+                Formulir pencatatan kondisi fisik saat peralatan tiba kembali di kantor oleh Ketua
+                Tim Survei.
               </p>
             </div>
             <div className="flex items-center space-x-2 shrink-0">
-              <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs border border-[#ECEEF2]">
-                Otoritas Input: USER (Ketua Tim Survei)
+              <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs border border-[#ECEEF2] whitespace-nowrap">
+                Ketua Tim Survei
               </span>
             </div>
           </div>
@@ -281,7 +284,7 @@ export const UserReturnChecklist: React.FC = () => {
           </div>
         )}
 
-        {/* Section 1: Realisasi Waktu Kepulangan (Jadwal Fleksibel Seselesainya) */}
+        {/* Section 1: Realisasi Waktu Kepulangan */}
         <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
@@ -289,15 +292,14 @@ export const UserReturnChecklist: React.FC = () => {
                 <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold font-mono">
                   1
                 </span>
-                Realisasi Waktu Kepulangan (Jadwal Fleksibel &ldquo;Seselesainya&rdquo;)
+                Realisasi Waktu Kepulangan
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Pencatatan waktu aktual peralatan tiba di kantor BMKG (returnedAt) untuk
-                perhitungan durasi penggunaan.
+                Pencatatan waktu aktual peralatan tiba kembali di kantor BMKG.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
-              PRD v2.0 • Jadwal Fleksibel
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold whitespace-nowrap">
+              Jadwal Fleksibel
             </span>
           </div>
 
@@ -310,7 +312,7 @@ export const UserReturnChecklist: React.FC = () => {
                     Rencana Jadwal Awal
                   </span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-[#ECEEF2] text-slate-700">
-                    Read-only
+                    Arsip Rencana
                   </span>
                 </div>
                 <div className="text-sm font-bold text-slate-800">
@@ -330,14 +332,11 @@ export const UserReturnChecklist: React.FC = () => {
                   <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
                     Waktu Realisasi Lapangan
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                    returnedAt &gt;= actualDeparture
-                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] font-semibold text-slate-700">
-                      Tanggal Berangkat Aktual (actualDeparture) *
+                      Tanggal Berangkat Aktual *
                     </label>
                     <input
                       type="date"
@@ -348,7 +347,7 @@ export const UserReturnChecklist: React.FC = () => {
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] font-semibold text-slate-700">
-                      Tiba Kembali di Kantor (returnedAt) *
+                      Tiba Kembali di Kantor *
                     </label>
                     <input
                       type="date"
@@ -369,7 +368,7 @@ export const UserReturnChecklist: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    Catatan Realisasi Jadwal (scheduleNotes) *
+                    Catatan Realisasi Jadwal *
                   </label>
                   <span className="text-[10px] text-slate-400 font-medium">Wajib Diisi</span>
                 </div>
@@ -395,18 +394,18 @@ export const UserReturnChecklist: React.FC = () => {
                 Ceklis Pengembalian Alat Utama (Dicek Per Kode Unik Fisik)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Setiap instrumen utama diverifikasi berdasarkan kode fisik unik. Jika RUSAK,
-                catatan (returnNotes) wajib diisi.
+                Setiap instrumen utama diverifikasi berdasarkan kode fisik unik. Jika Rusak atau
+                Hilang, catatan kondisi wajib diisi.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap">
                 {mainGoodCount} BAIK
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold whitespace-nowrap">
                 {mainDamagedCount} RUSAK
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold whitespace-nowrap">
                 {mainLostCount} HILANG
               </span>
             </div>
@@ -420,9 +419,7 @@ export const UserReturnChecklist: React.FC = () => {
                   <th className="py-3 px-3 w-32">Kode Unik</th>
                   <th className="py-3 px-3">Nama Alat &amp; No. BMN</th>
                   <th className="py-3 px-4 w-64 text-center">Kondisi Saat Kembali</th>
-                  <th className="py-3 px-4 min-w-[280px]">
-                    Catatan Kondisi Kembali (returnNotes)
-                  </th>
+                  <th className="py-3 px-4 min-w-[280px]">Catatan Kondisi Kembali</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -580,7 +577,7 @@ export const UserReturnChecklist: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Tabel Ceklis Kembali Alat Pendukung (Kuantitas & Rumus Rekonsiliasi) */}
+        {/* Section 3: Ceklis Pengembalian Alat Pendukung */}
         <section className="bg-white rounded-2xl p-6 border border-[#ECEEF2] shadow-sm flex flex-col space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
@@ -588,24 +585,13 @@ export const UserReturnChecklist: React.FC = () => {
                 <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold font-mono">
                   3
                 </span>
-                Ceklis Pengembalian Alat Pendukung &amp; Rumus Rekonsiliasi Stok
+                3. Ceklis Pengembalian Alat Pendukung
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Dicek per kuantitas unit. Semua perkakas yang dibawa harus terdistribusi ke kondisi
-                Baik atau Rusak/Hilang secara akurat.
+                Dicek per kuantitas Set. Pastikan seluruh perkakas yang dibawa terdistribusi ke
+                kondisi Baik atau Rusak/Hilang.
               </p>
             </div>
-          </div>
-
-          <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-indigo-900">
-            <span>
-              <strong>Rumus Validasi PRD v2.0:</strong>{' '}
-              <code className="font-mono font-bold bg-white px-2 py-0.5 rounded border border-indigo-200">
-                qtyReturnedGood + qtyDamagedOrLost === qtyBrought
-              </code>
-              . Jika <code className="font-mono">qtyDamagedOrLost &gt; 0</code>, wajib mengisi{' '}
-              <code className="font-mono">returnNotes</code>.
-            </span>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
@@ -618,10 +604,8 @@ export const UserReturnChecklist: React.FC = () => {
                   <th className="py-3 px-3 text-center w-24 bg-slate-100/70">Qty Dibawa</th>
                   <th className="py-3 px-3 text-center w-28">Qty Kembali Baik</th>
                   <th className="py-3 px-3 text-center w-32">Qty Rusak / Hilang</th>
-                  <th className="py-3 px-4 text-center w-48">Status Validasi Matematika</th>
-                  <th className="py-3 px-4 min-w-[260px]">
-                    Catatan Pengembalian (returnNotes)
-                  </th>
+                  <th className="py-3 px-4 text-center w-44">Status Validasi</th>
+                  <th className="py-3 px-4 min-w-[240px]">Catatan Pengembalian</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -694,19 +678,17 @@ export const UserReturnChecklist: React.FC = () => {
                       <td className="py-3 px-4 text-center">
                         {isMathMatch ? (
                           hasDamage ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold text-[11px]">
-                              ⚠️ Selisih Tercatat ({row.qtyReturnedGood} + {row.qtyDamagedOrLost} ={' '}
-                              {row.qtyBrought})
+                            <span className="min-w-[130px] inline-flex justify-center items-center text-center px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold text-[11px] whitespace-nowrap">
+                              Selisih Tercatat
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]">
-                              ✓ Cocok ({row.qtyReturnedGood} + {row.qtyDamagedOrLost} ={' '}
-                              {row.qtyBrought})
+                            <span className="min-w-[130px] inline-flex justify-center items-center text-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] whitespace-nowrap">
+                              Cocok
                             </span>
                           )
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300 font-bold text-[11px]">
-                            ✕ Tidak Cocok ({sum} != {row.qtyBrought})
+                          <span className="min-w-[130px] inline-flex justify-center items-center text-center px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300 font-bold text-[11px] whitespace-nowrap">
+                            Tidak Cocok
                           </span>
                         )}
                       </td>
@@ -741,50 +723,67 @@ export const UserReturnChecklist: React.FC = () => {
           </div>
         </section>
 
-        {/* Summary Card & Sticky Bottom Action Bar */}
-        <section className="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-[#ECEEF2] shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <div className="flex items-center space-x-2">
-              <span className="font-bold text-slate-700">Alat Utama:</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                {mainGoodCount} Baik
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
-                {mainDamagedCount} Rusak
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-300">
-                {mainLostCount} Hilang
-              </span>
+        {/* Summary Grid & Bottom Action Bar */}
+        <section className="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-[#ECEEF2] shadow-xl space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-slate-50 border border-[#ECEEF2] flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-700">Alat Utama</span>
+              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 whitespace-nowrap">
+                  {mainGoodCount} Baik
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200 whitespace-nowrap">
+                  {mainDamagedCount} Rusak
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-300 whitespace-nowrap">
+                  {mainLostCount} Hilang
+                </span>
+              </div>
             </div>
-            <span className="text-slate-300">|</span>
-            <div className="flex items-center space-x-2">
-              <span className="font-bold text-slate-700">Alat Pendukung (Set):</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                {supportGoodSum} Set Baik
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
-                {supportDamagedSum} Set Rusak/Hilang
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-[#ECEEF2] flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-700">Alat Pendukung (Set)</span>
+              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 whitespace-nowrap">
+                  {supportGoodSum} Set Baik
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200 whitespace-nowrap">
+                  {supportDamagedSum} Set Rusak/Hilang
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-[#ECEEF2] flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-700">Status Kelengkapan</span>
+              <span
+                className={`min-w-[130px] inline-flex justify-center items-center px-3 py-0.5 rounded-full font-bold border whitespace-nowrap ${
+                  hasSupportMismatch
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}
+              >
+                {hasSupportMismatch ? 'Periksa Jumlah Set' : 'Siap Dikirim'}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3 w-full md:w-auto justify-end">
+          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 border-t border-slate-100">
             <Link
               to="/"
-              className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors font-semibold text-xs border border-[#ECEEF2]"
+              className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors font-semibold text-xs border border-[#ECEEF2] whitespace-nowrap"
             >
               Kembali ke Dashboard
             </Link>
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || hasSupportMismatch}
               onClick={handleSubmitReturn}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-all font-semibold text-xs flex items-center space-x-2 shadow-sm"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-all font-semibold text-xs flex items-center justify-center shadow-sm disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <span>
                 {submitting
                   ? 'Menyimpan Ceklis...'
-                  : 'Simpan & Kirim Ceklis Pengembalian ke Admin (Ubah ke RETURN_CHECKED) →'}
+                  : 'Simpan & Kirim Ceklis Pengembalian'}
               </span>
             </button>
           </div>

@@ -600,7 +600,7 @@ export const VerifyDeparture: React.FC = () => {
                           className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
                         />
                         <span className="text-xs font-bold text-emerald-700">
-                          Tandai Terverifikasi (isVerified)
+                          Tandai Terverifikasi
                         </span>
                       </label>
                       <span
@@ -799,7 +799,7 @@ export const VerifyDeparture: React.FC = () => {
                   (Wajib diisi jika dikembalikan untuk revisi)
                 </span>
               </label>
-              <span className="text-[11px] text-slate-400">Tercatat dalam AuditLog</span>
+              <span className="text-[11px] text-slate-400">Tercatat dalam Riwayat Audit</span>
             </div>
             <textarea
               id="revisionNotes"
@@ -849,7 +849,7 @@ export const VerifyDeparture: React.FC = () => {
                     ? 'Memproses Persetujuan...'
                     : !isWaitingVerify
                     ? `Tiket Berstatus ${survey?.status || '-'}`
-                    : 'Setujui Keberangkatan Survei (ON_SURVEY)'}
+                    : 'Setujui Keberangkatan Survei'}
                 </span>
               </button>
             </div>

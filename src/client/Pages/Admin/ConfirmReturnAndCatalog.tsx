@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import StatusBadge from '../../components/StatusBadge';
@@ -16,7 +17,9 @@ import {
 
 export const ConfirmReturnAndCatalog: React.FC = () => {
   const { surveyCode } = useParams<{ surveyCode: string }>();
+  const { user } = useAuth();
   const { isSidebarOpen } = useSidebar();
+  const isAdmin = user.role === 'ADMIN';
   const activeSurveyCode = surveyCode || 'SRV-2026-001';
 
   const [survey, setSurvey] = useState<Survey | null>(null);
@@ -338,19 +341,16 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EEF2FF] text-[#4F46E5]">
-                  LAYAR 11
+                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EEF2FF] text-[#4F46E5] whitespace-nowrap">
+                  Rekonsiliasi &amp; Katalog
                 </span>
                 <h1 className="text-xl font-bold text-[#1E293B] tracking-tight">
-                  Panel Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master
+                  Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master
                 </h1>
               </div>
               <p className="text-xs text-[#64748B] max-w-4xl leading-relaxed">
-                Pemeriksaan fisik peralatan tiba di kantor, eksekusi transaksi pembaruan kuota stok otomatis ke database{' '}
-                <code className="font-mono bg-[#F4F5F7] px-1 py-0.5 rounded text-[#4F46E5]">
-                  db_presurvei
-                </code>
-                , dan kelola master katalog instrumen.
+                Verifikasi laporan kondisi fisik peralatan yang tiba kembali di kantor, pembaruan
+                otomatis kuota stok gudang, dan pengelolaan katalog instrumen lapangan.
               </p>
             </div>
             <div className="shrink-0">
@@ -393,6 +393,18 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             </div>
           )}
         </div>
+
+        {!isAdmin && (
+          <div className="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-indigo-900 text-xs font-medium flex items-center gap-3">
+            <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+              i
+            </span>
+            <span>
+              <strong>Mode Lihat Saja:</strong> Pengelolaan master katalog peralatan dan konfirmasi
+              pengembalian hanya dapat dilakukan oleh Administrator.
+            </span>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
@@ -443,7 +455,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <div className="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">
-                  Waktu Tiba di Kantor (returnedAt)
+                  Waktu Tiba di Kantor
                 </div>
                 <div className="text-xs font-bold text-[#1E293B]">
                   {survey.returnedAt
@@ -465,14 +477,14 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
             </div>
 
-            {/* Pratinjau Dampak Transaksional Database */}
+            {/* Pratinjau Dampak Pembaruan Inventaris */}
             <div className="bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-indigo-50/70 p-4 rounded-xl border border-[#C7D2FE] space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-[#4F46E5] font-bold text-xs">
-                  <span>Pratinjau Dampak Transaksional Database (prisma.$transaction preview)</span>
+                  <span>Pratinjau Dampak Pembaruan Inventaris</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-[#4F46E5] font-semibold border border-[#C7D2FE]">
-                  AUTO-EXEC ON SUBMIT
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-[#4F46E5] border border-[#C7D2FE] whitespace-nowrap">
+                  Otomatis Saat Konfirmasi
                 </span>
               </div>
 
@@ -723,7 +735,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             {/* Input Catatan Admin */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#1E293B]" htmlFor="returnAdminNotes">
-                Catatan Pemeriksaan Admin (returnAdminNotes)
+                Catatan Pemeriksaan Admin
               </label>
               <textarea
                 id="returnAdminNotes"
@@ -755,29 +767,29 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
               <button
                 type="button"
-                disabled={submitting || survey.status === 'COMPLETED'}
+                disabled={submitting || !isAdmin || survey.status === 'COMPLETED'}
                 onClick={handleReturnCorrection}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold text-xs transition-colors disabled:opacity-50"
               >
-                <span>Kembalikan ke User untuk Koreksi (ON_SURVEY)</span>
+                <span>Kembalikan ke Tim untuk Koreksi</span>
               </button>
 
               <button
                 type="button"
-                disabled={submitting || survey.status === 'COMPLETED'}
+                disabled={submitting || !isAdmin || survey.status === 'COMPLETED'}
                 onClick={handleConfirmReturn}
                 className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white font-semibold text-xs transition-all shadow-xs ${
                   survey.status === 'COMPLETED'
                     ? 'bg-emerald-600 cursor-not-allowed'
-                    : 'bg-[#4F46E5] hover:bg-[#4338CA]'
+                    : 'bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50'
                 }`}
               >
                 <span>
                   {survey.status === 'COMPLETED'
-                    ? '✓ TIKET SELESAI (COMPLETED)'
+                    ? '✓ Siklus Survei Selesai'
                     : submitting
-                    ? 'Mengeksekusi prisma.$transaction...'
-                    : '✓ Konfirmasi Pengembalian & Tutup Siklus Survei (COMPLETED)'}
+                    ? 'Memproses Konfirmasi...'
+                    : '✓ Konfirmasi Pengembalian & Tutup Siklus Survei'}
                 </span>
               </button>
             </div>
@@ -796,28 +808,30 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
               <div>
                 <h2 className="text-base font-bold text-[#1E293B]">
-                  Bagian 2: Katalog Master Peralatan &amp; Kontrol Stok Gudang (db_presurvei)
+                  Bagian 2: Katalog Master Peralatan &amp; Kontrol Stok Gudang
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  Pembaruan data inventaris pusat, upload foto alat, nomor BMN opsional, dan pemeliharaan kuota stok
+                  Pembaruan data inventaris pusat, unggah foto alat, nomor BMN opsional, dan pemeliharaan kuota stok
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={
-                  activeCatalogTab === 'utama' ? openCreateMainModal : openCreateSupportModal
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors"
-              >
-                <span>
-                  {activeCatalogTab === 'utama'
-                    ? '+ Tambah Alat Utama Baru (Upload Foto & BMN Opsional)'
-                    : '+ Tambah Kategori Alat Pendukung'}
-                </span>
-              </button>
-            </div>
+            {isAdmin && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={
+                    activeCatalogTab === 'utama' ? openCreateMainModal : openCreateSupportModal
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap"
+                >
+                  <span>
+                    {activeCatalogTab === 'utama'
+                      ? '+ Tambah Alat Utama Baru'
+                      : '+ Tambah Paket Alat Pendukung'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Navigation Tabs for Catalog */}
@@ -1078,7 +1092,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
               <form onSubmit={handleSaveMainUnit} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold mb-1">Kode Unik Alat (equipmentCode) *</label>
+                  <label className="block font-semibold mb-1">Kode Unik Alat *</label>
                   <input
                     type="text"
                     required
@@ -1242,19 +1256,19 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Satuan (unit) *</label>
+                  <label className="block font-semibold mb-1">Satuan *</label>
                   <input
                     type="text"
                     required
                     value={suppUnit}
                     onChange={(e) => setSuppUnit(e.target.value)}
-                    placeholder="Set / Unit / Roll"
+                    placeholder="Set"
                     className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold mb-1">Total Stok Gudang (totalStock)</label>
+                    <label className="block font-semibold mb-1">Total Stok Gudang</label>
                     <input
                       type="number"
                       min={0}
@@ -1265,7 +1279,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Stok Tersedia (availableQty)</label>
+                    <label className="block font-semibold mb-1">Stok Tersedia</label>
                     <input
                       type="number"
                       min={0}

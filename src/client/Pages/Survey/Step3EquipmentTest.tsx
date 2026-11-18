@@ -697,7 +697,7 @@ export const Step3EquipmentTest: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
                               <div className="md:col-span-3 space-y-1">
                                 <label className="block text-[11px] font-semibold text-slate-700">
-                                  Tanggal Uji Fungsi (testedAt)
+                                  Tanggal Uji Fungsi
                                 </label>
                                 <input
                                   type="date"
@@ -715,7 +715,7 @@ export const Step3EquipmentTest: React.FC = () => {
 
                               <div className="md:col-span-9 space-y-1">
                                 <label className="block text-[11px] font-semibold text-slate-700">
-                                  Keterangan Uji Fungsi (testNotes)
+                                  Keterangan Uji Fungsi
                                 </label>
                                 <input
                                   type="text"
@@ -766,8 +766,8 @@ export const Step3EquipmentTest: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Cukup centang kesiapan (SIAP) dan tentukan jumlah Set yang akan dibawa (1 &lt;=
-                qtyBrought &lt;= availableQty).
+                Cukup centang kesiapan dan tentukan jumlah Set yang akan dibawa sesuai stok gudang
+                yang tersedia.
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-[#ECEEF2] px-3 py-1.5 rounded-lg shrink-0">

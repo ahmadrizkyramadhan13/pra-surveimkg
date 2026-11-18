@@ -5,6 +5,7 @@
 
 @layer base {
   html {
+    font-size: 14.5px;
     scroll-behavior: smooth;
   }
   body {
@@ -110,6 +111,10 @@
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   body {
     background-color: #ffffff !important;
     padding: 0 !important;

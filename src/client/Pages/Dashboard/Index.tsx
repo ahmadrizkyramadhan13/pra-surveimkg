@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
@@ -14,6 +16,22 @@ import {
 } from '../../types/domain';
 
 type FilterTab = 'ALL' | 'ACTION_NEEDED' | 'ON_SURVEY' | 'REVISION_POSTPONED';
+type MapStyleMode = 'STREETS' | 'HYBRID';
+
+const GOOGLE_STREETS_URL = 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
+const GOOGLE_HYBRID_URL = 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}';
+const CARTO_FALLBACK_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+function createStatusPinIcon(color: string) {
+  return L.divIcon({
+    className: 'bmkg-dashboard-pin',
+    html: `<div style="width:26px;height:26px;border-radius:9999px;background:${color};border:2.5px solid #FFFFFF;box-shadow:0 4px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
+      <div style="width:8px;height:8px;border-radius:9999px;background:#FFFFFF;"></div>
+    </div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  });
+}
 
 export const DashboardIndex: React.FC = () => {
   const { user } = useAuth();
@@ -34,6 +52,8 @@ export const DashboardIndex: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const [mapMode, setMapMode] = useState<MapStyleMode>('STREETS');
+  const [useMapFallback, setUseMapFallback] = useState<boolean>(false);
 
   useEffect(() => {
     setLoading(true);
@@ -165,12 +185,15 @@ export const DashboardIndex: React.FC = () => {
           </section>
 
           {/* BEGIN: 4 Dynamic KPI Stat Cards */}
-          <section className="grid grid-cols-1 md:grid-cols-4 gap-5" data-purpose="summary-stats">
+          <section
+            className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+            data-purpose="summary-stats"
+          >
             {/* Card 1: Draf & Ditunda */}
-            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold text-slate-600">Draf &amp; Ditunda</span>
-                <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center">
+            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 xl:p-5 shadow-sm min-w-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-slate-600 truncate">Draf &amp; Ditunda</span>
+                <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
@@ -181,15 +204,15 @@ export const DashboardIndex: React.FC = () => {
                   </svg>
                 </div>
               </div>
-              <div className="flex items-baseline justify-between mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 min-w-0">
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="text-2xl xl:text-3xl font-black text-slate-900">
                     {kpi.draftAndPostponed}
                   </span>
                   <span className="text-xs font-semibold text-slate-400">berkas</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 tracking-wider">
-                  DRAFT / POSTPONED
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 whitespace-nowrap max-w-full truncate">
+                  Draf &amp; Ditunda
                 </span>
               </div>
               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
@@ -198,10 +221,12 @@ export const DashboardIndex: React.FC = () => {
             </div>
 
             {/* Card 2: Menunggu Verifikasi Admin */}
-            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold text-slate-600">Menunggu Verifikasi Admin</span>
-                <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center">
+            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 xl:p-5 shadow-sm min-w-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-slate-600 truncate">
+                  Menunggu Verifikasi Admin
+                </span>
+                <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
@@ -212,15 +237,15 @@ export const DashboardIndex: React.FC = () => {
                   </svg>
                 </div>
               </div>
-              <div className="flex items-baseline justify-between mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 min-w-0">
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="text-2xl xl:text-3xl font-black text-slate-900">
                     {kpi.waitingAdminVerify}
                   </span>
                   <span className="text-xs font-semibold text-slate-400">survei</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 tracking-wider">
-                  WAITING_ADMIN_VERIFY
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 whitespace-nowrap max-w-full truncate">
+                  Menunggu Verifikasi
                 </span>
               </div>
               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
@@ -229,10 +254,12 @@ export const DashboardIndex: React.FC = () => {
             </div>
 
             {/* Card 3: Sedang Survei di Lapangan */}
-            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold text-slate-600">Sedang Survei di Lapangan</span>
-                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 xl:p-5 shadow-sm min-w-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-slate-600 truncate">
+                  Sedang Survei di Lapangan
+                </span>
+                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
@@ -243,13 +270,15 @@ export const DashboardIndex: React.FC = () => {
                   </svg>
                 </div>
               </div>
-              <div className="flex items-baseline justify-between mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">{kpi.onSurvey}</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 min-w-0">
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="text-2xl xl:text-3xl font-black text-slate-900">
+                    {kpi.onSurvey}
+                  </span>
                   <span className="text-xs font-semibold text-slate-400">ekspedisi</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 tracking-wider">
-                  ON_SURVEY
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 whitespace-nowrap max-w-full truncate">
+                  Di Lapangan
                 </span>
               </div>
               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
@@ -258,10 +287,12 @@ export const DashboardIndex: React.FC = () => {
             </div>
 
             {/* Card 4: Ceklis Kembali & Selesai */}
-            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold text-slate-600">Ceklis Kembali &amp; Selesai</span>
-                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 xl:p-5 shadow-sm min-w-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-slate-600 truncate">
+                  Ceklis Kembali &amp; Selesai
+                </span>
+                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
@@ -272,15 +303,15 @@ export const DashboardIndex: React.FC = () => {
                   </svg>
                 </div>
               </div>
-              <div className="flex items-baseline justify-between mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 min-w-0">
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="text-2xl xl:text-3xl font-black text-slate-900">
                     {kpi.returnedAndCompleted}
                   </span>
                   <span className="text-xs font-semibold text-slate-400">survei</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 tracking-wider">
-                  RETURN_CHECKED / COMPLETED
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 whitespace-nowrap max-w-full truncate">
+                  Selesai &amp; Kembali
                 </span>
               </div>
               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
@@ -308,191 +339,150 @@ export const DashboardIndex: React.FC = () => {
                   </svg>
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-xs font-bold text-slate-900 tracking-tight">
-                      Peta Sebaran Survei &amp; Status Operasional Stasiun BMKG
+                      Peta Sebaran Lokasi Survei BMKG
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold">
-                      Leaflet.js &amp; OSM Maritim ({stations.length || 4} Stasiun)
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold whitespace-nowrap">
+                      {surveys.length} Titik Survei
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Wilayah Pantauan: Teluk Jakarta, Kepulauan Seribu, Kemayoran &amp; Bogor (6°05&apos;S, 106°50&apos;E)
+                    Klik pin lokasi pada peta untuk melihat detail status atau membuka tiket survei.
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Mode: Windy Marine Currents &amp; Wind Vector
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-slate-600 whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  Peta Interaktif
                 </span>
               </div>
             </div>
 
-            <div className="relative w-full h-72 bg-[#0d2238] overflow-hidden select-none">
-              <svg
-                className="absolute inset-0 w-full h-full opacity-60"
-                preserveAspectRatio="none"
-                viewBox="0 0 1000 320"
+            <div className="relative w-full h-72 bg-slate-100 overflow-hidden">
+              <MapContainer
+                center={[-6.2, 106.8]}
+                zoom={9}
+                scrollWheelZoom={true}
+                zoomControl={false}
+                className="w-full h-full z-0"
               >
-                <defs>
-                  <linearGradient id="seaGrad" x1="0" x2="1" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#081b2e" />
-                    <stop offset="60%" stopColor="#0b2b48" />
-                    <stop offset="100%" stopColor="#083344" />
-                  </linearGradient>
-                  <pattern height="40" id="mapGrid" patternUnits="userSpaceOnUse" width="50">
-                    <path
-                      d="M 50 0 L 0 0 0 40"
-                      fill="none"
-                      stroke="rgba(255,255,255,0.05)"
-                      strokeWidth="1"
-                    />
-                  </pattern>
-                </defs>
-                <rect fill="url(#seaGrad)" height="320" width="1000" />
-                <rect fill="url(#mapGrid)" height="320" width="1000" />
-                <path
-                  d="M 0,260 Q 150,250 280,240 T 480,225 T 680,250 T 880,270 L 1000,285 L 1000,320 L 0,320 Z"
-                  fill="#1e293b"
-                  stroke="#334155"
-                  strokeWidth="2"
+                <TileLayer
+                  key={`${mapMode}-${useMapFallback ? 'fallback' : 'primary'}`}
+                  attribution={useMapFallback ? '&copy; OpenStreetMap &copy; CARTO' : '&copy; Google Maps'}
+                  url={
+                    useMapFallback
+                      ? CARTO_FALLBACK_URL
+                      : mapMode === 'HYBRID'
+                      ? GOOGLE_HYBRID_URL
+                      : GOOGLE_STREETS_URL
+                  }
+                  eventHandlers={{
+                    tileerror: () => {
+                      if (!useMapFallback) {
+                        setUseMapFallback(true);
+                      }
+                    },
+                  }}
                 />
-                <ellipse cx="360" cy="110" fill="#334155" rx="22" ry="10" />
-                <ellipse cx="320" cy="90" fill="#334155" rx="16" ry="8" />
-                <ellipse cx="400" cy="130" fill="#334155" rx="18" ry="9" />
-                <path
-                  d="M 0,190 Q 220,180 440,165 T 800,180 T 1000,190"
-                  fill="none"
-                  opacity="0.4"
-                  stroke="#38bdf8"
-                  strokeDasharray="4,6"
-                  strokeWidth="1"
-                />
-              </svg>
+                {surveys
+                  .filter((s) => !Number.isNaN(s.latitude) && !Number.isNaN(s.longitude))
+                  .map((s) => {
+                    const pinColor =
+                      s.status === 'ON_SURVEY'
+                        ? '#2563EB'
+                        : s.status === 'COMPLETED' || s.status === 'RETURN_CHECKED'
+                        ? '#059669'
+                        : isRevisionStatus(s.status)
+                        ? '#E11D48'
+                        : '#D97706';
+                    return (
+                      <Marker
+                        key={s.id}
+                        position={[s.latitude, s.longitude]}
+                        icon={createStatusPinIcon(pinColor)}
+                      >
+                        <Popup>
+                          <div className="text-xs space-y-1 min-w-[180px]">
+                            <div className="font-mono font-bold text-indigo-700">{s.surveyCode}</div>
+                            <div className="font-bold text-slate-900 leading-snug">{s.title}</div>
+                            <div className="text-[11px] text-slate-500">
+                              {[s.district, s.city, s.province].filter(Boolean).join(', ') ||
+                                s.locationName}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (s.status === 'ON_SURVEY') {
+                                  navigate(`/surveys/${s.surveyCode}/approved`);
+                                } else if (s.status === 'WAITING_ADMIN_VERIFY') {
+                                  navigate(`/admin/surveys/${s.surveyCode}/verify`);
+                                } else if (isRevisionStatus(s.status)) {
+                                  navigate(`/surveys/${s.surveyCode}/revision`);
+                                } else {
+                                  navigate(`/surveys/${s.surveyCode}/step3`);
+                                }
+                              }}
+                              className="mt-1.5 w-full px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px] hover:bg-indigo-700 transition"
+                            >
+                              Buka Detail Survei →
+                            </button>
+                          </div>
+                        </Popup>
+                      </Marker>
+                    );
+                  })}
+              </MapContainer>
 
-              {/* Map Pin 1: Kemayoran SRV-2026-001 */}
-              <div
-                onClick={() => navigate('/surveys/SRV-2026-001/approved')}
-                className="absolute left-[56%] top-[62%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer"
-              >
-                <div className="relative flex items-center justify-center">
-                  <span className="absolute -inset-2 rounded-full bg-blue-500/30 animate-ping" />
-                  <div className="w-9 h-9 rounded-full bg-blue-600 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-blue-500/20">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-11 w-64 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider font-mono">
-                      WMO: 96745
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-bold border border-blue-500/30">
-                      ON_SURVEY
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold leading-tight text-white">
-                    Stasiun Meteorologi Kemayoran
-                  </p>
-                  <p className="text-[10px] text-slate-300 mt-0.5">
-                    SRV-2026-001 • (-6.1558, 106.8414)
-                  </p>
-                </div>
-              </div>
-
-              {/* Map Pin 2: Kepulauan Seribu SRV-2026-002 */}
-              <div
-                onClick={() => navigate('/admin/surveys/SRV-2026-002/verify')}
-                className="absolute left-[34%] top-[36%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer"
-              >
-                <div className="relative flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full bg-amber-500 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-amber-500/20">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-10 w-60 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider font-mono">
-                      SRV-2026-002
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold border border-amber-500/30">
-                      WAITING_VERIFY
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold leading-tight text-white">
-                    Stasiun Geofisika Kep. Seribu
-                  </p>
-                  <p className="text-[10px] text-slate-300 mt-0.5">
-                    Menunggu verifikasi Admin • 2 Surat Terunggah
-                  </p>
-                </div>
-              </div>
-
-              {/* Map Pin 3: Tanjung Priok SRV-2026-003 */}
-              <div
-                onClick={() => navigate('/surveys/SRV-2026-003/step3')}
-                className="absolute left-[76%] top-[44%] transform -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer"
-              >
-                <div className="relative flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white shadow-lg flex items-center justify-center text-white ring-4 ring-emerald-500/20">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        d="M5 13l4 4L19 7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2.5"
-                      />
-                    </svg>
-                  </div>
-                </div>
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-10 w-60 bg-slate-900/95 backdrop-blur text-white p-2.5 rounded-xl border border-slate-700 shadow-xl">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider font-mono">
-                      WMO: 96741
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black border border-amber-500/30">
-                      POSTPONED
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold leading-tight text-white">
-                    Stasiun Maritim Tanjung Priok
-                  </p>
-                  <p className="text-[10px] text-slate-300 mt-0.5">
-                    SRV-2026-003 • (-6.1075, 106.8805)
-                  </p>
-                </div>
+              {/* Top-Left Map Mode Switcher */}
+              <div className="absolute top-3 left-3 z-[400] flex items-center gap-1 bg-white/95 backdrop-blur p-1 rounded-xl border border-slate-200 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseMapFallback(false);
+                    setMapMode('STREETS');
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
+                    mapMode === 'STREETS'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Peta Jalan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseMapFallback(false);
+                    setMapMode('HYBRID');
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
+                    mapMode === 'HYBRID'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Satelit Hibrida
+                </button>
               </div>
 
               {/* Bottom Right Mini Map Legend */}
-              <div className="absolute right-3 bottom-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 shadow-lg text-[10px] text-white space-y-1 z-20">
-                <p className="font-bold text-slate-300 border-b border-slate-700 pb-1 mb-1 text-[9px] uppercase tracking-wider">
-                  Legenda Status Stasiun
+              <div className="absolute right-3 bottom-3 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-2.5 shadow-md text-[10px] text-slate-700 space-y-1 z-[400]">
+                <p className="font-bold text-slate-500 border-b border-slate-200 pb-1 mb-1 text-[9px] uppercase tracking-wider">
+                  Legenda Status
                 </p>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" />
-                  <span>Sedang Survei (ON_SURVEY)</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                  <span>Sedang Survei</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
                   <span>Menunggu Verifikasi / Ditunda</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
-                  <span>Perlu Revisi (NEEDS_REVISION)</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
+                  <span>Perlu Revisi</span>
                 </div>
               </div>
             </div>
@@ -508,10 +498,10 @@ export const DashboardIndex: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('ALL')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition border ${
                       activeTab === 'ALL'
-                        ? 'bg-slate-100 font-bold text-slate-800'
-                        : 'text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-800'
+                        ? 'bg-indigo-600 text-white shadow-sm font-semibold border-indigo-600'
+                        : 'bg-white text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900 font-medium'
                     }`}
                   >
                     Semua ({surveys.length})
@@ -519,10 +509,10 @@ export const DashboardIndex: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('ACTION_NEEDED')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition border ${
                       activeTab === 'ACTION_NEEDED'
-                        ? 'bg-slate-100 font-bold text-slate-800'
-                        : 'text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-800'
+                        ? 'bg-indigo-600 text-white shadow-sm font-semibold border-indigo-600'
+                        : 'bg-white text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900 font-medium'
                     }`}
                   >
                     Menunggu Tindakan ({actionNeededCount})
@@ -530,10 +520,10 @@ export const DashboardIndex: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('ON_SURVEY')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition border ${
                       activeTab === 'ON_SURVEY'
-                        ? 'bg-slate-100 font-bold text-slate-800'
-                        : 'text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-800'
+                        ? 'bg-indigo-600 text-white shadow-sm font-semibold border-indigo-600'
+                        : 'bg-white text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900 font-medium'
                     }`}
                   >
                     Sedang Survei ({kpi.onSurvey})
@@ -541,10 +531,10 @@ export const DashboardIndex: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('REVISION_POSTPONED')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition border ${
                       activeTab === 'REVISION_POSTPONED'
-                        ? 'bg-slate-100 font-bold text-slate-800'
-                        : 'text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-800'
+                        ? 'bg-indigo-600 text-white shadow-sm font-semibold border-indigo-600'
+                        : 'bg-white text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900 font-medium'
                     }`}
                   >
                     Revisi &amp; Ditunda ({kpi.draftAndPostponed + kpi.revisionRequired})
@@ -560,7 +550,7 @@ export const DashboardIndex: React.FC = () => {
               {/* Survey Ticket Cards (Clean White Canto without border-l-4) */}
               {loading ? (
                 <div className="bg-white border border-[#ECEEF2] rounded-2xl p-8 text-center text-xs text-slate-500">
-                  Memuat daftar tiket survei dari database db_presurvei...
+                  Memuat daftar tiket survei...
                 </div>
               ) : filteredSurveys.length === 0 ? (
                 <div className="bg-white border border-[#ECEEF2] rounded-2xl p-8 text-center text-xs text-slate-500">

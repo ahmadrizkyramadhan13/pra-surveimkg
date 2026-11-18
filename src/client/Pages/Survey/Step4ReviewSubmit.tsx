@@ -562,7 +562,7 @@ export const Step4ReviewSubmit: React.FC = () => {
                 {submitting
                   ? 'Mengajukan Tiket ke Admin...'
                   : isReadyToSubmit
-                  ? 'Ajukan ke Admin (WAITING_ADMIN_VERIFY)'
+                  ? 'Ajukan Verifikasi ke Admin'
                   : 'Lengkapi 2 Surat Wajib & 100% Uji Alat untuk Mengajukan'}
               </span>
             </button>

@@ -323,18 +323,18 @@ export const Step2UploadLetters: React.FC = () => {
                         )}
 
                         {isUploaded ? (
-                          <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            ✓ Terunggah (isUploaded: true)
+                          <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">
+                            ✓ Terunggah
                           </span>
                         ) : (
-                          <span className="bg-slate-100 text-slate-500 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-slate-200">
+                          <span className="bg-slate-100 text-slate-500 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-slate-200 whitespace-nowrap">
                             Belum Diunggah
                           </span>
                         )}
 
                         {isUploaded && (
                           <span
-                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${
                               doc?.isVerified
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -346,7 +346,6 @@ export const Step2UploadLetters: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 font-mono">docType: {slot.docType}</p>
                       <p className="text-xs text-slate-500">{slot.subtitle}</p>
                     </div>
                   </div>
