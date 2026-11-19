@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
+import DashboardSurveyMap from '../../components/DashboardSurveyMap';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
@@ -16,23 +15,6 @@ import {
 } from '../../types/domain';
 
 type FilterTab = 'ALL' | 'ACTION_NEEDED' | 'ON_SURVEY' | 'REVISION_POSTPONED';
-type MapStyleMode = 'STREETS' | 'HYBRID';
-
-const GOOGLE_STREETS_URL = 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
-const GOOGLE_HYBRID_URL = 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}';
-const CARTO_FALLBACK_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-
-function createStatusPinIcon(color: string) {
-  return L.divIcon({
-    className: 'bmkg-dashboard-pin',
-    html: `<div style="width:26px;height:26px;border-radius:9999px;background:${color};border:2.5px solid #FFFFFF;box-shadow:0 4px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
-      <div style="width:8px;height:8px;border-radius:9999px;background:#FFFFFF;"></div>
-    </div>`,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
-  });
-}
-
 export const DashboardIndex: React.FC = () => {
   const { user } = useAuth();
   const { isSidebarOpen } = useSidebar();
@@ -52,8 +34,6 @@ export const DashboardIndex: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
-  const [mapMode, setMapMode] = useState<MapStyleMode>('STREETS');
-  const [useMapFallback, setUseMapFallback] = useState<boolean>(false);
 
   useEffect(() => {
     setLoading(true);
@@ -360,132 +340,7 @@ export const DashboardIndex: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative w-full h-72 bg-slate-100 overflow-hidden">
-              <MapContainer
-                center={[-6.2, 106.8]}
-                zoom={9}
-                scrollWheelZoom={true}
-                zoomControl={false}
-                className="w-full h-full z-0"
-              >
-                <TileLayer
-                  key={`${mapMode}-${useMapFallback ? 'fallback' : 'primary'}`}
-                  attribution={useMapFallback ? '&copy; OpenStreetMap &copy; CARTO' : '&copy; Google Maps'}
-                  url={
-                    useMapFallback
-                      ? CARTO_FALLBACK_URL
-                      : mapMode === 'HYBRID'
-                      ? GOOGLE_HYBRID_URL
-                      : GOOGLE_STREETS_URL
-                  }
-                  eventHandlers={{
-                    tileerror: () => {
-                      if (!useMapFallback) {
-                        setUseMapFallback(true);
-                      }
-                    },
-                  }}
-                />
-                {surveys
-                  .filter((s) => !Number.isNaN(s.latitude) && !Number.isNaN(s.longitude))
-                  .map((s) => {
-                    const pinColor =
-                      s.status === 'ON_SURVEY'
-                        ? '#2563EB'
-                        : s.status === 'COMPLETED' || s.status === 'RETURN_CHECKED'
-                        ? '#059669'
-                        : isRevisionStatus(s.status)
-                        ? '#E11D48'
-                        : '#D97706';
-                    return (
-                      <Marker
-                        key={s.id}
-                        position={[s.latitude, s.longitude]}
-                        icon={createStatusPinIcon(pinColor)}
-                      >
-                        <Popup>
-                          <div className="text-xs space-y-1 min-w-[180px]">
-                            <div className="font-mono font-bold text-indigo-700">{s.surveyCode}</div>
-                            <div className="font-bold text-slate-900 leading-snug">{s.title}</div>
-                            <div className="text-[11px] text-slate-500">
-                              {[s.district, s.city, s.province].filter(Boolean).join(', ') ||
-                                s.locationName}
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (s.status === 'ON_SURVEY') {
-                                  navigate(`/surveys/${s.surveyCode}/approved`);
-                                } else if (s.status === 'WAITING_ADMIN_VERIFY') {
-                                  navigate(`/admin/surveys/${s.surveyCode}/verify`);
-                                } else if (isRevisionStatus(s.status)) {
-                                  navigate(`/surveys/${s.surveyCode}/revision`);
-                                } else {
-                                  navigate(`/surveys/${s.surveyCode}/step3`);
-                                }
-                              }}
-                              className="mt-1.5 w-full px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-[11px] hover:bg-indigo-700 transition"
-                            >
-                              Buka Detail Survei →
-                            </button>
-                          </div>
-                        </Popup>
-                      </Marker>
-                    );
-                  })}
-              </MapContainer>
-
-              {/* Top-Left Map Mode Switcher */}
-              <div className="absolute top-3 left-3 z-[400] flex items-center gap-1 bg-white/95 backdrop-blur p-1 rounded-xl border border-slate-200 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUseMapFallback(false);
-                    setMapMode('STREETS');
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
-                    mapMode === 'STREETS'
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  Peta Jalan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUseMapFallback(false);
-                    setMapMode('HYBRID');
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
-                    mapMode === 'HYBRID'
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  Satelit Hibrida
-                </button>
-              </div>
-
-              {/* Bottom Right Mini Map Legend */}
-              <div className="absolute right-3 bottom-3 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-2.5 shadow-md text-[10px] text-slate-700 space-y-1 z-[400]">
-                <p className="font-bold text-slate-500 border-b border-slate-200 pb-1 mb-1 text-[9px] uppercase tracking-wider">
-                  Legenda Status
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-                  <span>Sedang Survei</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
-                  <span>Menunggu Verifikasi / Ditunda</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
-                  <span>Perlu Revisi</span>
-                </div>
-              </div>
-            </div>
+            <DashboardSurveyMap surveys={surveys} heightClass="h-80" />
           </section>
           {/* END: Survey Stations Distribution & Calibration Map Widget */}
 

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { SurveyStatus, SURVEY_STATUS_LABELS } from '../types/domain';
 
 interface StatusBadgeProps {
@@ -41,7 +41,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = fals
     ON_SURVEY: {
       wrapper: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
       dot: 'bg-emerald-500',
-      text: compact ? 'ON_SURVEY' : 'Sedang Survei (ON_SURVEY)',
+      text: compact ? 'ON_SURVEY' : label,
     },
     RETURN_CHECKED: {
       wrapper: 'bg-blue-50 text-blue-700 border-blue-200',

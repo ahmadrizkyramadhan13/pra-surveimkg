@@ -135,3 +135,18 @@
   width: 210mm;
   min-height: 297mm;
 }
+
+/* Custom Leaflet teardrop pin: preserve native Leaflet positioning, margins & transforms */
+.custom-leaflet-pin {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.custom-leaflet-pin svg {
+  display: block;
+  width: 36px;
+  height: 46px;
+  max-width: none;
+  pointer-events: none;
+}

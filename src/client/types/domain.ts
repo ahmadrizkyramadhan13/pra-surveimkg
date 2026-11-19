@@ -1,4 +1,4 @@
-export type Role = 'USER' | 'ADMIN';
+﻿export type Role = 'USER' | 'ADMIN';
 
 export type SurveyDivision = 'METEOROLOGI' | 'KLIMATOLOGI' | 'GEOFISIKA';
 export type SurveyMatra = 'DARAT' | 'LAUT' | 'UDARA';
@@ -211,12 +211,12 @@ export function isRevisionStatus(status: SurveyStatus | string): boolean {
 }
 
 export const SURVEY_STATUS_LABELS: Record<SurveyStatus, string> = {
-  DRAFT: 'Draf Persiapan (DRAFT)',
-  POSTPONED: 'Ditunda / Alat Terkendala (POSTPONED)',
-  WAITING_ADMIN_VERIFY: 'Menunggu Verifikasi Admin (WAITING_ADMIN_VERIFY)',
-  REVISION_REQUIRED: 'Perlu Revisi (NEEDS_REVISION)',
-  NEEDS_REVISION: 'Perlu Revisi (NEEDS_REVISION)',
-  ON_SURVEY: 'Sedang Survei / Berangkat (ON_SURVEY)',
-  RETURN_CHECKED: 'Ceklis Kembali Diisi (RETURN_CHECKED)',
-  COMPLETED: 'Selesai / Alat Kembali (COMPLETED)',
+  DRAFT: 'Draf Persiapan',
+  POSTPONED: 'Ditunda / Alat Terkendala',
+  WAITING_ADMIN_VERIFY: 'Menunggu Verifikasi Admin',
+  REVISION_REQUIRED: 'Perlu Revisi',
+  NEEDS_REVISION: 'Perlu Revisi',
+  ON_SURVEY: 'Sedang Survei / Berangkat',
+  RETURN_CHECKED: 'Ceklis Kembali Diisi',
+  COMPLETED: 'Selesai / Alat Kembali',
 };

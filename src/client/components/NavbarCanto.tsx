@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -270,10 +270,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <ExternalLink className="w-4 h-4 shrink-0 text-emerald-600" />
-                      <span className="truncate font-semibold">Pasca-Survei / Arsip</span>
-                    </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white text-emerald-700 border border-emerald-200">
-                      :3002
+                      <span className="whitespace-nowrap font-semibold">Sistem Pasca-Survei</span>
                     </span>
                   </a>
                 </li>
@@ -288,19 +285,19 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-[#ECEEF2] text-[11px] font-semibold">
             <Link
               to="/"
-              className="px-2 py-1.5 rounded-lg bg-white text-[#4F46E5] shadow-sm font-bold flex items-center justify-center gap-1.5 truncate"
+              className="px-2 py-1.5 rounded-lg bg-white text-[#4F46E5] shadow-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
-              <span className="truncate">Pra-Survei</span>
+              <span className="whitespace-nowrap">Pra-Survei</span>
             </Link>
             <a
               href={pascaSurveiUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-2 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/70 transition flex items-center justify-center gap-1 truncate"
+              className="px-2 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/70 transition flex items-center justify-center gap-1 whitespace-nowrap"
               title="Buka Website Pasca-Survei / Arsip Laporan"
             >
-              <span className="truncate">Pasca-Survei</span>
+              <span className="whitespace-nowrap">Pasca-Survei</span>
               <ExternalLink className="w-3 h-3 shrink-0" />
             </a>
           </div>

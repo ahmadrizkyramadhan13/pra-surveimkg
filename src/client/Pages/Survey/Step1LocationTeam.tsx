@@ -90,6 +90,58 @@ function composeDistrictPayload(districtName: string, villageName: string): stri
   return d || v;
 }
 
+type GeocodeLevel = 'province' | 'city' | 'district' | 'village';
+
+const ZOOM_BY_LEVEL: Record<GeocodeLevel, number> = {
+  province: 9,
+  city: 11,
+  district: 13,
+  village: 15,
+};
+
+function cleanRegionPrefix(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(kabupaten|kota|kab\.|kec\.|kecamatan|desa\/kel\.|desa|kelurahan)\s+/i, '')
+    .trim();
+}
+
+function buildGeocodeQueries(
+  level: GeocodeLevel,
+  region: { province: string; city: string; district: string; village: string }
+): string[] {
+  const prov = region.province.trim();
+  const cityClean = cleanRegionPrefix(region.city);
+  const distClean = cleanRegionPrefix(region.district);
+  const villClean = cleanRegionPrefix(region.village);
+
+  const queries: string[] = [];
+  const pushUnique = (parts: string[]) => {
+    const valid = parts.map((p) => p.trim()).filter(Boolean);
+    if (valid.length === 0) return;
+    const q = `${valid.join(', ')}, Indonesia`;
+    if (!queries.includes(q)) queries.push(q);
+  };
+
+  if (level === 'village' && villClean) {
+    pushUnique([villClean, distClean, cityClean, prov]);
+    pushUnique([distClean, cityClean, prov]);
+    pushUnique([cityClean, prov]);
+    pushUnique([prov]);
+  } else if (level === 'district' && distClean) {
+    pushUnique([distClean, cityClean, prov]);
+    pushUnique([cityClean, prov]);
+    pushUnique([prov]);
+  } else if (level === 'city' && cityClean) {
+    pushUnique([cityClean, prov]);
+    pushUnique([prov]);
+  } else if (prov) {
+    pushUnique([prov]);
+  }
+
+  return queries;
+}
+
 export const Step1LocationTeam: React.FC = () => {
   const { surveyCode: paramSurveyCode } = useParams<{ surveyCode?: string }>();
   const { user } = useAuth();
@@ -106,14 +158,12 @@ export const Step1LocationTeam: React.FC = () => {
   const [division, setDivision] = useState<SurveyDivision>('METEOROLOGI');
   const [matras, setMatras] = useState<SurveyMatra[]>(['DARAT']);
 
-  // Wilayah Administratif 4 Tingkat (Cascading Dropdown + Fallback Manual)
-  const [province, setProvince] = useState<string>('DKI Jakarta');
-  const [city, setCity] = useState<string>('Kota Jakarta Pusat');
-  const [district, setDistrict] = useState<string>('Kemayoran');
+  // Wilayah Administratif 4 Tingkat (Kosong pada mode create agar tidak ada hardcode Kemayoran)
+  const [province, setProvince] = useState<string>('');
+  const [city, setCity] = useState<string>('');
+  const [district, setDistrict] = useState<string>('');
   const [village, setVillage] = useState<string>('');
-  const [locationDetail, setLocationDetail] = useState<string>(
-    'Taman Alat Stasiun Meteorologi Kelas I Kemayoran, Jl. Angkasa I No. 2'
-  );
+  const [locationDetail, setLocationDetail] = useState<string>('');
 
   // Emsifa API Cascading State
   const [apiOffline, setApiOffline] = useState<boolean>(false);
@@ -128,6 +178,17 @@ export const Step1LocationTeam: React.FC = () => {
 
   const [latitude, setLatitude] = useState<number>(-6.1558);
   const [longitude, setLongitude] = useState<number>(106.8414);
+  const [mapTargetZoom, setMapTargetZoom] = useState<number>(14);
+  const [mapFlyToSeq, setMapFlyToSeq] = useState<number>(0);
+  const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
+  const [geocodeTrigger, setGeocodeTrigger] = useState<{
+    level: GeocodeLevel;
+    province: string;
+    city: string;
+    district: string;
+    village: string;
+    seq: number;
+  } | null>(null);
   const [plannedDeparture, setPlannedDeparture] = useState<string>('2026-03-01');
   const [plannedReturn, setPlannedReturn] = useState<string>('2026-03-05');
   const [leaderName, setLeaderName] = useState<string>(user.name || 'Budi Santoso, S.Tr.');
@@ -154,6 +215,71 @@ export const Step1LocationTeam: React.FC = () => {
   const [saving, setSaving] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // Auto-Geocoding Nominatim OSM (hanya dipicu saat user aktif mengubah 4 dropdown wilayah)
+  useEffect(() => {
+    if (!geocodeTrigger) return;
+    const queries = buildGeocodeQueries(geocodeTrigger.level, geocodeTrigger);
+    if (queries.length === 0) return;
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      setIsGeocoding(true);
+      try {
+        for (const q of queries) {
+          if (cancelled) return;
+          const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=id&limit=1&q=${encodeURIComponent(
+            q
+          )}`;
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+              Accept: 'application/json',
+            },
+          });
+          if (!res.ok) continue;
+          const results = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+          if (Array.isArray(results) && results.length > 0) {
+            const parsedLat = Number(results[0].lat);
+            const parsedLon = Number(results[0].lon);
+            if (!Number.isNaN(parsedLat) && !Number.isNaN(parsedLon) && !cancelled) {
+              setLatitude(Number(parsedLat.toFixed(6)));
+              setLongitude(Number(parsedLon.toFixed(6)));
+              setMapTargetZoom(ZOOM_BY_LEVEL[geocodeTrigger.level]);
+              setMapFlyToSeq((prev) => prev + 1);
+              return;
+            }
+          }
+        }
+      } catch {
+        // Tangani secara graceful saat offline / rate-limit / aborted
+      } finally {
+        if (!cancelled) {
+          setIsGeocoding(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
+      setIsGeocoding(false);
+    };
+  }, [geocodeTrigger]);
+
+  const triggerAutoGeocode = (
+    level: GeocodeLevel,
+    nextRegion: { province: string; city: string; district: string; village: string }
+  ) => {
+    setGeocodeTrigger((prev) => ({
+      level,
+      ...nextRegion,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  };
 
   // Load Provinsi dari API Publik Emsifa (dengan fallback otomatis bila offline)
   useEffect(() => {
@@ -378,10 +504,26 @@ export const Step1LocationTeam: React.FC = () => {
   })();
 
   const combinedDistrict = composeDistrictPayload(district, village);
-  const composedLocationName =
-    [locationDetail.trim(), combinedDistrict, city.trim(), province.trim()]
-      .filter(Boolean)
-      .join(', ') || locationDetail.trim();
+  const composedLocationName = [
+    locationDetail.trim(),
+    combinedDistrict,
+    city.trim(),
+    province.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const dropdownRegionLabel = [
+    village.trim(),
+    district.trim(),
+    city.trim(),
+    province.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const mapOverlayLabel =
+    locationDetail.trim() || dropdownRegionLabel || 'Titik Lokasi Survei';
 
   const saveStep1 = async (proceedToStep2: boolean) => {
     setErrorMsg(null);
@@ -710,6 +852,14 @@ export const Step1LocationTeam: React.FC = () => {
                       setCitiesList([]);
                       setDistrictsList([]);
                       setVillagesList([]);
+                      if (val) {
+                        triggerAutoGeocode('province', {
+                          province: val,
+                          city: '',
+                          district: '',
+                          village: '',
+                        });
+                      }
                     }}
                     className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
                   >
@@ -723,7 +873,18 @@ export const Step1LocationTeam: React.FC = () => {
                 ) : (
                   <select
                     value={province}
-                    onChange={(e) => setProvince(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setProvince(val);
+                      if (val) {
+                        triggerAutoGeocode('province', {
+                          province: val,
+                          city: '',
+                          district: '',
+                          village: '',
+                        });
+                      }
+                    }}
                     className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
                   >
                     <option value="">-- Pilih Provinsi --</option>
@@ -754,6 +915,14 @@ export const Step1LocationTeam: React.FC = () => {
                       setVillage('');
                       setDistrictsList([]);
                       setVillagesList([]);
+                      if (val) {
+                        triggerAutoGeocode('city', {
+                          province,
+                          city: val,
+                          district: '',
+                          village: '',
+                        });
+                      }
                     }}
                     className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
                   >
@@ -793,6 +962,14 @@ export const Step1LocationTeam: React.FC = () => {
                       setSelectedDistrictId(found?.id || '');
                       setVillage('');
                       setVillagesList([]);
+                      if (val) {
+                        triggerAutoGeocode('district', {
+                          province,
+                          city,
+                          district: val,
+                          village: '',
+                        });
+                      }
                     }}
                     className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
                   >
@@ -825,7 +1002,18 @@ export const Step1LocationTeam: React.FC = () => {
                 {!apiOffline && villagesList.length > 0 ? (
                   <select
                     value={village}
-                    onChange={(e) => setVillage(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVillage(val);
+                      if (val) {
+                        triggerAutoGeocode('village', {
+                          province,
+                          city,
+                          district,
+                          village: val,
+                        });
+                      }
+                    }}
                     className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
                   >
                     <option value="">-- Pilih Desa / Kelurahan --</option>
@@ -859,11 +1047,12 @@ export const Step1LocationTeam: React.FC = () => {
                 rows={2}
                 value={locationDetail}
                 onChange={(e) => setLocationDetail(e.target.value)}
-                placeholder="Contoh: Jl. Angkasa I No. 2, Area Pos Hujan Otomatis dekat Balai Desa / Patokan spesifik lapangan..."
+                placeholder="Contoh: Taman Alat Stasiun Meteorologi, Jl. Raya Sanur No. 12, atau patokan lokasi sekitar"
                 className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
               />
               <p className="text-[11px] text-slate-400">
-                Ringkasan alamat lokasi: <strong className="text-slate-600">{composedLocationName || '-'}</strong>
+                Ringkasan alamat lokasi:{' '}
+                <strong className="text-slate-600">{composedLocationName || '-'}</strong>
               </p>
             </div>
 
@@ -909,7 +1098,10 @@ export const Step1LocationTeam: React.FC = () => {
             <LeafletMapPicker
               latitude={latitude}
               longitude={longitude}
-              locationName={composedLocationName}
+              locationName={mapOverlayLabel}
+              targetZoom={mapTargetZoom}
+              flyToSeq={mapFlyToSeq}
+              isGeocoding={isGeocoding}
               onChangeCoordinates={handleCoordinatesChange}
             />
           </div>
