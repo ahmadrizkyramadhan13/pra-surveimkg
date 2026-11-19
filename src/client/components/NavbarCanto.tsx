@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -8,12 +8,11 @@ import {
   ShieldCheck,
   PackageCheck,
   Menu,
-  PanelLeftClose,
   LogOut,
   Search,
   ExternalLink,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { usePortal } from '../context/PortalContext';
 import { useSidebar } from '../context/SidebarContext';
 
 interface NavbarCantoProps {
@@ -21,8 +20,14 @@ interface NavbarCantoProps {
   onSearchChange?: (val: string) => void;
 }
 
-function getPageMeta(pathname: string): { title: string; breadcrumb: string } {
-  if (pathname === '/' || pathname === '/dashboard') {
+function getPageMeta(
+  pathname: string,
+  isAdminPortal: boolean
+): { title: string; breadcrumb: string } {
+  if (pathname === '/portal/admin' || pathname === '/portal/admin/') {
+    return { title: 'Dashboard Admin', breadcrumb: 'Kendali & Verifikasi Admin / Beranda' };
+  }
+  if (pathname === '/portal/user' || pathname === '/portal/user/' || pathname === '/' || pathname === '/dashboard') {
     return { title: 'Dashboard Survei', breadcrumb: 'Operasional Survei / Beranda' };
   }
   if (pathname.includes('/step1')) {
@@ -41,19 +46,35 @@ function getPageMeta(pathname: string): { title: string; breadcrumb: string } {
     return { title: 'Revisi Pengajuan Survei', breadcrumb: 'Operasional Survei / Perbaikan Tiket' };
   }
   if (pathname.includes('/approved')) {
-    return { title: 'Persetujuan Keberangkatan', breadcrumb: 'Operasional Survei / Siap Berangkat' };
+    return {
+      title: 'Persetujuan Keberangkatan',
+      breadcrumb: isAdminPortal
+        ? 'Kendali & Verifikasi Admin / Status Berangkat'
+        : 'Operasional Survei / Siap Berangkat',
+    };
   }
-  if (pathname.includes('/verify')) {
-    return { title: 'Verifikasi Keberangkatan Admin', breadcrumb: 'Verifikasi & Master Data / Verifikasi' };
+  if (pathname.includes('/verification') || pathname.includes('/verify')) {
+    return {
+      title: 'Verifikasi Pengajuan Survei',
+      breadcrumb: 'Kendali & Verifikasi Admin / Verifikasi',
+    };
   }
   if (pathname.includes('/return-checklist')) {
     return { title: 'Ceklis Pengembalian Alat', breadcrumb: 'Operasional Survei / Ceklis Kembali' };
   }
   if (pathname.includes('/confirm-return') || pathname.includes('/catalog')) {
-    return { title: 'Katalog & Rekonsiliasi Alat', breadcrumb: 'Verifikasi & Master Data / Katalog' };
+    return {
+      title: 'Katalog & Rekonsiliasi Alat',
+      breadcrumb: 'Kendali & Verifikasi Admin / Katalog & Rekonsiliasi',
+    };
   }
   if (pathname.includes('/print-checklist')) {
-    return { title: 'Cetak Ceklis A4', breadcrumb: 'Operasional Survei / Cetak A4' };
+    return {
+      title: 'Cetak Ceklis A4',
+      breadcrumb: isAdminPortal
+        ? 'Kendali & Verifikasi Admin / Cetak A4'
+        : 'Operasional Survei / Cetak A4',
+    };
   }
   return { title: 'BMKG Pra-Survei', breadcrumb: 'Sistem Telemetri Lapangan' };
 }
@@ -62,8 +83,8 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
   searchQuery = '',
   onSearchChange,
 }) => {
-  const { user, switchDemoUser, logoutUser } = useAuth();
-  const { isSidebarOpen, setSidebarOpen, toggleSidebar } = useSidebar();
+  const { base, isAdminPortal, user } = usePortal();
+  const { isSidebarOpen, toggleSidebar } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -80,21 +101,8 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
     }
   };
 
-  const handleCloseSidebar = () => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-      setSidebarOpen(false);
-    } else {
-      setMobileOpen(false);
-    }
-  };
-
-  const handleQuickSwitch = async (role: 'USER' | 'ADMIN') => {
-    await switchDemoUser(role);
-  };
-
-  const handleLogout = async () => {
-    await logoutUser();
-    navigate('/login');
+  const handleExitPortal = () => {
+    navigate('/');
   };
 
   const initials = user.name
@@ -104,58 +112,79 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
     .join('')
     .toUpperCase();
 
-  const pageMeta = getPageMeta(location.pathname);
+  const pageMeta = getPageMeta(location.pathname, isAdminPortal);
 
-  const navGroup1 = [
-    {
-      label: 'Dashboard',
-      to: '/',
-      icon: LayoutDashboard,
-      active: location.pathname === '/' || location.pathname === '/dashboard',
-    },
-    {
-      label: 'Ajukan Survei',
-      to: '/surveys/create/step1',
-      icon: PlusCircle,
-      active: location.pathname.includes('/step'),
-    },
-    {
-      label: 'Ceklis Kembali',
-      to: '/surveys/SRV-2026-001/return-checklist',
-      icon: ClipboardCheck,
-      active: location.pathname.includes('/return-checklist'),
-    },
-    {
-      label: 'Cetak Ceklis A4',
-      to: '/surveys/SRV-2026-001/print-checklist',
-      icon: Printer,
-      active: location.pathname.includes('/print-checklist'),
-    },
-  ];
-
-  const activeSurveyCodeMatch = location.pathname.match(/\/surveys\/([^/]+)/);
+  const activeSurveyCodeMatch = location.pathname.match(
+    /\/(?:surveys|verification|return-checklist|print-checklist)\/([^/]+)/
+  );
   const currentSurveyCode = activeSurveyCodeMatch?.[1];
   const pascaSurveiUrl =
     currentSurveyCode && currentSurveyCode !== 'create'
       ? `http://localhost:3002?surveyCode=${encodeURIComponent(currentSurveyCode)}`
       : 'http://localhost:3002';
 
-  const navGroup2 = [
-    {
-      label: 'Verifikasi Admin',
-      to: '/admin/surveys/SRV-2026-002/verify',
-      icon: ShieldCheck,
-      active: location.pathname.includes('/verify'),
-    },
-    {
-      label: 'Katalog & Rekonsiliasi',
-      to: '/admin/catalog',
-      icon: PackageCheck,
-      active:
-        location.pathname.includes('/confirm-return') ||
-        location.pathname.includes('/catalog'),
-    },
-  ];
+  const normalizedPath = location.pathname.replace(/\/+$/, '');
+
+  const primaryNavItems = isAdminPortal
+    ? [
+        {
+          label: 'Dashboard Admin',
+          to: '/portal/admin',
+          icon: LayoutDashboard,
+          active: normalizedPath === '/portal/admin',
+        },
+        {
+          label: 'Verifikasi Pengajuan',
+          to: '/portal/admin/verification',
+          icon: ShieldCheck,
+          active:
+            location.pathname.includes('/verification') || location.pathname.includes('/verify'),
+        },
+        {
+          label: 'Katalog & Rekonsiliasi',
+          to: '/portal/admin/catalog',
+          icon: PackageCheck,
+          active:
+            location.pathname.includes('/catalog') || location.pathname.includes('/confirm-return'),
+        },
+        {
+          label: 'Cetak Ceklis A4',
+          to: '/portal/admin/print-checklist',
+          icon: Printer,
+          active: location.pathname.includes('/print-checklist'),
+        },
+      ]
+    : [
+        {
+          label: 'Dashboard',
+          to: '/portal/user',
+          icon: LayoutDashboard,
+          active: normalizedPath === '/portal/user',
+        },
+        {
+          label: 'Ajukan Survei',
+          to: '/portal/user/surveys/create/step1',
+          icon: PlusCircle,
+          active:
+            location.pathname.includes('/step') ||
+            location.pathname.includes('/revision') ||
+            location.pathname.includes('/surveys/create'),
+        },
+        {
+          label: 'Ceklis Kembali',
+          to: '/portal/user/return-checklist',
+          icon: ClipboardCheck,
+          active: location.pathname.includes('/return-checklist'),
+        },
+        {
+          label: 'Cetak Ceklis A4',
+          to: '/portal/user/print-checklist',
+          icon: Printer,
+          active: location.pathname.includes('/print-checklist'),
+        },
+      ];
+
+  const displayShortName = isAdminPortal ? 'Ahmad' : user.name;
 
   return (
     <>
@@ -179,8 +208,12 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
         <div className="flex flex-col flex-1 overflow-y-auto">
           {/* Header Sidebar */}
           <div className="h-16 px-5 border-b border-[#ECEEF2] flex items-center justify-between shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 group min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#4F46E5] flex items-center justify-center text-white shadow-sm shrink-0">
+            <Link to={base} className="flex items-center gap-2.5 group min-w-0">
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0 ${
+                  isAdminPortal ? 'bg-slate-900' : 'bg-[#4F46E5]'
+                }`}
+              >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     d="M13 10V3L4 14h7v7l9-11h-7z"
@@ -195,20 +228,21 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                   BMKG SURVEI
                 </span>
                 <span className="text-[10px] text-slate-500 font-medium block mt-0.5 truncate">
-                  Pra-Survei Lapangan v2.0
+                  {isAdminPortal ? 'Portal Administrator v2.0' : 'Portal Petugas Survei v2.0'}
                 </span>
               </div>
             </Link>
           </div>
+
           {/* Navigation Menu */}
           <nav className="p-4 space-y-6 flex-1" aria-label="Navigasi Utama">
-            {/* Grup Menu 1: Operasional Survei */}
+            {/* Grup Menu Utama sesuai Portal Aktif */}
             <div>
               <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Operasional Survei
+                {isAdminPortal ? 'Kendali & Verifikasi Admin' : 'Operasional Survei'}
               </p>
               <ul className="space-y-1">
-                {navGroup1.map((item) => {
+                {primaryNavItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <li key={item.to}>
@@ -216,13 +250,19 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                         to={item.to}
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-colors ${
                           item.active
-                            ? 'bg-[#EEF0FF] text-[#4F46E5] font-semibold'
+                            ? isAdminPortal
+                              ? 'bg-slate-900 text-white font-semibold shadow-xs'
+                              : 'bg-[#EEF0FF] text-[#4F46E5] font-semibold'
                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                         }`}
                       >
                         <Icon
                           className={`w-4 h-4 shrink-0 ${
-                            item.active ? 'text-[#4F46E5]' : 'text-slate-400'
+                            item.active
+                              ? isAdminPortal
+                                ? 'text-emerald-400'
+                                : 'text-[#4F46E5]'
+                              : 'text-slate-400'
                           }`}
                         />
                         <span className="truncate">{item.label}</span>
@@ -233,34 +273,12 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
               </ul>
             </div>
 
-            {/* Grup Menu 2: Verifikasi & Master Data */}
+            {/* Grup Menu 2: Sistem Terkait */}
             <div>
               <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Verifikasi &amp; Master Data
+                Sistem Terkait
               </p>
               <ul className="space-y-1">
-                {navGroup2.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-colors ${
-                          item.active
-                            ? 'bg-[#EEF0FF] text-[#4F46E5] font-semibold'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
-                        }`}
-                      >
-                        <Icon
-                          className={`w-4 h-4 shrink-0 ${
-                            item.active ? 'text-[#4F46E5]' : 'text-slate-400'
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
                 <li>
                   <a
                     href={pascaSurveiUrl}
@@ -284,7 +302,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           {/* Module Switcher */}
           <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-[#ECEEF2] text-[11px] font-semibold">
             <Link
-              to="/"
+              to={base}
               className="px-2 py-1.5 rounded-lg bg-white text-[#4F46E5] shadow-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
@@ -305,17 +323,29 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           {/* User Profile Card */}
           <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-[#ECEEF2]">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-[#EEF0FF] border border-indigo-200 flex items-center justify-center text-[#4F46E5] font-bold text-xs shrink-0">
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border ${
+                  isAdminPortal
+                    ? 'bg-slate-900 border-slate-700 text-emerald-400'
+                    : 'bg-[#EEF0FF] border-indigo-200 text-[#4F46E5]'
+                }`}
+              >
                 {initials}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <p className="text-xs font-bold text-slate-800 leading-tight truncate">
-                    {user.name}
+                    {displayShortName}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="px-1.5 py-0.2 bg-[#EEF0FF] text-[#4F46E5] text-[9px] font-bold rounded border border-indigo-200">
+                  <span
+                    className={`px-1.5 py-0.2 text-[9px] font-bold rounded border ${
+                      isAdminPortal
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-[#EEF0FF] text-[#4F46E5] border-indigo-200'
+                    }`}
+                  >
                     {user.role}
                   </span>
                   <p className="text-[10px] text-slate-400 font-mono leading-none truncate">
@@ -326,8 +356,9 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
             </div>
             <button
               type="button"
-              onClick={handleLogout}
-              title="Keluar Sistem / Halaman Login"
+              onClick={handleExitPortal}
+              title="Ganti Portal / Keluar ke Gerbang Masuk"
+              aria-label="Ganti Portal / Keluar"
               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0"
             >
               <LogOut className="w-4 h-4" />
@@ -338,7 +369,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
 
       {/* B. Slim Top Utility Header */}
       <header
-        className="sticky top-0 z-30 bg-[#F4F5F7]/80 backdrop-blur border-b border-[#ECEEF2] px-4 sm:px-6 h-16 flex items-center justify-between gap-4 print:hidden no-print"
+        className="sticky top-0 z-30 bg-[#F4F5F7]/80 backdrop-blur border-b border-[#ECEEF2] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 print:hidden no-print"
         data-purpose="slim-top-header-canto"
       >
         {/* Left: Hamburger Pill Toggle + Active Page Title / Breadcrumb */}
@@ -364,10 +395,10 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           </div>
         </div>
 
-        {/* Right: Optional Search, Quick Demo Switcher & Online Sync Badge */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {/* Right: Search, Active Portal Identity Badge, Switch Portal Button & Online Sync */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {onSearchChange && (
-            <div className="relative hidden md:block w-56">
+            <div className="relative hidden xl:block w-52">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                 <Search className="w-3.5 h-3.5" />
               </span>
@@ -381,42 +412,47 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
             </div>
           )}
 
-          {/* Quick Demo Switcher */}
+          {/* Active Portal Identity Badge */}
           <div
-            className="inline-flex items-center p-0.5 rounded-full bg-white border border-[#ECEEF2] text-[11px]"
-            data-purpose="quick-demo-switcher"
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-semibold ${
+              isAdminPortal
+                ? 'bg-slate-900 border-slate-800 text-white shadow-xs'
+                : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+            }`}
+            data-purpose="active-portal-badge"
           >
-            <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
-              Demo:
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                isAdminPortal ? 'bg-emerald-400' : 'bg-indigo-600'
+              }`}
+            />
+            <span className="font-bold whitespace-nowrap">
+              {isAdminPortal ? 'Portal Administrator' : 'Portal Petugas Survei'}
             </span>
-            <button
-              type="button"
-              onClick={() => handleQuickSwitch('USER')}
-              className={`px-2.5 py-1 rounded-full font-bold transition ${
-                user.role === 'USER'
-                  ? 'bg-[#4F46E5] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+            <span
+              className={`hidden md:inline whitespace-nowrap pl-2 border-l ${
+                isAdminPortal
+                  ? 'border-slate-700 text-slate-300 font-medium'
+                  : 'border-indigo-200 text-indigo-600 font-medium'
               }`}
-              title="Beralih ke USER: Budi Santoso (NIP 199104102015031004)"
             >
-              USER (Budi)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickSwitch('ADMIN')}
-              className={`px-2.5 py-1 rounded-full font-bold transition ${
-                user.role === 'ADMIN'
-                  ? 'bg-[#4F46E5] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-              title="Beralih ke ADMIN: Ahmad Rizky Ramadhan (NIP 199905222026031001)"
-            >
-              ADMIN (Ahmad)
-            </button>
+              {displayShortName}
+            </span>
           </div>
 
+          {/* Ganti Portal / Keluar Button */}
+          <button
+            type="button"
+            onClick={handleExitPortal}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-[#ECEEF2] hover:border-rose-200 text-[11px] font-semibold shadow-xs transition whitespace-nowrap"
+            title="Kembali ke Gerbang Pemilihan Portal"
+          >
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Ganti Portal / Keluar</span>
+          </button>
+
           {/* Online Sync Badge */}
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Online Sync</span>
           </div>

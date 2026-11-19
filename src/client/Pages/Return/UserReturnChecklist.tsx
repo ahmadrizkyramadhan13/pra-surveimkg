@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, useNavigate } from '../../portal/portalRouter';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import { ReturnCondition, Survey } from '../../types/domain';
@@ -194,7 +195,7 @@ export const UserReturnChecklist: React.FC = () => {
           'Ceklis pengembalian alat berhasil disimpan (status: RETURN_CHECKED).'
       );
       setTimeout(() => {
-        navigate(`/admin/surveys/${surveyCode}/confirm-return`);
+        navigate('/portal/user');
       }, 900);
     } catch (err) {
       setErrorMsg(

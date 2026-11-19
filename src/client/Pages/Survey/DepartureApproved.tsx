@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../../portal/portalRouter';
+import { usePortal } from '../../context/PortalContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import { Survey } from '../../types/domain';
@@ -7,6 +9,7 @@ import { Survey } from '../../types/domain';
 export const DepartureApproved: React.FC = () => {
   const { surveyCode = 'SRV-2026-001' } = useParams<{ surveyCode: string }>();
   const { isSidebarOpen } = useSidebar();
+  const { isAdminPortal } = usePortal();
   const [survey, setSurvey] = useState<Survey | null>(null);
 
   useEffect(() => {
@@ -76,12 +79,14 @@ export const DepartureApproved: React.FC = () => {
               >
                 <span>🖨️ Cetak Ceklis A4</span>
               </Link>
-              <Link
-                to={`/surveys/${surveyCode}/return-checklist`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
-              >
-                <span>📦 Menuju Ceklis Pengembalian Alat →</span>
-              </Link>
+              {!isAdminPortal && (
+                <Link
+                  to={`/portal/user/surveys/${surveyCode}/return-checklist`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+                >
+                  <span>📦 Menuju Ceklis Pengembalian Alat →</span>
+                </Link>
+              )}
             </div>
           </div>
         </section>

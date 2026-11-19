@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../portal/portalRouter';
+import { usePortal } from '../context/PortalContext';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -251,6 +252,7 @@ const MapView: React.FC<MapViewProps> = ({
   className = 'w-full h-full',
 }) => {
   const navigate = useNavigate();
+  const { isAdminPortal } = usePortal();
   const mapRef = useRef<L.Map | null>(null);
   const [zoom, setZoom] = useState<number>(DEFAULT_ZOOM);
   const [fitSignal, setFitSignal] = useState<number>(0);
@@ -286,14 +288,31 @@ const MapView: React.FC<MapViewProps> = ({
   }, [validPoints, zoom, ready]);
 
   const openSurvey = (s: Survey) => {
+    if (isAdminPortal) {
+      if (s.status === 'WAITING_ADMIN_VERIFY') {
+        navigate(`/portal/admin/verification/${s.surveyCode}`);
+      } else if (s.status === 'RETURN_CHECKED' || s.status === 'COMPLETED') {
+        navigate(`/portal/admin/surveys/${s.surveyCode}/confirm-return`);
+      } else if (s.status === 'ON_SURVEY') {
+        navigate(`/portal/admin/surveys/${s.surveyCode}/approved`);
+      } else {
+        navigate(`/portal/admin/surveys/${s.surveyCode}/print-checklist`);
+      }
+      return;
+    }
+
     if (s.status === 'ON_SURVEY') {
-      navigate(`/surveys/${s.surveyCode}/approved`);
+      navigate(`/portal/user/surveys/${s.surveyCode}/approved`);
     } else if (s.status === 'WAITING_ADMIN_VERIFY') {
-      navigate(`/admin/surveys/${s.surveyCode}/verify`);
+      navigate(`/portal/user/surveys/${s.surveyCode}/step4`);
+    } else if (s.status === 'RETURN_CHECKED') {
+      navigate(`/portal/user/surveys/${s.surveyCode}/return-checklist`);
+    } else if (s.status === 'COMPLETED') {
+      navigate(`/portal/user/surveys/${s.surveyCode}/print-checklist`);
     } else if (isRevisionStatus(s.status)) {
-      navigate(`/surveys/${s.surveyCode}/revision`);
+      navigate(`/portal/user/surveys/${s.surveyCode}/revision`);
     } else {
-      navigate(`/surveys/${s.surveyCode}/step3`);
+      navigate(`/portal/user/surveys/${s.surveyCode}/step3`);
     }
   };
 

@@ -1,7 +1,8 @@
-﻿import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link } from '../../portal/portalRouter';
 import DashboardSurveyMap from '../../components/DashboardSurveyMap';
 import { useAuth } from '../../context/AuthContext';
+import { usePortal } from '../../context/PortalContext';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
 import StatusBadge from '../../components/StatusBadge';
@@ -17,8 +18,8 @@ import {
 type FilterTab = 'ALL' | 'ACTION_NEEDED' | 'ON_SURVEY' | 'REVISION_POSTPONED';
 export const DashboardIndex: React.FC = () => {
   const { user } = useAuth();
+  const { isAdminPortal } = usePortal();
   const { isSidebarOpen } = useSidebar();
-  const navigate = useNavigate();
 
   const [kpi, setKpi] = useState<DashboardKPI>({
     draftAndPostponed: 1,
@@ -148,20 +149,22 @@ export const DashboardIndex: React.FC = () => {
                 Direktorat Seismologi Teknik, Geofisika Potensial, dan Tanda Waktu BMKG. Pastikan seluruh berkas pra-survei lengkap dan rekonsiliasi alat divalidasi.
               </p>
             </div>
-            <Link
-              to="/surveys/create/step1"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-xs tracking-wide shadow-md shadow-indigo-600/20 hover:bg-indigo-700 active:scale-[0.98] transition shrink-0"
-            >
-              <svg
-                className="w-4 h-4 stroke-[2.5]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            {!isAdminPortal && (
+              <Link
+                to="/portal/user/surveys/create/step1"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-xs tracking-wide shadow-md shadow-indigo-600/20 hover:bg-indigo-700 active:scale-[0.98] transition shrink-0"
               >
-                <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Ajukan Survei Baru
-            </Link>
+                <svg
+                  className="w-4 h-4 stroke-[2.5]"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Ajukan Survei Baru
+              </Link>
+            )}
           </section>
 
           {/* BEGIN: 4 Dynamic KPI Stat Cards */}
@@ -542,12 +545,14 @@ export const DashboardIndex: React.FC = () => {
                                 </svg>
                                 Cetak Ceklis A4
                               </Link>
-                              <Link
-                                to={`/surveys/${survey.surveyCode}/return-checklist`}
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
-                              >
-                                Isi Ceklis Alat Kembali
-                              </Link>
+                              {!isAdminPortal && (
+                                <Link
+                                  to={`/portal/user/surveys/${survey.surveyCode}/return-checklist`}
+                                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
+                                >
+                                  Isi Ceklis Alat Kembali
+                                </Link>
+                              )}
                             </div>
                           </>
                         )}
@@ -573,13 +578,17 @@ export const DashboardIndex: React.FC = () => {
                             <div className="flex items-center gap-2">
                               <Link
                                 to={
-                                  user.role === 'ADMIN'
-                                    ? `/admin/surveys/${survey.surveyCode}/verify`
-                                    : `/surveys/${survey.surveyCode}/step4`
+                                  isAdminPortal
+                                    ? `/portal/admin/verification/${survey.surveyCode}`
+                                    : `/portal/user/surveys/${survey.surveyCode}/step4`
                                 }
-                                className="px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
+                                className={`px-4 py-2 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5 ${
+                                  isAdminPortal
+                                    ? 'bg-slate-900 hover:bg-slate-800 text-white'
+                                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                                }`}
                               >
-                                {user.role === 'ADMIN'
+                                {isAdminPortal
                                   ? 'Buka Verifikasi Admin'
                                   : 'Lihat Tinjauan Pengajuan'}
                               </Link>
@@ -605,12 +614,18 @@ export const DashboardIndex: React.FC = () => {
                               </svg>
                               1 Alat Utama terkendala saat uji fungsi, keberangkatan ditunda
                             </div>
-                            <Link
-                              to={`/surveys/${survey.surveyCode}/step3`}
-                              className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
-                            >
-                              Perbarui Uji Alat
-                            </Link>
+                            {!isAdminPortal ? (
+                              <Link
+                                to={`/portal/user/surveys/${survey.surveyCode}/step3`}
+                                className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
+                              >
+                                Perbarui Uji Alat
+                              </Link>
+                            ) : (
+                              <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">
+                                Menunggu Perbaikan Tim Survei
+                              </span>
+                            )}
                           </>
                         )}
 
@@ -632,12 +647,18 @@ export const DashboardIndex: React.FC = () => {
                               </svg>
                               Admin: {survey.revisionNotes || 'Surat Izin BMN perlu diunggah ulang'}
                             </div>
-                            <Link
-                              to={`/surveys/${survey.surveyCode}/revision`}
-                              className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
-                            >
-                              Lihat Catatan Revisi Admin
-                            </Link>
+                            {!isAdminPortal ? (
+                              <Link
+                                to={`/portal/user/surveys/${survey.surveyCode}/revision`}
+                                className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
+                              >
+                                Lihat Catatan Revisi Admin
+                              </Link>
+                            ) : (
+                              <span className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">
+                                Menunggu Revisi Petugas
+                              </span>
+                            )}
                           </>
                         )}
 
@@ -645,29 +666,33 @@ export const DashboardIndex: React.FC = () => {
                           <>
                             <div className="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
                               <span>
-                                Surat wajib terunggah: {mandatoryDocsCount}/2 • Lanjutkan pengisian wizard
+                                {isAdminPortal
+                                  ? `Surat wajib terunggah: ${mandatoryDocsCount}/2 • Draf sedang dilengkapi Petugas`
+                                  : `Surat wajib terunggah: ${mandatoryDocsCount}/2 • Lanjutkan pengisian wizard`}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Link
-                                to={`/surveys/${survey.surveyCode}/step1`}
-                                className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition"
-                              >
-                                Langkah 1 (Lokasi)
-                              </Link>
-                              <Link
-                                to={`/surveys/${survey.surveyCode}/step2`}
-                                className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition"
-                              >
-                                Langkah 2 (Surat)
-                              </Link>
-                              <Link
-                                to={`/surveys/${survey.surveyCode}/step3`}
-                                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition"
-                              >
-                                Langkah 3 (Uji Alat)
-                              </Link>
-                            </div>
+                            {!isAdminPortal && (
+                              <div className="flex items-center gap-2">
+                                <Link
+                                  to={`/portal/user/surveys/${survey.surveyCode}/step1`}
+                                  className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition"
+                                >
+                                  Langkah 1 (Lokasi)
+                                </Link>
+                                <Link
+                                  to={`/portal/user/surveys/${survey.surveyCode}/step2`}
+                                  className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition"
+                                >
+                                  Langkah 2 (Surat)
+                                </Link>
+                                <Link
+                                  to={`/portal/user/surveys/${survey.surveyCode}/step3`}
+                                  className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition"
+                                >
+                                  Langkah 3 (Uji Alat)
+                                </Link>
+                              </div>
+                            )}
                           </>
                         )}
 
@@ -691,14 +716,23 @@ export const DashboardIndex: React.FC = () => {
                               >
                                 Pasca-Survei / Arsip Laporan →
                               </a>
-                              <Link
-                                to={`/admin/surveys/${survey.surveyCode}/confirm-return`}
-                                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
-                              >
-                                {survey.status === 'COMPLETED'
-                                  ? 'Lihat Rekap Rekonsiliasi'
-                                  : 'Konfirmasi Pengembalian (Admin)'}
-                              </Link>
+                              {isAdminPortal ? (
+                                <Link
+                                  to={`/portal/admin/surveys/${survey.surveyCode}/confirm-return`}
+                                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
+                                >
+                                  {survey.status === 'COMPLETED'
+                                    ? 'Lihat Rekap Rekonsiliasi'
+                                    : 'Konfirmasi Pengembalian (Admin)'}
+                                </Link>
+                              ) : (
+                                <Link
+                                  to={`/portal/user/surveys/${survey.surveyCode}/print-checklist`}
+                                  className="px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5"
+                                >
+                                  Cetak Ceklis A4
+                                </Link>
+                              )}
                             </div>
                           </>
                         )}

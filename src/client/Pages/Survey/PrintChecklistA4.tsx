@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../../portal/portalRouter';
+import { usePortal } from '../../context/PortalContext';
 import { Survey } from '../../types/domain';
 
 export const PrintChecklistA4: React.FC = () => {
   const { surveyCode = 'SRV-2026-001' } = useParams<{ surveyCode: string }>();
+  const { isAdminPortal } = usePortal();
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -63,7 +66,7 @@ export const PrintChecklistA4: React.FC = () => {
                 strokeWidth="2"
               />
             </svg>
-            Kembali ke Panel Admin / Dashboard
+            {isAdminPortal ? 'Kembali ke Dashboard Admin' : 'Kembali ke Dashboard'}
           </Link>
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-300">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mr-1.5 animate-pulse" />

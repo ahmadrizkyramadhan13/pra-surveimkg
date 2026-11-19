@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../portal/portalRouter';
 import { Survey, SurveyStatus } from '../types/domain';
 import StatusBadge from './StatusBadge';
 
