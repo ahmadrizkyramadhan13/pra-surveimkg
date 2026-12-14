@@ -1,25 +1,49 @@
 import React, { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { mapToPortalPath, PortalKind } from '../context/PortalContext';
+import { useAuth } from '../context/AuthContext';
+import {
+  mapToPortalPath,
+  PORTAL_LOGIN_PATH,
+  PortalKind,
+} from '../context/PortalContext';
 
 let serverSessionCleared = false;
 
+interface PortalLayoutProps {
+  portal: PortalKind;
+}
+
 /**
- * Pembungkus rute portal. Saat tab pertama kali memasuki portal, sesi cookie
- * server yang bersifat global (dibagi antar-tab) dibersihkan satu kali agar
- * setiap endpoint memakai aktor default sesuai perannya (USER untuk pengajuan,
- * ADMIN untuk verifikasi/katalog). Hasilnya, Tab Portal User & Tab Portal Admin
- * tidak saling menimpa peran. Tidak ada endpoint/payload backend yang diubah.
+ * Pembungkus & Route Guard portal terisolasi per tab (`sessionStorage`):
+ * - `/portal/user/*` wajib memiliki sesi aktif `bmkg_user_session` (jika tidak -> `/portal/login`).
+ * - `/portal/admin/*` wajib memiliki sesi aktif `bmkg_admin_session` (jika tidak -> `/portal/admin/login`).
+ *
+ * Selain itu, cookie sesi global server dibersihkan satu kali saat memasuki portal
+ * agar dua tab berdampingan (User & Admin) tidak saling menimpa peran pada request API.
  */
-export const PortalLayout: React.FC = () => {
+export const PortalLayout: React.FC<PortalLayoutProps> = ({ portal }) => {
+  const { getSessionForPortal } = useAuth();
+  const location = useLocation();
   const didRun = useRef(false);
 
+  const activeSession = getSessionForPortal(portal);
+
   useEffect(() => {
-    if (didRun.current || serverSessionCleared) return;
+    if (!activeSession || didRun.current || serverSessionCleared) return;
     didRun.current = true;
     serverSessionCleared = true;
     fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
-  }, []);
+  }, [activeSession]);
+
+  if (!activeSession) {
+    return (
+      <Navigate
+        to={PORTAL_LOGIN_PATH[portal]}
+        state={{ from: `${location.pathname}${location.search}` }}
+        replace
+      />
+    );
+  }
 
   return <Outlet />;
 };

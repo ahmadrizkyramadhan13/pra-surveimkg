@@ -64,38 +64,44 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
         <div className="space-y-1.5 min-w-0">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 font-medium"
+            className="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium"
           >
-            <Link className="hover:text-[#4F46E5] transition-colors" to="/">
+            <Link
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              to="/"
+            >
               Penugasan Lapangan
             </Link>
-            <span className="text-slate-300">&gt;</span>
-            <Link className="hover:text-[#4F46E5] transition-colors" to="/">
+            <span className="text-slate-300 dark:text-slate-600">&gt;</span>
+            <Link
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              to="/"
+            >
               Survei Saya
             </Link>
-            <span className="text-slate-300">&gt;</span>
-            <span className="text-[#4F46E5] font-semibold">
+            <span className="text-slate-300 dark:text-slate-600">&gt;</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
               Langkah {currentStep}: {activeStepMeta.label}
             </span>
           </nav>
 
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
             {survey?.title || 'Ajukan Survei Baru'}
           </h1>
 
-          <p className="text-xs text-slate-500 leading-relaxed max-w-3xl">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-3xl">
             {activeStepMeta.description}
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2 shrink-0 md:pt-1">
-          <div className="inline-flex items-center flex-wrap gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ECEEF2] shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          <div className="inline-flex items-center flex-wrap gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
               STATUS TIKET:
             </span>
             <StatusBadge status={effectiveStatus} compact />
             {activeCode && (
-              <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-[#ECEEF2] whitespace-nowrap">
+              <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">
                 {activeCode}
               </span>
             )}
@@ -105,7 +111,7 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
 
       {/* Stepper Lingkaran Seragam (4 Tahap) */}
       <section
-        className="bg-white rounded-2xl border border-[#ECEEF2] p-5 mb-6 shadow-xs"
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 shadow-xs"
         data-purpose="survey-progress-stepper"
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-0">
@@ -139,7 +145,9 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
                     {item.step > 1 && (
                       <div
                         className={`w-full h-[2.5px] transition-colors ${
-                          leftConnectorGreen ? 'bg-emerald-600' : 'bg-slate-200'
+                          leftConnectorGreen
+                            ? 'bg-emerald-600 dark:bg-emerald-500'
+                            : 'bg-slate-200 dark:bg-slate-700'
                         }`}
                       />
                     )}
@@ -151,8 +159,8 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
                       isCompleted
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : isActive
-                        ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 shadow-sm'
-                        : 'bg-slate-100 text-slate-500 border border-slate-300'
+                        ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-500/25 shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
                     }`}
                   >
                     {isCompleted ? (
@@ -179,7 +187,9 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
                     {item.step < 4 && (
                       <div
                         className={`w-full h-[2.5px] transition-colors ${
-                          rightConnectorGreen ? 'bg-emerald-600' : 'bg-slate-200'
+                          rightConnectorGreen
+                            ? 'bg-emerald-600 dark:bg-emerald-500'
+                            : 'bg-slate-200 dark:bg-slate-700'
                         }`}
                       />
                     )}
@@ -191,15 +201,15 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
                   <p
                     className={`text-xs leading-snug whitespace-nowrap ${
                       isActive
-                        ? 'font-bold text-indigo-700'
+                        ? 'font-bold text-indigo-700 dark:text-indigo-300'
                         : isCompleted
-                        ? 'font-bold text-emerald-700'
-                        : 'font-semibold text-slate-500'
+                        ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                        : 'font-semibold text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     Langkah {item.step}: {item.label}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                     {isCompleted ? 'Selesai' : isActive ? 'Sedang Aktif' : 'Tahap Berikutnya'}
                   </p>
                 </div>

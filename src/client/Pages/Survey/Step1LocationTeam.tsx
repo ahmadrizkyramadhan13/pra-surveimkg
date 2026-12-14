@@ -621,7 +621,7 @@ export const Step1LocationTeam: React.FC = () => {
 
   return (
     <div
-      className={`bg-[#F4F5F7] text-slate-700 min-h-screen flex flex-col text-sm antialiased transition-all duration-300 ease-in-out ${
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col text-sm antialiased transition-all duration-300 ease-in-out ${
         isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
       } print:pl-0`}
     >
@@ -636,27 +636,27 @@ export const Step1LocationTeam: React.FC = () => {
         />
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold text-rose-700 dark:text-rose-300">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             {successMsg}
           </div>
         )}
 
         <div
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-6 sm:p-8 shadow-sm space-y-8"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-8"
           data-purpose="survey-step-1-form"
         >
           {/* SECTION 1: Identitas Survei, Divisi & 3 Kartu Matra */}
           <div className="space-y-6">
-            <div className="border-b border-[#ECEEF2] pb-3">
-              <h2 className="text-sm font-bold text-slate-800">
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 1. Identitas Tiket, Divisi &amp; Matra Survei
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Penomoran otomatis, nama kegiatan, serta pemilihan bidang divisi &amp; kombinasi matra
                 operasional untuk memfilter katalog peralatan di Langkah 3.
               </p>
@@ -665,10 +665,10 @@ export const Step1LocationTeam: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-800">
+                  <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Kode Tiket
                   </label>
-                  <span className="inline-flex items-center text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="inline-flex items-center text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">
                     Otomatis Sistem
                   </span>
                 </div>
@@ -676,21 +676,21 @@ export const Step1LocationTeam: React.FC = () => {
                   type="text"
                   readOnly
                   value={surveyCode}
-                  className="w-full text-xs font-semibold font-mono border border-[#ECEEF2] rounded-xl px-4 py-2.5 bg-slate-100 text-slate-700 cursor-not-allowed select-none"
+                  className="w-full text-xs font-semibold font-mono border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 cursor-not-allowed select-none"
                 />
               </div>
 
               <div className="md:col-span-2 space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Nama Kegiatan Survei <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                  className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">
                   Judul kegiatan resmi sesuai surat tugas kedinasan BMKG
                 </p>
               </div>
@@ -698,7 +698,7 @@ export const Step1LocationTeam: React.FC = () => {
 
             {/* Pilih Divisi Survei (3 Kolom Sejajar Tanpa Ikon) */}
             <div className="space-y-2.5">
-              <label className="block text-xs font-bold text-slate-800">
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                 Pilih Divisi Survei <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -712,13 +712,13 @@ export const Step1LocationTeam: React.FC = () => {
                       className={`p-4 rounded-2xl border text-left transition ${
                         active
                           ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-slate-50/50'
+                          : 'bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:bg-slate-50/50 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="text-sm font-bold">{d.label}</div>
                       <div
                         className={`text-[11px] mt-1 leading-relaxed ${
-                          active ? 'text-indigo-100' : 'text-slate-500'
+                          active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {d.desc}
@@ -729,13 +729,13 @@ export const Step1LocationTeam: React.FC = () => {
               </div>
             </div>
 
-            {/* Pilih Kombinasi Matra (Grid 3 Kolom Kartu Simetris dengan Ikon Tengah Atas) */}
+            {/* Pilih Kombinasi Matra */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-bold text-slate-800">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                   Pilih Kombinasi Matra <span className="text-red-500">*</span>
                 </label>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   Dapat memilih lebih dari satu matra sesuai kebutuhan lapangan
                 </span>
               </div>
@@ -753,27 +753,25 @@ export const Step1LocationTeam: React.FC = () => {
                       onClick={() => handleToggleMatra(card.value)}
                       className={`relative p-5 rounded-2xl text-center transition flex flex-col items-center justify-start gap-2.5 ${
                         isDisabled
-                          ? 'border border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed'
+                          ? 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 opacity-50 cursor-not-allowed'
                           : isSelected
-                          ? 'border-2 border-indigo-600 bg-indigo-50/40 shadow-xs'
-                          : 'border border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/40'
+                          ? 'border-2 border-indigo-600 dark:border-indigo-500 bg-indigo-50/40 dark:bg-indigo-500/15 shadow-xs'
+                          : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:bg-slate-50/40 dark:hover:bg-slate-800'
                       }`}
                     >
-                      {/* Indikator centang kecil di pojok kanan atas */}
                       {isSelected && (
                         <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-2xs">
                           <Check className="w-3 h-3 stroke-[3]" />
                         </span>
                       )}
 
-                      {/* Kotak ikon di tengah atas */}
                       <div
                         className={`w-12 h-12 rounded-2xl flex items-center justify-center transition ${
                           isDisabled
-                            ? 'bg-slate-200 text-slate-400'
+                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600'
                             : isSelected
                             ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'bg-slate-100 text-slate-600'
+                            : 'bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {renderMatraIcon(card.value)}
@@ -783,15 +781,15 @@ export const Step1LocationTeam: React.FC = () => {
                         <div
                           className={`text-sm font-bold ${
                             isDisabled
-                              ? 'text-slate-400'
+                              ? 'text-slate-400 dark:text-slate-500'
                               : isSelected
-                              ? 'text-indigo-900'
-                              : 'text-slate-800'
+                              ? 'text-indigo-900 dark:text-indigo-200'
+                              : 'text-slate-800 dark:text-slate-100'
                           }`}
                         >
                           {card.title}
                         </div>
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                           {isDisabled
                             ? 'Tidak tersedia untuk Geofisika'
                             : card.desc}
@@ -806,15 +804,15 @@ export const Step1LocationTeam: React.FC = () => {
 
           {/* SECTION 2: Wilayah Administratif 4 Tingkat & Peta Interaktif */}
           <div
-            className="border border-[#ECEEF2] rounded-2xl p-6 space-y-5 bg-slate-50/50"
+            className="border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 bg-slate-50/50 dark:bg-slate-800/40"
             data-purpose="georeference-card"
           >
-            <div className="border-b border-slate-200/80 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="border-b border-slate-200/80 dark:border-slate-700/80 pb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   2. Lokasi Wilayah Administratif &amp; Georeferensi Peta
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Pilih wilayah administratif 4 tingkat secara berurutan dan tentukan titik koordinat
                   lokasi di peta.
                 </p>
@@ -823,7 +821,7 @@ export const Step1LocationTeam: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setApiOffline(false)}
-                  className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200"
+                  className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-200 dark:border-amber-500/30"
                 >
                   Mode Input Manual (Offline)
                 </button>
@@ -834,7 +832,7 @@ export const Step1LocationTeam: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* 1. Provinsi */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Provinsi <span className="text-red-500">*</span>
                 </label>
                 {!apiOffline && provincesList.length > 0 ? (
@@ -862,7 +860,7 @@ export const Step1LocationTeam: React.FC = () => {
                         });
                       }
                     }}
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   >
                     <option value="">-- Pilih Provinsi --</option>
                     {provincesList.map((p) => (
@@ -886,7 +884,7 @@ export const Step1LocationTeam: React.FC = () => {
                         });
                       }
                     }}
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   >
                     <option value="">-- Pilih Provinsi --</option>
                     {INDONESIA_PROVINCES.map((prov) => (
@@ -900,7 +898,7 @@ export const Step1LocationTeam: React.FC = () => {
 
               {/* 2. Kota / Kabupaten */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Kota / Kabupaten <span className="text-red-500">*</span>
                 </label>
                 {!apiOffline && citiesList.length > 0 ? (
@@ -925,7 +923,7 @@ export const Step1LocationTeam: React.FC = () => {
                         });
                       }
                     }}
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   >
                     <option value="">-- Pilih Kota / Kabupaten --</option>
                     {city && !citiesList.some((c) => c.name === city) && (
@@ -943,14 +941,14 @@ export const Step1LocationTeam: React.FC = () => {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Contoh: Kota Bogor / Kab. Sleman"
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 )}
               </div>
 
               {/* 3. Kecamatan */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Kecamatan <span className="text-red-500">*</span>
                 </label>
                 {!apiOffline && districtsList.length > 0 ? (
@@ -972,7 +970,7 @@ export const Step1LocationTeam: React.FC = () => {
                         });
                       }
                     }}
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   >
                     <option value="">-- Pilih Kecamatan --</option>
                     {district && !districtsList.some((d) => d.name === district) && (
@@ -990,14 +988,14 @@ export const Step1LocationTeam: React.FC = () => {
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
                     placeholder="Contoh: Kemayoran / Tanah Sareal"
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 )}
               </div>
 
               {/* 4. Desa / Kelurahan */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Desa / Kelurahan
                 </label>
                 {!apiOffline && villagesList.length > 0 ? (
@@ -1015,7 +1013,7 @@ export const Step1LocationTeam: React.FC = () => {
                         });
                       }
                     }}
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   >
                     <option value="">-- Pilih Desa / Kelurahan --</option>
                     {village && !villagesList.some((v) => v.name === village) && (
@@ -1033,7 +1031,7 @@ export const Step1LocationTeam: React.FC = () => {
                     value={village}
                     onChange={(e) => setVillage(e.target.value)}
                     placeholder="Contoh: Gunung Sahari Selatan / Sukamaju"
-                    className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 )}
               </div>
@@ -1041,7 +1039,7 @@ export const Step1LocationTeam: React.FC = () => {
 
             {/* Keterangan Rinci Lokasi */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-800">
+              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Keterangan Rinci Lokasi <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -1049,18 +1047,20 @@ export const Step1LocationTeam: React.FC = () => {
                 value={locationDetail}
                 onChange={(e) => setLocationDetail(e.target.value)}
                 placeholder="Contoh: Taman Alat Stasiun Meteorologi, Jl. Raya Sanur No. 12, atau patokan lokasi sekitar"
-                className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white"
+                className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500">
                 Ringkasan alamat lokasi:{' '}
-                <strong className="text-slate-600">{composedLocationName || '-'}</strong>
+                <strong className="text-slate-600 dark:text-slate-300">
+                  {composedLocationName || '-'}
+                </strong>
               </p>
             </div>
 
             {/* Dua Koordinat Input */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Latitude (Lintang) <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -1069,15 +1069,15 @@ export const Step1LocationTeam: React.FC = () => {
                     step="0.000001"
                     value={latitude}
                     onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)}
-                    className="w-full text-xs font-mono font-medium border border-slate-200 rounded-xl pl-4 pr-12 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-mono font-medium border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-12 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   />
-                  <span className="absolute right-3.5 top-2.5 text-xs text-slate-400 font-semibold font-mono">
+                  <span className="absolute right-3.5 top-2.5 text-xs text-slate-400 dark:text-slate-500 font-semibold font-mono">
                     °
                   </span>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Longitude (Bujur) <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -1086,9 +1086,9 @@ export const Step1LocationTeam: React.FC = () => {
                     step="0.000001"
                     value={longitude}
                     onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)}
-                    className="w-full text-xs font-mono font-medium border border-slate-200 rounded-xl pl-4 pr-12 py-2.5 bg-white focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 shadow-sm"
+                    className="w-full text-xs font-mono font-medium border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-12 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
                   />
-                  <span className="absolute right-3.5 top-2.5 text-xs text-slate-400 font-semibold font-mono">
+                  <span className="absolute right-3.5 top-2.5 text-xs text-slate-400 dark:text-slate-500 font-semibold font-mono">
                     °
                   </span>
                 </div>
@@ -1109,57 +1109,57 @@ export const Step1LocationTeam: React.FC = () => {
 
           {/* SECTION 3: Jadwal Rencana Keberangkatan & Kepulangan */}
           <div
-            className="border border-[#ECEEF2] rounded-2xl p-6 space-y-4 bg-slate-50/50"
+            className="border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 bg-slate-50/50 dark:bg-slate-800/40"
             data-purpose="operational-schedule-section"
           >
-            <div className="border-b border-slate-200/80 pb-3 flex items-center justify-between gap-2 flex-wrap">
+            <div className="border-b border-slate-200/80 dark:border-slate-700/80 pb-3 flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   3. Jadwal Rencana Keberangkatan &amp; Kepulangan
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Estimasi rentang waktu operasional pelaksanaan kegiatan di lokasi survei.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 whitespace-nowrap">
                 Durasi Terencana: {durationDays} Hari
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Tanggal Rencana Berangkat <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={plannedDeparture}
                   onChange={(e) => setPlannedDeparture(e.target.value)}
-                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-800 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 shadow-sm"
+                  className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 shadow-sm"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Tanggal Rencana Kembali <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={plannedReturn}
                   onChange={(e) => setPlannedReturn(e.target.value)}
-                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-800 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 shadow-sm"
+                  className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 shadow-sm"
                 />
               </div>
             </div>
 
-            <div className="p-3.5 bg-indigo-50/80 border border-indigo-100 rounded-2xl flex items-start gap-3">
+            <div className="p-3.5 bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/25 rounded-2xl flex items-start gap-3">
               <div className="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm text-xs font-bold">
                 i
               </div>
               <div className="text-xs">
-                <span className="font-bold text-slate-900 block mb-0.5">
+                <span className="font-bold text-slate-900 dark:text-slate-100 block mb-0.5">
                   Durasi Rencana: {durationDays} Hari Kerja
                 </span>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                   Jadwal kepulangan fisik bersifat fleksibel dan dicatat saat peralatan tiba kembali
                   di kantor.
                 </p>
@@ -1169,27 +1169,29 @@ export const Step1LocationTeam: React.FC = () => {
 
           {/* SECTION 4: Personel Tim Lapangan */}
           <div className="space-y-5" data-purpose="survey-team-section">
-            <div className="border-b border-[#ECEEF2] pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">4. Personel Tim Lapangan</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  4. Personel Tim Lapangan
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Data ketua dan seluruh anggota tim survei. NIP anggota bersifat opsional untuk
                   personel non-pegawai atau mitra instansi luar.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold whitespace-nowrap">
+              <span className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-bold whitespace-nowrap">
                 Total: {teamMembers.length + 1} Personel
               </span>
             </div>
 
             {/* Ketua Tim */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/40 p-4 rounded-2xl border border-[#ECEEF2]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/40 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-800">
+                  <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Nama Ketua Tim Lapangan <span className="text-red-500">*</span>
                   </label>
-                  <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">
                     Ketua Tim
                   </span>
                 </div>
@@ -1197,18 +1199,18 @@ export const Step1LocationTeam: React.FC = () => {
                   type="text"
                   value={leaderName}
                   onChange={(e) => setLeaderName(e.target.value)}
-                  className="w-full text-xs font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white shadow-sm"
+                  className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 shadow-sm"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   NIP Ketua Tim <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={leaderNip}
                   onChange={(e) => setLeaderNip(e.target.value)}
-                  className="w-full text-xs font-mono font-medium border border-slate-200 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-800 bg-white shadow-sm"
+                  className="w-full text-xs font-mono font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 shadow-sm"
                 />
               </div>
             </div>
@@ -1217,43 +1219,43 @@ export const Step1LocationTeam: React.FC = () => {
             <div className="space-y-3">
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-800">
+                  <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Tambah Anggota Tim Survei
                   </label>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
                     Nama anggota wajib diisi; NIP opsional; Instansi default &ldquo;BMKG&rdquo;.
                   </p>
                 </div>
 
                 {/* Inline Add Member Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-slate-50/70 p-3.5 rounded-2xl border border-[#ECEEF2]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
                   <input
                     type="text"
                     value={newMemberName}
                     onChange={(e) => setNewMemberName(e.target.value)}
                     placeholder="Nama Anggota *"
-                    className="lg:col-span-3 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                    className="lg:col-span-3 text-xs border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <input
                     type="text"
                     value={newMemberNip}
                     onChange={(e) => setNewMemberNip(e.target.value)}
                     placeholder="NIP (Opsional)"
-                    className="lg:col-span-3 text-xs font-mono border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                    className="lg:col-span-3 text-xs font-mono border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <input
                     type="text"
                     value={newMemberInstitution}
                     onChange={(e) => setNewMemberInstitution(e.target.value)}
                     placeholder="Instansi (Default: BMKG)"
-                    className="lg:col-span-2 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                    className="lg:col-span-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <input
                     type="text"
                     value={newMemberRole}
                     onChange={(e) => setNewMemberRole(e.target.value)}
                     placeholder="Peran Penugasan"
-                    className="lg:col-span-2 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                    className="lg:col-span-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <button
                     type="button"
@@ -1265,9 +1267,9 @@ export const Step1LocationTeam: React.FC = () => {
                 </div>
               </div>
 
-              <div className="border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-xs">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
                     <tr>
                       <th className="px-4 py-3 w-12 text-center">No</th>
                       <th className="px-4 py-3">Nama Anggota</th>
@@ -1277,10 +1279,13 @@ export const Step1LocationTeam: React.FC = () => {
                       <th className="px-4 py-3 text-center">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2] bg-white">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
                     {teamMembers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-4 text-center text-slate-400">
+                        <td
+                          colSpan={6}
+                          className="px-4 py-4 text-center text-slate-400 dark:text-slate-500"
+                        >
                           Belum ada anggota tim yang ditambahkan.
                         </td>
                       </tr>
@@ -1288,32 +1293,34 @@ export const Step1LocationTeam: React.FC = () => {
                       teamMembers.map((member, index) => (
                         <tr
                           key={`${member.memberName}-${index}`}
-                          className="hover:bg-slate-50/70 transition"
+                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition"
                         >
-                          <td className="px-4 py-3 text-center font-mono text-slate-400">
+                          <td className="px-4 py-3 text-center font-mono text-slate-400 dark:text-slate-500">
                             {index + 1}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-slate-800">
+                          <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">
                             {member.memberName}
                           </td>
-                          <td className="px-4 py-3 font-mono text-slate-600">
+                          <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300">
                             {member.memberNip || (
-                              <span className="text-slate-400 italic">- (Non-NIP)</span>
+                              <span className="text-slate-400 dark:text-slate-500 italic">
+                                - (Non-NIP)
+                              </span>
                             )}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 whitespace-nowrap">
                               {member.institution || 'BMKG'}
                             </span>
                           </td>
-                          <td className="px-4 py-3 font-medium text-slate-700">
+                          <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-300">
                             {member.roleInTeam}
                           </td>
                           <td className="px-4 py-3 text-center">
                             <button
                               type="button"
                               onClick={() => handleRemoveMember(index)}
-                              className="text-slate-400 hover:text-red-600 p-1 transition"
+                              className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 transition"
                               title="Hapus Anggota"
                             >
                               ✕
@@ -1328,12 +1335,12 @@ export const Step1LocationTeam: React.FC = () => {
             </div>
           </div>
 
-          <div className="h-px bg-[#ECEEF2] w-full pt-2" />
+          <div className="h-px bg-slate-200 dark:bg-slate-800 w-full pt-2" />
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
             >
               ← Kembali ke Dashboard
             </Link>
@@ -1342,7 +1349,7 @@ export const Step1LocationTeam: React.FC = () => {
                 type="button"
                 disabled={saving}
                 onClick={() => saveStep1(false)}
-                className="px-5 py-2.5 border border-[#ECEEF2] bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-full text-xs flex items-center gap-2 shadow-xs transition disabled:opacity-60 whitespace-nowrap"
+                className="px-5 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-full text-xs flex items-center gap-2 shadow-xs transition disabled:opacity-60 whitespace-nowrap"
               >
                 Simpan Draf
               </button>

@@ -266,7 +266,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
   };
 
   const renderMapStyleSwitcher = () => (
-    <div className="flex items-center gap-1 bg-white/95 backdrop-blur p-1 rounded-xl border border-slate-200 shadow-sm">
+    <div className="flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
       <button
         type="button"
         onClick={() => {
@@ -276,7 +276,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
           mapMode === 'STREETS'
             ? 'bg-indigo-600 text-white shadow-xs'
-            : 'text-slate-600 hover:bg-slate-100'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
         }`}
       >
         Peta Jalan
@@ -290,7 +290,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
           mapMode === 'HYBRID'
             ? 'bg-indigo-600 text-white shadow-xs'
-            : 'text-slate-600 hover:bg-slate-100'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
         }`}
       >
         Satelit Hibrida
@@ -302,13 +302,13 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
     targetRef: React.MutableRefObject<L.Map | null>
   ) => (
     <div className="flex flex-col gap-1.5">
-      <div className="flex flex-col bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
         <button
           type="button"
           onClick={() => handleZoomIn(targetRef)}
           title="Perbesar zoom (+)"
           aria-label="Perbesar zoom"
-          className="w-8 h-8 flex items-center justify-center text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition border-b border-slate-200/80"
+          className="w-8 h-8 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition border-b border-slate-200/80 dark:border-slate-700/80"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -317,7 +317,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
           onClick={() => handleZoomOut(targetRef)}
           title="Perkecil zoom (-)"
           aria-label="Perkecil zoom"
-          className="w-8 h-8 flex items-center justify-center text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition"
+          className="w-8 h-8 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
         >
           <Minus className="w-4 h-4" />
         </button>
@@ -327,7 +327,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
         onClick={() => handleRecenter(targetRef)}
         title="Pusatkan ke Pin"
         aria-label="Pusatkan ke Pin"
-        className="w-8 h-8 flex items-center justify-center bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-sm text-indigo-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition"
+        className="w-8 h-8 flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white dark:hover:text-white hover:border-indigo-600 transition"
       >
         <LocateFixed className="w-4 h-4" />
       </button>
@@ -345,26 +345,26 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
             aria-label="Peta Interaktif Layar Penuh"
           >
             <div
-              className="fixed inset-4 z-[9999] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+              className="fixed inset-4 z-[9999] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="px-4 sm:px-5 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900 truncate">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                         Peta Interaktif Layar Penuh
                       </h3>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold truncate max-w-[280px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-500/30 text-[11px] font-semibold truncate max-w-[280px]">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                         <span className="truncate">{displayLabel}</span>
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                       Lat: {safeLat.toFixed(6)}° &bull; Long: {safeLng.toFixed(6)}°
                     </p>
                   </div>
@@ -375,9 +375,9 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-semibold transition shadow-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-indigo-600" />
+                    <ExternalLink className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Buka di Google Maps</span>
                   </a>
                   <button
@@ -392,7 +392,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
               </div>
 
               {/* Fullscreen Interactive Map */}
-              <div className="relative flex-1 min-h-0 bg-slate-100">
+              <div className="relative flex-1 min-h-0 bg-slate-100 dark:bg-slate-950">
                 <MapContainer
                   center={[safeLat, safeLng]}
                   zoom={sharedZoomRef.current}
@@ -450,14 +450,14 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
 
                 {/* Bottom-Left Live Coordinate & Status Badges */}
                 <div className="absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-2 pointer-events-none">
-                  <span className="text-[11px] font-mono font-semibold text-slate-800 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl shadow-sm border border-slate-200">
+                  <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                     Lat: {safeLat.toFixed(6)}°
                   </span>
-                  <span className="text-[11px] font-mono font-semibold text-slate-800 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl shadow-sm border border-slate-200">
+                  <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                     Long: {safeLng.toFixed(6)}°
                   </span>
                   {useFallback && (
-                    <span className="text-[11px] font-semibold text-amber-700 bg-amber-50/95 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-200">
+                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/95 dark:bg-amber-950/90 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-500/40">
                       Mode Cadangan (CartoDB)
                     </span>
                   )}
@@ -478,7 +478,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
 
   return (
     <div className="space-y-2">
-      <div className="relative rounded-2xl overflow-hidden border border-[#ECEEF2] bg-slate-100 shadow-inner h-72 sm:h-80">
+      <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 shadow-inner h-72 sm:h-80">
         <MapContainer
           center={[safeLat, safeLng]}
           zoom={14}
@@ -532,9 +532,9 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
             type="button"
             onClick={handleOpenFullscreen}
             title="Perbesar Peta ke Layar Penuh"
-            className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-700 dark:hover:text-indigo-300 hover:border-indigo-200 dark:hover:border-indigo-500/40 transition whitespace-nowrap"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-indigo-600" />
+            <Maximize2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Perbesar Peta</span>
           </button>
         </div>
@@ -556,14 +556,14 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
 
         {/* Bottom-Left Coordinate & Fallback Badges */}
         <div className="absolute bottom-2.5 left-3 z-[400] flex flex-wrap items-center gap-1.5 pointer-events-none max-w-[calc(100%-190px)]">
-          <span className="text-[10px] font-mono font-medium text-slate-800 bg-white/95 backdrop-blur px-2.5 py-1 rounded-lg shadow-xs border border-slate-200">
+          <span className="text-[10px] font-mono font-medium text-slate-800 dark:text-slate-100 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-2.5 py-1 rounded-lg shadow-xs border border-slate-200 dark:border-slate-700">
             Lat: {safeLat.toFixed(6)}°
           </span>
-          <span className="text-[10px] font-mono font-medium text-slate-800 bg-white/95 backdrop-blur px-2.5 py-1 rounded-lg shadow-xs border border-slate-200">
+          <span className="text-[10px] font-mono font-medium text-slate-800 dark:text-slate-100 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-2.5 py-1 rounded-lg shadow-xs border border-slate-200 dark:border-slate-700">
             Long: {safeLng.toFixed(6)}°
           </span>
           {useFallback && (
-            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50/95 backdrop-blur px-2.5 py-1 rounded-lg border border-amber-200">
+            <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/95 dark:bg-amber-950/90 backdrop-blur px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-500/40">
               Mode Cadangan (CartoDB)
             </span>
           )}
@@ -575,19 +575,19 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
             href={googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur hover:bg-indigo-50 text-slate-800 hover:text-indigo-700 text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 hover:border-indigo-300 transition whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-indigo-300 text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition whitespace-nowrap"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <ExternalLink className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>Buka di Google Maps</span>
           </a>
         </div>
       </div>
 
       {/* Footer Info Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 px-1">
         <div className="flex items-center gap-2 min-w-0">
           <svg
-            className="w-4 h-4 text-indigo-600 shrink-0"
+            className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -603,7 +603,7 @@ export const LeafletMapPicker: React.FC<LeafletMapPickerProps> = ({
             Klik titik mana saja pada peta atau geser pin marker untuk memperbarui koordinat secara interaktif
           </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 bg-slate-100/90 px-2.5 py-0.5 rounded-lg border border-slate-200/80 max-w-full truncate">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700 max-w-full truncate">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
           <span className="truncate">{displayLabel}</span>
         </span>

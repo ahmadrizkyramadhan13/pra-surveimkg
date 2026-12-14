@@ -12,8 +12,11 @@ import {
   Search,
   ExternalLink,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
 import { useSidebar } from '../context/SidebarContext';
+import BmkgLogo from './BmkgLogo';
+import ThemeToggle from './ThemeToggle';
 
 interface NavbarCantoProps {
   searchQuery?: string;
@@ -27,20 +30,34 @@ function getPageMeta(
   if (pathname === '/portal/admin' || pathname === '/portal/admin/') {
     return { title: 'Dashboard Admin', breadcrumb: 'Kendali & Verifikasi Admin / Beranda' };
   }
-  if (pathname === '/portal/user' || pathname === '/portal/user/' || pathname === '/' || pathname === '/dashboard') {
+  if (
+    pathname === '/portal/user' ||
+    pathname === '/portal/user/' ||
+    pathname === '/' ||
+    pathname === '/dashboard'
+  ) {
     return { title: 'Dashboard Survei', breadcrumb: 'Operasional Survei / Beranda' };
   }
   if (pathname.includes('/step1')) {
     return { title: 'Pengajuan Survei — Langkah 1', breadcrumb: 'Operasional Survei / Lokasi & Tim' };
   }
   if (pathname.includes('/step2')) {
-    return { title: 'Pengajuan Survei — Langkah 2', breadcrumb: 'Operasional Survei / Unggah Surat Izin' };
+    return {
+      title: 'Pengajuan Survei — Langkah 2',
+      breadcrumb: 'Operasional Survei / Unggah Surat Izin',
+    };
   }
   if (pathname.includes('/step3')) {
-    return { title: 'Pengajuan Survei — Langkah 3', breadcrumb: 'Operasional Survei / Uji Kesiapan Alat' };
+    return {
+      title: 'Pengajuan Survei — Langkah 3',
+      breadcrumb: 'Operasional Survei / Uji Kesiapan Alat',
+    };
   }
   if (pathname.includes('/step4')) {
-    return { title: 'Pengajuan Survei — Langkah 4', breadcrumb: 'Operasional Survei / Tinjau & Ajukan' };
+    return {
+      title: 'Pengajuan Survei — Langkah 4',
+      breadcrumb: 'Operasional Survei / Tinjau & Ajukan',
+    };
   }
   if (pathname.includes('/revision')) {
     return { title: 'Revisi Pengajuan Survei', breadcrumb: 'Operasional Survei / Perbaikan Tiket' };
@@ -83,7 +100,8 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
   searchQuery = '',
   onSearchChange,
 }) => {
-  const { base, isAdminPortal, user } = usePortal();
+  const { portal, base, loginPath, isAdminPortal, user } = usePortal();
+  const { logoutPortal } = useAuth();
   const { isSidebarOpen, toggleSidebar } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
@@ -101,8 +119,9 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
     }
   };
 
-  const handleExitPortal = () => {
-    navigate('/');
+  const handleLogout = () => {
+    logoutPortal(portal);
+    navigate(loginPath, { replace: true });
   };
 
   const initials = user.name
@@ -184,14 +203,14 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
         },
       ];
 
-  const displayShortName = isAdminPortal ? 'Ahmad' : user.name;
+  const displayShortName = user.name;
 
   return (
     <>
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] lg:hidden print:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/50 dark:bg-black/65 backdrop-blur-[1px] lg:hidden print:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -199,35 +218,22 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
 
       {/* A. Left Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#ECEEF2] flex flex-col justify-between transition-all duration-300 ease-in-out print:hidden no-print ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-all duration-300 ease-in-out print:hidden no-print ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isSidebarOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}
         data-purpose="left-sidebar-canto"
       >
         {/* Top Brand + Navigation Groups */}
         <div className="flex flex-col flex-1 overflow-y-auto">
-          {/* Header Sidebar */}
-          <div className="h-16 px-5 border-b border-[#ECEEF2] flex items-center justify-between shrink-0">
-            <Link to={base} className="flex items-center gap-2.5 group min-w-0">
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0 ${
-                  isAdminPortal ? 'bg-slate-900' : 'bg-[#4F46E5]'
-                }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                  />
-                </svg>
-              </div>
+          {/* Header Sidebar with Official BMKG Logo */}
+          <div className="h-16 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+            <Link to={base} className="flex items-center gap-3 group min-w-0">
+              <BmkgLogo className="w-9 h-9" alt="Logo BMKG" />
               <div className="min-w-0">
-                <span className="font-bold text-slate-900 text-sm tracking-tight leading-none block truncate">
+                <span className="font-bold text-slate-900 dark:text-slate-100 text-sm tracking-tight leading-none block truncate">
                   BMKG SURVEI
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium block mt-0.5 truncate">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5 truncate">
                   {isAdminPortal ? 'Portal Administrator v2.0' : 'Portal Petugas Survei v2.0'}
                 </span>
               </div>
@@ -238,7 +244,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           <nav className="p-4 space-y-6 flex-1" aria-label="Navigasi Utama">
             {/* Grup Menu Utama sesuai Portal Aktif */}
             <div>
-              <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {isAdminPortal ? 'Kendali & Verifikasi Admin' : 'Operasional Survei'}
               </p>
               <ul className="space-y-1">
@@ -251,18 +257,18 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-colors ${
                           item.active
                             ? isAdminPortal
-                              ? 'bg-slate-900 text-white font-semibold shadow-xs'
-                              : 'bg-[#EEF0FF] text-[#4F46E5] font-semibold'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
+                              ? 'bg-slate-900 dark:bg-indigo-500/20 text-white dark:text-indigo-200 border border-transparent dark:border-indigo-500/30 font-semibold shadow-xs'
+                              : 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold'
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100 font-medium'
                         }`}
                       >
                         <Icon
                           className={`w-4 h-4 shrink-0 ${
                             item.active
                               ? isAdminPortal
-                                ? 'text-emerald-400'
-                                : 'text-[#4F46E5]'
-                              : 'text-slate-400'
+                                ? 'text-emerald-400 dark:text-indigo-300'
+                                : 'text-indigo-600 dark:text-indigo-400'
+                              : 'text-slate-400 dark:text-slate-500'
                           }`}
                         />
                         <span className="truncate">{item.label}</span>
@@ -275,7 +281,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
 
             {/* Grup Menu 2: Sistem Terkait */}
             <div>
-              <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Sistem Terkait
               </p>
               <ul className="space-y-1">
@@ -284,10 +290,10 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                     href={pascaSurveiUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/70 transition-colors"
+                    className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 border border-emerald-200/70 dark:border-emerald-500/25 transition-colors"
                   >
                     <span className="flex items-center gap-3 min-w-0">
-                      <ExternalLink className="w-4 h-4 shrink-0 text-emerald-600" />
+                      <ExternalLink className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span className="whitespace-nowrap font-semibold">Sistem Pasca-Survei</span>
                     </span>
                   </a>
@@ -298,21 +304,21 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
         </div>
 
         {/* Footer Sidebar: Module Switcher & User Profile Card */}
-        <div className="p-4 border-t border-[#ECEEF2] space-y-3 bg-white shrink-0">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-white dark:bg-slate-900 shrink-0">
           {/* Module Switcher */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-[#ECEEF2] text-[11px] font-semibold">
+          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold">
             <Link
               to={base}
-              className="px-2 py-1.5 rounded-lg bg-white text-[#4F46E5] shadow-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />
               <span className="whitespace-nowrap">Pra-Survei</span>
             </Link>
             <a
               href={pascaSurveiUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-2 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/70 transition flex items-center justify-center gap-1 whitespace-nowrap"
+              className="px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/70 dark:hover:bg-slate-700/60 transition flex items-center justify-center gap-1 whitespace-nowrap"
               title="Buka Website Pasca-Survei / Arsip Laporan"
             >
               <span className="whitespace-nowrap">Pasca-Survei</span>
@@ -321,20 +327,20 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           </div>
 
           {/* User Profile Card */}
-          <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-[#ECEEF2]">
+          <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border ${
                   isAdminPortal
-                    ? 'bg-slate-900 border-slate-700 text-emerald-400'
-                    : 'bg-[#EEF0FF] border-indigo-200 text-[#4F46E5]'
+                    ? 'bg-slate-900 dark:bg-indigo-500/20 border-slate-700 dark:border-indigo-500/30 text-emerald-400 dark:text-indigo-300'
+                    : 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300'
                 }`}
               >
                 {initials}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-bold text-slate-800 leading-tight truncate">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate">
                     {displayShortName}
                   </p>
                 </div>
@@ -342,13 +348,13 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                   <span
                     className={`px-1.5 py-0.2 text-[9px] font-bold rounded border ${
                       isAdminPortal
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-[#EEF0FF] text-[#4F46E5] border-indigo-200'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                        : 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30'
                     }`}
                   >
                     {user.role}
                   </span>
-                  <p className="text-[10px] text-slate-400 font-mono leading-none truncate">
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono leading-none truncate">
                     {user.nip}
                   </p>
                 </div>
@@ -356,10 +362,10 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
             </div>
             <button
               type="button"
-              onClick={handleExitPortal}
-              title="Ganti Portal / Keluar ke Gerbang Masuk"
-              aria-label="Ganti Portal / Keluar"
-              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0"
+              onClick={handleLogout}
+              title="Keluar dari Sesi"
+              aria-label="Keluar dari Sesi"
+              className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg transition shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -369,7 +375,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
 
       {/* B. Slim Top Utility Header */}
       <header
-        className="sticky top-0 z-30 bg-[#F4F5F7]/80 backdrop-blur border-b border-[#ECEEF2] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 print:hidden no-print"
+        className="sticky top-0 z-30 bg-slate-50/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3 print:hidden no-print transition-colors"
         data-purpose="slim-top-header-canto"
       >
         {/* Left: Hamburger Pill Toggle + Active Page Title / Breadcrumb */}
@@ -377,7 +383,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           <button
             type="button"
             onClick={handleToggleSidebar}
-            className="rounded-full border border-[#ECEEF2] bg-white hover:bg-slate-50 px-3 py-1.5 shadow-sm flex items-center justify-center transition text-slate-600 hover:text-slate-900 shrink-0"
+            className="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 py-1.5 shadow-sm flex items-center justify-center transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 shrink-0"
             title={isSidebarOpen ? 'Sembunyikan Sidebar' : 'Tampilkan Sidebar'}
             aria-label="Toggle sidebar navigasi"
             data-purpose="sidebar-toggle-pill"
@@ -386,20 +392,20 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           </button>
 
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-slate-900 leading-tight truncate">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
               {pageMeta.title}
             </h2>
-            <p className="text-[11px] text-slate-500 leading-tight truncate hidden sm:block">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate hidden sm:block">
               {pageMeta.breadcrumb}
             </p>
           </div>
         </div>
 
-        {/* Right: Search, Active Portal Identity Badge, Switch Portal Button & Online Sync */}
+        {/* Right: Search, Theme Toggle, Active Portal Identity Badge, Logout & Online Sync */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {onSearchChange && (
             <div className="relative hidden xl:block w-52">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
                 <Search className="w-3.5 h-3.5" />
               </span>
               <input
@@ -407,53 +413,56 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Cari kode tiket, stasiun..."
-                className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#ECEEF2] rounded-full text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] transition"
+                className="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-full text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
               />
             </div>
           )}
+
+          {/* Theme Switcher */}
+          <ThemeToggle />
 
           {/* Active Portal Identity Badge */}
           <div
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-semibold ${
               isAdminPortal
-                ? 'bg-slate-900 border-slate-800 text-white shadow-xs'
-                : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                ? 'bg-slate-900 dark:bg-slate-800 border-slate-800 dark:border-slate-700 text-white dark:text-slate-100 shadow-xs'
+                : 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200'
             }`}
             data-purpose="active-portal-badge"
           >
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                isAdminPortal ? 'bg-emerald-400' : 'bg-indigo-600'
+                isAdminPortal ? 'bg-emerald-400' : 'bg-indigo-600 dark:bg-indigo-400'
               }`}
             />
             <span className="font-bold whitespace-nowrap">
               {isAdminPortal ? 'Portal Administrator' : 'Portal Petugas Survei'}
             </span>
             <span
-              className={`hidden md:inline whitespace-nowrap pl-2 border-l ${
+              className={`hidden md:inline whitespace-nowrap pl-2 border-l truncate max-w-[160px] ${
                 isAdminPortal
                   ? 'border-slate-700 text-slate-300 font-medium'
-                  : 'border-indigo-200 text-indigo-600 font-medium'
+                  : 'border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300 font-medium'
               }`}
             >
               {displayShortName}
             </span>
           </div>
 
-          {/* Ganti Portal / Keluar Button */}
+          {/* Logout Button */}
           <button
             type="button"
-            onClick={handleExitPortal}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-[#ECEEF2] hover:border-rose-200 text-[11px] font-semibold shadow-xs transition whitespace-nowrap"
-            title="Kembali ke Gerbang Pemilihan Portal"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-500/15 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-500/30 text-[11px] font-semibold shadow-xs transition whitespace-nowrap"
+            title="Keluar dari Sesi"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">Ganti Portal / Keluar</span>
+            <span className="hidden sm:inline">Keluar</span>
           </button>
 
           {/* Online Sync Badge */}
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
             <span>Online Sync</span>
           </div>
         </div>

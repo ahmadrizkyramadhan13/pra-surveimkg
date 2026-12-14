@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { SurveyStatus, SURVEY_STATUS_LABELS } from '../types/domain';
 
 interface StatusBadgeProps {
@@ -14,43 +14,51 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = fals
     { wrapper: string; dot: string; text: string }
   > = {
     DRAFT: {
-      wrapper: 'bg-slate-100 text-slate-700 border-slate-200',
-      dot: 'bg-slate-500',
+      wrapper:
+        'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+      dot: 'bg-slate-500 dark:bg-slate-400',
       text: compact ? 'DRAFT' : label,
     },
     POSTPONED: {
-      wrapper: 'bg-amber-50 text-amber-700 border-amber-200',
-      dot: 'bg-amber-500',
+      wrapper:
+        'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+      dot: 'bg-amber-500 dark:bg-amber-400',
       text: compact ? 'POSTPONED' : label,
     },
     WAITING_ADMIN_VERIFY: {
-      wrapper: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-      dot: 'bg-indigo-600',
+      wrapper:
+        'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-500/30',
+      dot: 'bg-indigo-600 dark:bg-indigo-400',
       text: compact ? 'WAITING_ADMIN_VERIFY' : label,
     },
     REVISION_REQUIRED: {
-      wrapper: 'bg-rose-50 text-rose-600 border-rose-200',
-      dot: 'bg-rose-500',
+      wrapper:
+        'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-500/30',
+      dot: 'bg-rose-500 dark:bg-rose-400',
       text: compact ? 'NEEDS_REVISION' : label,
     },
     NEEDS_REVISION: {
-      wrapper: 'bg-rose-50 text-rose-600 border-rose-200',
-      dot: 'bg-rose-500',
+      wrapper:
+        'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-500/30',
+      dot: 'bg-rose-500 dark:bg-rose-400',
       text: compact ? 'NEEDS_REVISION' : label,
     },
     ON_SURVEY: {
-      wrapper: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-      dot: 'bg-emerald-500',
+      wrapper:
+        'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30',
+      dot: 'bg-emerald-500 dark:bg-emerald-400',
       text: compact ? 'ON_SURVEY' : label,
     },
     RETURN_CHECKED: {
-      wrapper: 'bg-blue-50 text-blue-700 border-blue-200',
-      dot: 'bg-blue-600',
+      wrapper:
+        'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30',
+      dot: 'bg-blue-600 dark:bg-blue-400',
       text: compact ? 'RETURN_CHECKED' : label,
     },
     COMPLETED: {
-      wrapper: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-      dot: 'bg-emerald-600',
+      wrapper:
+        'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/35',
+      dot: 'bg-emerald-600 dark:bg-emerald-400',
       text: compact ? 'COMPLETED' : label,
     },
   };

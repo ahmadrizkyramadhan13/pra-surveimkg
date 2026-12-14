@@ -317,7 +317,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
   return (
     <div
-      className={`bg-[#F4F5F7] text-[#1E293B] antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
         isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
       } print:pl-0`}
     >
@@ -325,31 +325,36 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
       <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto space-y-8">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs text-[#64748B]">
-          <Link className="hover:text-[#4F46E5] transition-colors" to="/">
+        <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <Link
+            className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            to="/"
+          >
             Beranda Survei
           </Link>
           <span>/</span>
-          <span className="font-mono font-medium text-[#1E293B]">{activeSurveyCode}</span>
+          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+            {activeSurveyCode}
+          </span>
           <span>/</span>
-          <span className="text-[#4F46E5] font-semibold">
+          <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
             Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master
           </span>
         </nav>
 
         {/* Page Title & Ticket Header */}
-        <div className="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-3">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EEF2FF] text-[#4F46E5] whitespace-nowrap">
+                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 whitespace-nowrap">
                   Rekonsiliasi &amp; Katalog
                 </span>
-                <h1 className="text-xl font-bold text-[#1E293B] tracking-tight">
+                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                   Konfirmasi Pengembalian Alat &amp; Manajemen Katalog Master
                 </h1>
               </div>
-              <p className="text-xs text-[#64748B] max-w-4xl leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-4xl leading-relaxed">
                 Verifikasi laporan kondisi fisik peralatan yang tiba kembali di kantor, pembaruan
                 otomatis kuota stok gudang, dan pengelolaan katalog instrumen lapangan.
               </p>
@@ -360,33 +365,33 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
           </div>
 
           {survey && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-[#ECEEF2]">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
                 <div>
-                  <div className="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
                     Kode Tiket Survei
                   </div>
-                  <div className="font-mono text-xs font-bold text-[#1E293B]">
+                  <div className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                     {survey.surveyCode}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
                 <div className="truncate">
-                  <div className="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
                     Nama Kegiatan
                   </div>
-                  <div className="text-xs font-semibold text-[#1E293B] truncate">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                     {survey.title}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F4F5F7] border border-[#ECEEF2]">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
                 <div>
-                  <div className="text-[10px] text-[#64748B] uppercase tracking-wider font-semibold">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
                     Fase Dokumen
                   </div>
-                  <div className="text-xs font-bold text-emerald-700">
+                  <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                     Rekonsiliasi Pasca-Survei ({survey.status})
                   </div>
                 </div>
@@ -396,7 +401,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
         </div>
 
         {!isAdmin && (
-          <div className="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-indigo-900 text-xs font-medium flex items-center gap-3">
+          <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-900 dark:text-indigo-200 text-xs font-medium flex items-center gap-3">
             <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
               i
             </span>
@@ -408,165 +413,169 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
         )}
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
             {successMsg}
           </div>
         )}
 
         {/* PANEL ATAS (BAGIAN 1): Konfirmasi Ceklis Pengembalian Fisik */}
         {survey && (
-          <section className="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#ECEEF2]">
+          <section className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5] font-bold">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">
                   1
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1E293B]">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Bagian 1: Verifikasi Laporan Pengembalian Alat &amp; Penutupan Siklus Survei
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Admin tidak perlu menguji ulang alat; cukup verifikasi laporan pengembalian dari
                     petugas lapangan (khususnya status aset ber-BMN: BAIK / RUSAK / HILANG) lalu
                     konfirmasi selesai.
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F5F7] border border-[#ECEEF2] text-xs font-mono font-medium text-[#64748B]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium text-slate-500 dark:text-slate-300 shrink-0">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 Tahap: Audit Fisik Lapangan
               </span>
             </div>
 
             {/* Header Card: Info Penyerahan & Realisasi Jadwal */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#F4F5F7] p-4 rounded-xl border border-[#ECEEF2]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80">
               <div className="space-y-1">
-                <div className="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
                   Diserahkan Oleh
                 </div>
-                <div className="text-xs font-bold text-[#1E293B]">{survey.leaderName}</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {survey.leaderName}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Ketua Tim Survei (NIP: {survey.leaderNip})
                 </div>
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
                   Waktu Tiba di Kantor
                 </div>
-                <div className="text-xs font-bold text-[#1E293B]">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                   {survey.returnedAt
                     ? new Date(survey.returnedAt).toLocaleString('id-ID')
                     : 'Belum diisi (Menunggu Ceklis User)'}
                 </div>
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
                   Rencana Awal:{' '}
                   {new Date(survey.plannedReturn).toLocaleDateString('id-ID')}
                 </div>
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
                   Catatan Jadwal Realisasi Tim
                 </div>
-                <p className="text-xs text-[#1E293B] leading-relaxed bg-white p-2 rounded-lg border border-[#ECEEF2]">
+                <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
                   {survey.scheduleNotes || 'Tidak ada catatan perubahan jadwal.'}
                 </p>
               </div>
             </div>
 
             {/* Pratinjau Dampak Pembaruan Inventaris */}
-            <div className="bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-indigo-50/70 p-4 rounded-xl border border-[#C7D2FE] space-y-3">
+            <div className="bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-indigo-50/70 dark:from-indigo-500/10 dark:via-slate-800/60 dark:to-indigo-500/10 p-4 rounded-xl border border-indigo-200 dark:border-indigo-500/30 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[#4F46E5] font-bold text-xs">
+                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-300 font-bold text-xs">
                   <span>Pratinjau Dampak Pembaruan Inventaris</span>
                 </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-[#4F46E5] border border-[#C7D2FE] whitespace-nowrap">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 whitespace-nowrap">
                   Otomatis Saat Konfirmasi
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-                <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
+                <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-emerald-700">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       Alat Utama BAIK ({goodMainItems.length})
                     </span>
-                    <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">
+                    <span className="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">
                       {goodMainItems.length} Unit
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#1E293B]">
+                  <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
                     {goodMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || '—'}
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     Pulih ke{' '}
-                    <code className="text-emerald-700 font-semibold font-mono">
+                    <code className="text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
                       BAIK / TERSEDIA
                     </code>
                     .
                   </p>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
+                <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-rose-700">
+                    <span className="font-bold text-rose-700 dark:text-rose-400">
                       Alat Utama RUSAK ({damagedMainItems.length})
                     </span>
-                    <span className="text-[10px] font-mono bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">
+                    <span className="text-[10px] font-mono bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1.5 py-0.5 rounded font-bold">
                       {damagedMainItems.length} Unit
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#1E293B]">
+                  <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
                     {damagedMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || 'Tidak ada'}
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     Dikunci ke{' '}
-                    <code className="text-rose-700 font-semibold font-mono">
+                    <code className="text-rose-700 dark:text-rose-400 font-semibold font-mono">
                       RUSAK / DALAM_PERBAIKAN
                     </code>
                     .
                   </p>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
+                <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
                       Alat Utama HILANG ({lostMainItems.length})
                     </span>
-                    <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bold">
+                    <span className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-1.5 py-0.5 rounded font-bold">
                       {lostMainItems.length} Unit
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#1E293B]">
+                  <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
                     {lostMainItems.map((m) => m.mainUnit.equipmentCode).join(', ') || 'Tidak ada'}
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     Dikunci ke{' '}
-                    <code className="text-slate-800 font-semibold font-mono">
+                    <code className="text-slate-800 dark:text-slate-200 font-semibold font-mono">
                       HILANG / HILANG
                     </code>{' '}
                     (tidak bisa dipinjam).
                   </p>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-[#ECEEF2] space-y-1.5">
+                <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#4F46E5]">Rekonsiliasi Paket Set</span>
-                    <span className="text-[10px] font-mono bg-[#EEF2FF] text-[#4F46E5] px-1.5 py-0.5 rounded font-bold">
+                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      Rekonsiliasi Paket Set
+                    </span>
+                    <span className="text-[10px] font-mono bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 px-1.5 py-0.5 rounded font-bold">
                       {supportSurveyItems.length} Paket
                     </span>
                   </div>
-                  <ul className="text-[11px] text-[#64748B] space-y-0.5 leading-snug">
+                  <ul className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 leading-snug">
                     {supportSurveyItems.map((s) => {
                       const good = s.qtyReturnedGood ?? s.qtyBrought;
                       const lost = s.qtyDamagedOrLost ?? 0;
                       return (
                         <li key={s.id}>
-                          • <strong>{s.supportCatalog.name}:</strong> +{good} Set
+                          • <strong className="text-slate-700 dark:text-slate-200">{s.supportCatalog.name}:</strong> +{good} Set
                           {lost > 0 ? `, stok -${lost} Set` : ''}
                         </li>
                       );
@@ -579,17 +588,17 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             {/* Tabel Verifikasi Fisik Admin */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Tabel Verifikasi Fisik Admin
                 </h3>
-                <span className="text-[11px] text-[#94A3B8]">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   {mainSurveyItems.length + supportSurveyItems.length} Komponen Terdata dalam Tiket{' '}
                   {survey.surveyCode}
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="py-3 px-4">Item, Kode &amp; Nomor BMN</th>
                       <th className="py-3 px-4">Laporan Kondisi Lapangan</th>
@@ -597,7 +606,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       <th className="py-3 px-4">Dampak Katalog Master</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2] bg-white font-normal">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 font-normal">
                     {mainSurveyItems.map((m) => {
                       const isDamaged = m.returnCondition === 'RUSAK';
                       const isLost = m.returnCondition === 'HILANG';
@@ -607,84 +616,86 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                           key={m.id}
                           className={
                             isIssue
-                              ? 'hover:bg-rose-50/30 transition-colors bg-rose-50/15'
-                              : 'hover:bg-[#F4F5F7]/60 transition-colors'
+                              ? 'hover:bg-rose-50/30 dark:hover:bg-rose-500/15 transition-colors bg-rose-50/15 dark:bg-rose-500/10'
+                              : 'hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors'
                           }
                         >
                           <td className="py-3 px-4">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 className={`font-mono font-bold ${
-                                  isIssue ? 'text-rose-600' : 'text-[#4F46E5]'
+                                  isIssue
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-indigo-600 dark:text-indigo-400'
                                 }`}
                               >
                                 {m.mainUnit.equipmentCode}
                               </span>
                               {m.mainUnit.bmnNumber && (
-                                <span className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 font-mono text-[10px] font-bold text-indigo-800">
+                                <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 font-mono text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
                                   BMN: {m.mainUnit.bmnNumber}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#1E293B] mt-0.5">
+                            <div className="text-[11px] text-slate-800 dark:text-slate-200 mt-0.5">
                               {m.mainUnit.name}
                             </div>
                           </td>
                           <td className="py-3 px-4">
                             {isLost ? (
                               <>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-white">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 dark:bg-slate-700 text-white">
                                   HILANG
                                 </span>
                                 {m.returnNotes && (
-                                  <div className="text-[10px] text-rose-700 mt-0.5">
+                                  <div className="text-[10px] text-rose-700 dark:text-rose-300 mt-0.5">
                                     &ldquo;{m.returnNotes}&rdquo;
                                   </div>
                                 )}
                               </>
                             ) : isDamaged ? (
                               <>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300">
                                   RUSAK
                                 </span>
                                 {m.returnNotes && (
-                                  <div className="text-[10px] text-rose-700 mt-0.5">
+                                  <div className="text-[10px] text-rose-700 dark:text-rose-300 mt-0.5">
                                     &ldquo;{m.returnNotes}&rdquo;
                                   </div>
                                 )}
                               </>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                                 BAIK
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4">
                             {isLost ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
                                 Dilaporkan Hilang (Dikunci)
                               </span>
                             ) : isDamaged ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                                 Dilaporkan Rusak (Dikunci)
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                                 ✓ Sesuai Laporan: Baik
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4">
                             {isLost ? (
-                              <span className="font-mono text-[11px] text-slate-800 font-semibold">
+                              <span className="font-mono text-[11px] text-slate-800 dark:text-slate-200 font-semibold">
                                 Dikunci ke HILANG (Tidak dapat dipinjam)
                               </span>
                             ) : isDamaged ? (
-                              <span className="font-mono text-[11px] text-rose-700 font-semibold">
+                              <span className="font-mono text-[11px] text-rose-700 dark:text-rose-400 font-semibold">
                                 Dikunci ke DALAM_PERBAIKAN (Tidak dapat dipinjam)
                               </span>
                             ) : (
-                              <span className="font-mono text-[11px] text-emerald-700 font-semibold">
+                              <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
                                 Pulih ke TERSEDIA
                               </span>
                             )}
@@ -697,30 +708,35 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       const good = s.qtyReturnedGood ?? s.qtyBrought;
                       const lost = s.qtyDamagedOrLost ?? 0;
                       return (
-                        <tr key={s.id} className="hover:bg-[#F4F5F7]/60 transition-colors">
+                        <tr
+                          key={s.id}
+                          className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors"
+                        >
                           <td className="py-3 px-4">
-                            <div className="font-semibold text-[#1E293B]">
+                            <div className="font-semibold text-slate-900 dark:text-slate-100">
                               {s.supportCatalog.name}
                             </div>
-                            <div className="text-[11px] text-[#64748B]">
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
                               Dibawa: {s.qtyBrought} {s.supportCatalog.unit}
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="text-[11px] font-semibold text-[#1E293B]">
+                            <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100">
                               {good} Baik, {lost} Rusak/Hilang
                             </div>
                             {s.returnNotes && (
-                              <div className="text-[10px] text-[#64748B]">({s.returnNotes})</div>
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                ({s.returnNotes})
+                              </div>
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
                               ✓ Sesuai Hitungan Fisik ({good} + {lost} = {s.qtyBrought})
                             </span>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="font-mono text-[11px] text-[#1E293B]">
+                            <span className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
                               availableQty +{good}
                               {lost > 0 ? `, totalStock -${lost}` : ''}
                             </span>
@@ -735,7 +751,10 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
             {/* Input Catatan Admin */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#1E293B]" htmlFor="returnAdminNotes">
+              <label
+                className="block text-xs font-bold text-slate-900 dark:text-slate-100"
+                htmlFor="returnAdminNotes"
+              >
                 Catatan Pemeriksaan Admin
               </label>
               <textarea
@@ -743,9 +762,9 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 rows={3}
                 value={returnAdminNotes}
                 onChange={(e) => setReturnAdminNotes(e.target.value)}
-                className="w-full text-xs bg-[#F4F5F7] border border-[#ECEEF2] rounded-xl p-3 text-[#1E293B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 focus:border-[#4F46E5] transition-all leading-relaxed"
+                className="w-full text-xs bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all leading-relaxed"
               />
-              <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+              <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
                   Catatan ini disimpan permanen pada berkas audit logistik {survey.surveyCode}.
                 </span>
@@ -754,13 +773,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             </div>
 
             {/* Dua Tombol Keputusan Admin + Tautan Pasca-Survei */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-[#ECEEF2]">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
               {(survey.status === 'RETURN_CHECKED' || survey.status === 'COMPLETED') && (
                 <a
                   href={`http://localhost:3002?surveyCode=${encodeURIComponent(survey.surveyCode)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-semibold text-xs transition-colors"
                 >
                   <span>Buka Arsip / Laporan Pasca-Survei →</span>
                 </a>
@@ -770,7 +789,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 type="button"
                 disabled={submitting || !isAdmin || survey.status === 'COMPLETED'}
                 onClick={handleReturnCorrection}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold text-xs transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 font-semibold text-xs transition-colors disabled:opacity-50"
               >
                 <span>Kembalikan ke Tim untuk Koreksi</span>
               </button>
@@ -782,7 +801,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white font-semibold text-xs transition-all shadow-xs ${
                   survey.status === 'COMPLETED'
                     ? 'bg-emerald-600 cursor-not-allowed'
-                    : 'bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50'
+                    : 'bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50'
                 }`}
               >
                 <span>
@@ -800,18 +819,18 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
         {/* PANEL BAWAH (BAGIAN 2): Admin Catalog Master Control */}
         <section
           id="panel-master-katalog"
-          className="bg-white p-6 rounded-2xl border border-[#ECEEF2] shadow-xs space-y-6"
+          className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#ECEEF2]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5] font-bold">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">
                 2
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#1E293B]">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Bagian 2: Katalog Master Peralatan &amp; Kontrol Stok Gudang
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Pembaruan data inventaris pusat, unggah foto alat, nomor BMN opsional, dan pemeliharaan kuota stok
                 </p>
               </div>
@@ -823,7 +842,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                   onClick={
                     activeCatalogTab === 'utama' ? openCreateMainModal : openCreateSupportModal
                   }
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap"
                 >
                   <span>
                     {activeCatalogTab === 'utama'
@@ -836,14 +855,14 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
           </div>
 
           {/* Navigation Tabs for Catalog */}
-          <div className="flex items-center border-b border-[#ECEEF2] gap-2">
+          <div className="flex items-center border-b border-slate-200 dark:border-slate-800 gap-2 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveCatalogTab('utama')}
-              className={`px-4 py-2.5 text-xs border-b-2 flex items-center gap-2 transition ${
+              className={`px-4 py-2.5 text-xs border-b-2 flex items-center gap-2 transition whitespace-nowrap ${
                 activeCatalogTab === 'utama'
-                  ? 'font-bold border-[#4F46E5] text-[#4F46E5]'
-                  : 'font-semibold border-transparent text-[#64748B] hover:text-[#1E293B]'
+                  ? 'font-bold border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400'
+                  : 'font-semibold border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <span>
@@ -853,10 +872,10 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveCatalogTab('pendukung')}
-              className={`px-4 py-2.5 text-xs border-b-2 flex items-center gap-2 transition ${
+              className={`px-4 py-2.5 text-xs border-b-2 flex items-center gap-2 transition whitespace-nowrap ${
                 activeCatalogTab === 'pendukung'
-                  ? 'font-bold border-[#4F46E5] text-[#4F46E5]'
-                  : 'font-semibold border-transparent text-[#64748B] hover:text-[#1E293B]'
+                  ? 'font-bold border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400'
+                  : 'font-semibold border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <span>
@@ -868,15 +887,17 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
           {/* TAB 1: Alat Utama */}
           {activeCatalogTab === 'utama' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   Menampilkan {mainUnits.length} instrumen utama yang teregistrasi dalam sistem kalibrasi pusat.
                 </span>
-                <span className="font-semibold text-[#1E293B]">BMN bersifat Opsional (Nullable)</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  BMN bersifat Opsional (Nullable)
+                </span>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="py-3 px-4 w-16">Foto Alat</th>
                       <th className="py-3 px-4">Kode Unik Alat</th>
@@ -888,10 +909,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       <th className="py-3 px-4 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2] bg-white font-normal">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 font-normal">
                     {loading ? (
                       <tr>
-                        <td colSpan={8} className="py-6 text-center text-[#64748B]">
+                        <td
+                          colSpan={8}
+                          className="py-6 text-center text-slate-500 dark:text-slate-400"
+                        >
                           Memuat katalog...
                         </td>
                       </tr>
@@ -907,47 +931,53 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                             key={unit.id}
                             className={
                               isLocked
-                                ? 'hover:bg-rose-50/20 transition-colors bg-rose-50/10'
-                                : 'hover:bg-[#F4F5F7]/60 transition-colors'
+                                ? 'hover:bg-rose-50/20 dark:hover:bg-rose-500/15 transition-colors bg-rose-50/10 dark:bg-rose-500/5'
+                                : 'hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors'
                             }
                           >
                             <td className="py-3 px-4">
                               <img
                                 src={unit.photoUrl}
                                 alt={unit.name}
-                                className="w-12 h-12 rounded-lg object-cover border border-[#ECEEF2] bg-[#F4F5F7]"
+                                className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                               />
                             </td>
                             <td
                               className={`py-3 px-4 font-mono font-bold ${
-                                isLocked ? 'text-rose-600' : 'text-[#4F46E5]'
+                                isLocked
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-indigo-600 dark:text-indigo-400'
                               }`}
                             >
                               {unit.equipmentCode}
                             </td>
                             <td className="py-3 px-4">
-                              <div className="font-medium text-[#1E293B]">{unit.name}</div>
-                              <div className="text-[11px] text-[#64748B]">{unit.category}</div>
+                              <div className="font-medium text-slate-900 dark:text-slate-100">
+                                {unit.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {unit.category}
+                              </div>
                             </td>
                             <td className="py-3 px-4">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 mr-1">
                                 {unit.division}
                               </span>
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                 {unit.matra}
                               </span>
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-[#64748B]">
+                            <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                               {unit.bmnNumber || '—'}
                             </td>
                             <td className="py-3 px-4">
                               <span
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                                   unit.condition === 'BAIK'
-                                    ? 'bg-emerald-50 text-emerald-700'
+                                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                     : unit.condition === 'HILANG'
-                                    ? 'bg-slate-800 text-white font-bold'
-                                    : 'bg-rose-100 text-rose-800 font-bold'
+                                    ? 'bg-slate-800 dark:bg-slate-700 text-white font-bold'
+                                    : 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 font-bold'
                                 }`}
                               >
                                 {unit.condition}
@@ -957,12 +987,12 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                               <span
                                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                                   unit.availability === 'TERSEDIA'
-                                    ? 'bg-emerald-50 text-emerald-700'
+                                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                     : unit.availability === 'DIPINJAM'
-                                    ? 'bg-indigo-50 text-indigo-700'
+                                    ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
                                     : unit.availability === 'HILANG'
-                                    ? 'bg-slate-800 text-white'
-                                    : 'bg-rose-50 text-rose-700'
+                                    ? 'bg-slate-800 dark:bg-slate-700 text-white'
+                                    : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                                 }`}
                               >
                                 <span
@@ -991,7 +1021,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => openEditMainModal(unit)}
-                                  className="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors"
+                                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium transition-colors"
                                 >
                                   Edit
                                 </button>
@@ -1010,17 +1040,17 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
           {/* TAB 2: Alat Pendukung */}
           {activeCatalogTab === 'pendukung' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   Menampilkan {supportCatalogs.length} kategori toolkit dan peralatan pendukung kalibrasi lapangan.
                 </span>
-                <span className="text-[11px] text-[#4F46E5] font-semibold">
+                <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">
                   Tipe: Batch Inventory Pool (Tanpa Kode Unik per Barang)
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F4F5F7] text-[#64748B] font-semibold text-[11px] border-b border-[#ECEEF2]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="py-3 px-4 w-16">Foto</th>
                       <th className="py-3 px-4">Kategori Alat Pendukung</th>
@@ -1030,30 +1060,37 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       <th className="py-3 px-4 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF2] bg-white font-normal">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 font-normal">
                     {supportCatalogs.map((cat) => (
-                      <tr key={cat.id} className="hover:bg-[#F4F5F7]/60 transition-colors">
+                      <tr
+                        key={cat.id}
+                        className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors"
+                      >
                         <td className="py-3 px-4">
                           <img
                             src={cat.photoUrl}
                             alt={cat.name}
-                            className="w-12 h-12 rounded-lg object-cover border border-[#ECEEF2] bg-[#F4F5F7]"
+                            className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                           />
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-bold text-[#1E293B]">{cat.name}</div>
-                          <div className="text-[11px] text-[#64748B]">Perkakas &amp; Material Lapangan</div>
+                          <div className="font-bold text-slate-900 dark:text-slate-100">
+                            {cat.name}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Perkakas &amp; Material Lapangan
+                          </div>
                         </td>
-                        <td className="py-3 px-4 font-mono font-bold text-[#1E293B]">
+                        <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-slate-100">
                           {cat.totalStock} {cat.unit}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="inline-flex items-center gap-1 font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-1 font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded">
                             {cat.availableQty} {cat.unit}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-[#64748B]">
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                        <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
                             ✓ Siap Pakai ({cat.availableQty}/{cat.totalStock} {cat.unit})
                           </span>
                         </td>
@@ -1061,7 +1098,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditSupportModal(cat)}
-                            className="px-2.5 py-1 rounded-lg border border-[#ECEEF2] hover:bg-[#F4F5F7] text-[#1E293B] font-medium transition-colors"
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium transition-colors"
                           >
                             Atur Kuota
                           </button>
@@ -1077,68 +1114,78 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
         {/* Modal Tambah/Edit Alat Utama */}
         {showAddMainModal && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl border border-[#ECEEF2] max-w-lg w-full p-6 space-y-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#ECEEF2] pb-3">
-                <h3 className="font-bold text-sm text-[#1E293B]">
+          <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {editingMainUnit ? 'Edit Alat Utama' : 'Tambah Alat Utama Baru'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowAddMainModal(false)}
-                  className="text-xs text-[#64748B] hover:text-[#1E293B]"
+                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                 >
                   Tutup ✕
                 </button>
               </div>
               <form onSubmit={handleSaveMainUnit} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold mb-1">Kode Unik Alat *</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Kode Unik Alat *
+                  </label>
                   <input
                     type="text"
                     required
                     value={mainCode}
                     onChange={(e) => setMainCode(e.target.value)}
                     placeholder="Contoh: CAL-TH-09"
-                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2] font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Nama Perangkat *</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Nama Perangkat *
+                  </label>
                   <input
                     type="text"
                     required
                     value={mainName}
                     onChange={(e) => setMainName(e.target.value)}
                     placeholder="Contoh: Vaisala HMP155 Sensor"
-                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold mb-1">Kategori *</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Kategori *
+                    </label>
                     <input
                       type="text"
                       required
                       value={mainCategory}
                       onChange={(e) => setMainCategory(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">No. BMN (Opsional)</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      No. BMN (Opsional)
+                    </label>
                     <input
                       type="text"
                       value={mainBmn}
                       onChange={(e) => setMainBmn(e.target.value)}
                       placeholder="Kosongkan jika non-BMN"
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2] font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold mb-1">Divisi *</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Divisi *
+                    </label>
                     <select
                       value={mainDivision}
                       onChange={(e) => {
@@ -1148,7 +1195,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                           setMainMatra('DARAT');
                         }
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     >
                       <option value="METEOROLOGI">METEOROLOGI</option>
                       <option value="KLIMATOLOGI">KLIMATOLOGI</option>
@@ -1156,11 +1203,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Matra *</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Matra *
+                    </label>
                     <select
                       value={mainMatra}
                       onChange={(e) => setMainMatra(e.target.value as SurveyMatra)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     >
                       {MATRAS_BY_DIVISION[mainDivision].map((m) => (
                         <option key={m} value={m}>
@@ -1172,11 +1221,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold mb-1">Kondisi Fisik</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Kondisi Fisik
+                    </label>
                     <select
                       value={mainCondition}
                       onChange={(e) => setMainCondition(e.target.value as UnitCondition)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     >
                       <option value="BAIK">BAIK</option>
                       <option value="RUSAK">RUSAK</option>
@@ -1184,11 +1235,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Ketersediaan</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Ketersediaan
+                    </label>
                     <select
                       value={mainAvailability}
                       onChange={(e) => setMainAvailability(e.target.value as UnitAvailability)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     >
                       <option value="TERSEDIA">TERSEDIA</option>
                       <option value="DIPINJAM">DIPINJAM</option>
@@ -1198,25 +1251,27 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Upload Foto Alat (JPG/PNG)</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Upload Foto Alat (JPG/PNG)
+                  </label>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => setMainPhotoFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs"
+                    className="w-full text-xs text-slate-700 dark:text-slate-300"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-3 border-t border-[#ECEEF2]">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => setShowAddMainModal(false)}
-                    className="px-4 py-2 rounded-xl border border-[#ECEEF2] text-[#64748B]"
+                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#4F46E5] text-white font-semibold"
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                   >
                     Simpan Alat Utama
                   </button>
@@ -1228,10 +1283,10 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
         {/* Modal Tambah/Edit Alat Pendukung */}
         {showAddSupportModal && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl border border-[#ECEEF2] max-w-lg w-full p-6 space-y-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#ECEEF2] pb-3">
-                <h3 className="font-bold text-sm text-[#1E293B]">
+          <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {editingSupportCat
                     ? 'Atur Kuota Alat Pendukung'
                     : 'Tambah Kategori Alat Pendukung'}
@@ -1239,48 +1294,56 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddSupportModal(false)}
-                  className="text-xs text-[#64748B] hover:text-[#1E293B]"
+                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                 >
                   Tutup ✕
                 </button>
               </div>
               <form onSubmit={handleSaveSupportCatalog} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold mb-1">Nama Kategori Alat Pendukung *</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Nama Kategori Alat Pendukung *
+                  </label>
                   <input
                     type="text"
                     required
                     value={suppName}
                     onChange={(e) => setSuppName(e.target.value)}
                     placeholder="Contoh: Obeng Presisi Set"
-                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Satuan *</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Satuan *
+                  </label>
                   <input
                     type="text"
                     required
                     value={suppUnit}
                     onChange={(e) => setSuppUnit(e.target.value)}
                     placeholder="Set"
-                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold mb-1">Total Stok Gudang</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Total Stok Gudang
+                    </label>
                     <input
                       type="number"
                       min={0}
                       required
                       value={suppTotalStock}
                       onChange={(e) => setSuppTotalStock(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2] font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Stok Tersedia</label>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Stok Tersedia
+                    </label>
                     <input
                       type="number"
                       min={0}
@@ -1288,30 +1351,32 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                       required
                       value={suppAvailableQty}
                       onChange={(e) => setSuppAvailableQty(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-[#ECEEF2] font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Upload Foto Alat Pendukung</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Upload Foto Alat Pendukung
+                  </label>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => setSuppPhotoFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs"
+                    className="w-full text-xs text-slate-700 dark:text-slate-300"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-3 border-t border-[#ECEEF2]">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => setShowAddSupportModal(false)}
-                    className="px-4 py-2 rounded-xl border border-[#ECEEF2] text-[#64748B]"
+                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#4F46E5] text-white font-semibold"
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                   >
                     Simpan Kuota Pendukung
                   </button>

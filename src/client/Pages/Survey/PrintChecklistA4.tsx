@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link } from '../../portal/portalRouter';
 import { usePortal } from '../../context/PortalContext';
+import BmkgLogo from '../../components/BmkgLogo';
+import ThemeToggle from '../../components/ThemeToggle';
 import { Survey } from '../../types/domain';
 
 export const PrintChecklistA4: React.FC = () => {
@@ -42,19 +44,19 @@ export const PrintChecklistA4: React.FC = () => {
     .join(' & ');
 
   return (
-    <div className="bg-slate-200 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+    <div className="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between transition-colors">
       {/* BEGIN: TopToolbar */}
       <header
-        className="no-print sticky top-0 z-50 bg-white border-b border-slate-200 px-6 py-2.5 flex items-center justify-between shadow-sm"
+        className="no-print sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-2.5 flex items-center justify-between gap-3 shadow-sm"
         data-purpose="navigation-toolbar"
       >
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 flex-wrap gap-y-2">
           <Link
             to="/"
-            className="inline-flex items-center text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             <svg
-              className="w-4 h-4 mr-1 text-slate-500"
+              className="w-4 h-4 mr-1 text-slate-500 dark:text-slate-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -68,19 +70,23 @@ export const PrintChecklistA4: React.FC = () => {
             </svg>
             {isAdminPortal ? 'Kembali ke Dashboard Admin' : 'Kembali ke Dashboard'}
           </Link>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mr-1.5 animate-pulse" />
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-indigo-500/15 text-blue-700 dark:text-indigo-300 border border-blue-300 dark:border-indigo-500/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-indigo-400 mr-1.5 animate-pulse" />
             STATUS TIKET: {survey?.status || 'ON_SURVEY'} // CEKLIS SIAP CETAK
           </span>
-          <span className="text-xs text-slate-500">
-            Dokumen: <span className="font-medium text-slate-800">{survey?.surveyCode || surveyCode}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Dokumen:{' '}
+            <span className="font-medium text-slate-800 dark:text-slate-100">
+              {survey?.surveyCode || surveyCode}
+            </span>
           </span>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs text-slate-600">
+        <div className="flex items-center space-x-3 shrink-0">
+          <ThemeToggle />
+          <div className="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 text-xs text-slate-600 dark:text-slate-300">
             <span className="mx-2 font-medium">100% (A4)</span>
-            <div className="h-3.5 w-px bg-slate-300 mx-1.5" />
+            <div className="h-3.5 w-px bg-slate-300 dark:bg-slate-600 mx-1.5" />
             <span className="font-semibold text-[11px] uppercase">FIT</span>
           </div>
           <button
@@ -121,21 +127,11 @@ export const PrintChecklistA4: React.FC = () => {
             <header className="pb-2.5 border-b-2 border-indigo-700" data-purpose="letterhead">
               <div className="flex items-center justify-between gap-3">
                 <div className="w-16 h-16 flex-shrink-0 flex items-center justify-center">
-                  <svg
+                  <BmkgLogo
+                    forceLight
                     className="w-16 h-16"
-                    fill="none"
-                    viewBox="0 0 100 100"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <circle cx="50" cy="50" r="48" stroke="#4338CA" strokeWidth="2" />
-                    <circle cx="50" cy="50" r="44" stroke="#4338CA" strokeWidth="0.8" />
-                    <ellipse cx="50" cy="50" rx="36" ry="14" stroke="#4F46E5" strokeWidth="1.2" />
-                    <ellipse cx="50" cy="50" rx="14" ry="36" stroke="#4F46E5" strokeWidth="1.2" />
-                    <circle cx="50" cy="50" fill="none" r="28" stroke="#4F46E5" strokeWidth="1.2" />
-                    <path d="M50 22 L50 78" stroke="#d97706" strokeWidth="2" />
-                    <path d="M22 50 L78 50" stroke="#d97706" strokeWidth="2" />
-                    <circle cx="50" cy="50" fill="#3730A3" fillOpacity="0.9" r="10" />
-                  </svg>
+                    alt="Logo Resmi BMKG"
+                  />
                 </div>
                 <div className="text-center flex-grow px-2">
                   <h1 className="text-[13px] font-extrabold tracking-tight text-slate-900 leading-tight uppercase">

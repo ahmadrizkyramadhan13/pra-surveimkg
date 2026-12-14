@@ -290,7 +290,7 @@ export const VerifyDeparture: React.FC = () => {
 
   return (
     <div
-      className={`bg-[#F4F5F7] text-slate-800 antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
         isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
       } print:pl-0`}
     >
@@ -299,17 +299,17 @@ export const VerifyDeparture: React.FC = () => {
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Status Banner if ticket is NOT WAITING_ADMIN_VERIFY */}
         {survey && !isWaitingVerify && (
-          <section className="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+          <section className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 dark:bg-amber-500/25 text-amber-900 dark:text-amber-200">
                   STATUS SAAT INI: {survey.status}
                 </span>
-                <span className="text-xs font-bold text-amber-950">
+                <span className="text-xs font-bold text-amber-950 dark:text-amber-200">
                   Tiket {survey.surveyCode} tidak sedang menunggu verifikasi keberangkatan.
                 </span>
               </div>
-              <p className="text-xs text-amber-900">
+              <p className="text-xs text-amber-900 dark:text-amber-200/90">
                 Tombol Setujui / Kembalikan Revisi dinonaktifkan karena status tiket bukan{' '}
                 <code className="font-mono font-bold">WAITING_ADMIN_VERIFY</code>.
                 {pendingSurveys.length > 0
@@ -334,62 +334,64 @@ export const VerifyDeparture: React.FC = () => {
         )}
 
         {/* Title & Status Ticket Banner */}
-        <section className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-4">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-500 font-medium"
+            className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium"
           >
-            <Link to="/" className="hover:text-slate-800">
+            <Link to="/" className="hover:text-slate-800 dark:hover:text-slate-200">
               Beranda Survei
             </Link>
             <span>&gt;</span>
             <span>Validasi &amp; Penugasan Admin</span>
             <span>&gt;</span>
-            <span className="text-indigo-700 font-semibold font-mono">{surveyCode}</span>
+            <span className="text-indigo-700 dark:text-indigo-300 font-semibold font-mono">
+              {surveyCode}
+            </span>
           </nav>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-[#ECEEF2]">
+            <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               Kode Tiket: {surveyCode}
             </span>
             {survey && <StatusBadge status={survey.status} />}
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
               {survey?.division || 'METEOROLOGI'} ({surveyMatras.join(', ')})
             </span>
           </div>
 
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Verifikasi Keberangkatan Survei Lapangan: {survey?.title}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-4xl">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-4xl">
               Verifikasi 2 surat wajib (dan cek surat opsional bila diunggah), serta pemeriksaan
               aset peralatan utama ber-Nomor BMN sebelum menyetujui keberangkatan.
             </p>
           </div>
 
-          <div className="pt-3 border-t border-[#ECEEF2] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
-            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600 dark:text-slate-300">
+            <div className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-semibold">
                 Ketua Tim Pengusul
               </span>
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 {survey?.leaderName} (NIP: {survey?.leaderNip})
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+            <div className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-semibold">
                 Rencana Keberangkatan
               </span>
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 {formatDate(survey?.plannedDeparture)} – {formatDate(survey?.plannedReturn)}
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50/70 border border-[#ECEEF2]">
-              <span className="text-slate-400 block text-[10px] uppercase font-semibold">
+            <div className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-semibold">
                 Wilayah &amp; Lokasi Survei
               </span>
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 {[survey?.district, survey?.city, survey?.province].filter(Boolean).join(', ') ||
                   survey?.locationName}
               </span>
@@ -398,12 +400,12 @@ export const VerifyDeparture: React.FC = () => {
         </section>
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold text-rose-700 dark:text-rose-300">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             {successMsg}
           </div>
         )}
@@ -412,26 +414,26 @@ export const VerifyDeparture: React.FC = () => {
         <section
           className={`rounded-2xl border p-5 shadow-xs ${
             checks?.mainItemsOk && checks?.supportStockOk
-              ? 'border-emerald-500 bg-emerald-50/40'
-              : 'border-rose-300 bg-rose-50/40'
+              ? 'border-emerald-500 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-500/10'
+              : 'border-rose-300 dark:border-rose-500/40 bg-rose-50/40 dark:bg-rose-500/10'
           }`}
           data-purpose="automated-validation-card"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-emerald-200/70">
+          <div className="flex items-center justify-between pb-3 border-b border-emerald-200/70 dark:border-emerald-500/25">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 ✓
               </div>
               <div>
-                <h3 className="text-sm font-bold text-emerald-950">
+                <h3 className="text-sm font-bold text-emerald-950 dark:text-emerald-200">
                   Hasil Pengecekan Sistem Otomatis (Anti-Bentrok &amp; Stok Gudang)
                 </h3>
-                <p className="text-[11px] text-emerald-800">
+                <p className="text-[11px] text-emerald-800 dark:text-emerald-300/90">
                   Validasi ketersediaan alat utama, stok set alat pendukung, dan kelulusan uji pra-survei.
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-mono font-bold bg-white text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-300">
+            <span className="text-[10px] font-mono font-bold bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-300 dark:border-emerald-500/40">
               {checks?.mainItemsOk && checks?.supportStockOk
                 ? 'AUTO-CHECK PASS'
                 : 'PERLU PERHATIAN'}
@@ -439,13 +441,13 @@ export const VerifyDeparture: React.FC = () => {
           </div>
 
           <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-700 block">
+            <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-emerald-200 dark:border-slate-700 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                 Cek Ketersediaan &amp; Bentrok Alat Utama
               </span>
               <div className="mt-2">
                 {checks?.mainItemsOk ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                     ✓ Aman — Seluruh alat TERSEDIA &amp; BAIK
                   </span>
                 ) : (
@@ -453,7 +455,7 @@ export const VerifyDeparture: React.FC = () => {
                     {checks?.mainConflicts.map((c, idx) => (
                       <div
                         key={idx}
-                        className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200"
+                        className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/30"
                       >
                         ✕ {c.equipmentCode}: {c.reason}
                       </div>
@@ -463,13 +465,13 @@ export const VerifyDeparture: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-700 block">
+            <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-emerald-200 dark:border-slate-700 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                 Cek Kecukupan Stok Paket Pendukung (Set)
               </span>
               <div className="mt-2">
                 {checks?.supportStockOk ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                     ✓ Mencukupi — Stok Set tersedia memadai
                   </span>
                 ) : (
@@ -477,7 +479,7 @@ export const VerifyDeparture: React.FC = () => {
                     {checks?.supportShortages.map((s, idx) => (
                       <div
                         key={idx}
-                        className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200"
+                        className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/30"
                       >
                         ✕ {s.name}: Diminta {s.qtyBrought}, Tersedia {s.availableQty}
                       </div>
@@ -487,16 +489,16 @@ export const VerifyDeparture: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-700 block">
+            <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-emerald-200 dark:border-slate-700 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                 Hasil Uji Pra-Survei &amp; 2 Surat Wajib
               </span>
               <div className="mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
                     checks?.preTestAllPassed && checks?.bothDocsUploaded
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                      : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
                   }`}
                 >
                   {checks?.preTestAllPassed ? '✓ Alat 100% Lolos/Siap' : '! Alat Belum Lengkap'} •{' '}
@@ -507,23 +509,23 @@ export const VerifyDeparture: React.FC = () => {
           </div>
         </section>
 
-        {/* Panel 1: Pemeriksaan & Verifikasi 4 Dokumen Surat (2 Wajib + 2 Opsional) */}
+        {/* Panel 1: Pemeriksaan & Verifikasi 4 Dokumen Surat */}
         <section
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm"
           data-purpose="document-verification-panel"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#ECEEF2]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Panel 1: Pemeriksaan Dokumen Surat (2 Wajib + 2 Opsional)
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Cukup <strong>2 surat WAJIB</strong> (Slot 1 &amp; 2) yang harus dicentang{' '}
                 <code className="font-mono">isVerified = true</code> agar tombol Setujui
                 Keberangkatan aktif. Surat opsional dapat diverifikasi apabila diunggah.
               </p>
             </div>
-            <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-semibold border border-[#ECEEF2]">
+            <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1 rounded-full font-semibold border border-slate-200 dark:border-slate-700">
               {(survey?.documents || []).filter((d) => d.isUploaded).length} / 4 Terunggah
             </span>
           </div>
@@ -540,8 +542,8 @@ export const VerifyDeparture: React.FC = () => {
                   key={meta.docType}
                   className={`p-4 rounded-xl border flex flex-col justify-between space-y-4 ${
                     meta.required
-                      ? 'bg-slate-50/70 border-[#ECEEF2]'
-                      : 'bg-slate-50/30 border-dashed border-slate-300'
+                      ? 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/80'
+                      : 'bg-slate-50/30 dark:bg-slate-800/30 border-dashed border-slate-300 dark:border-slate-700'
                   }`}
                 >
                   <div>
@@ -551,20 +553,22 @@ export const VerifyDeparture: React.FC = () => {
                           <span
                             className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
                               meta.required
-                                ? 'text-rose-700 bg-rose-50 border-rose-200'
-                                : 'text-slate-600 bg-slate-100 border-slate-200'
+                                ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/30'
+                                : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             {meta.required ? 'WAJIB' : 'OPSIONAL'}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500">
+                          <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                             {meta.docType}
                           </span>
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 mt-1.5">{meta.title}</h4>
-                        <p className="text-[11px] text-slate-600 font-medium mt-0.5">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1.5">
+                          {meta.title}
+                        </h4>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium mt-0.5">
                           No. Dok:{' '}
-                          <span className="font-mono text-slate-800">
+                          <span className="font-mono text-slate-800 dark:text-slate-200">
                             {doc?.documentNumber || '-'}
                           </span>
                         </p>
@@ -574,18 +578,18 @@ export const VerifyDeparture: React.FC = () => {
                           href={doc.fileUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#ECEEF2] text-slate-700 rounded-lg text-xs hover:bg-slate-100 font-semibold shadow-xs transition shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold shadow-xs transition shrink-0"
                         >
                           Lihat Berkas
                         </a>
                       ) : (
-                        <span className="text-[11px] text-slate-400 italic shrink-0">
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500 italic shrink-0">
                           Belum diunggah
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#ECEEF2] flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
                       <label
                         className={`flex items-center gap-2 ${
                           isUploaded ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
@@ -598,19 +602,19 @@ export const VerifyDeparture: React.FC = () => {
                           onChange={(e) =>
                             handleToggleDocumentVerify(meta.docType, e.target.checked, notes)
                           }
-                          className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                          className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600 dark:bg-slate-800"
                         />
-                        <span className="text-xs font-bold text-emerald-700">
+                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                           Tandai Terverifikasi
                         </span>
                       </label>
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                           isVerified
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
                             : isUploaded
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                            ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                         }`}
                       >
                         {isVerified
@@ -623,7 +627,7 @@ export const VerifyDeparture: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                       Catatan Admin (Opsional):
                     </label>
                     <input
@@ -644,7 +648,7 @@ export const VerifyDeparture: React.FC = () => {
                       placeholder={
                         isUploaded ? 'Catatan verifikasi Admin...' : 'Belum ada file diunggah'
                       }
-                      className="w-full text-xs text-slate-800 bg-white border border-[#ECEEF2] rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-100"
+                      className="w-full text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-100 dark:disabled:bg-slate-800/40 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
                 </div>
@@ -653,28 +657,28 @@ export const VerifyDeparture: React.FC = () => {
           </div>
         </section>
 
-        {/* Panel 3: Fokus Pemeriksaan Alat Utama Ber-BMN */}
+        {/* Panel 2: Fokus Pemeriksaan Alat Utama Ber-BMN */}
         <section
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-6"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-6"
           data-purpose="manifest-panel"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Panel 2: Pemeriksaan Peralatan — Fokus Aset Alat Utama Ber-Nomor BMN
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Fokus verifikasi Admin pada aset Alat Utama yang memiliki Nomor BMN resmi (
                 <strong>{bmnMainItems.length} unit ber-BMN</strong> dari total {mainItems.length}{' '}
                 unit utama).
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
                 {bmnMainItems.length} Unit Ber-BMN
               </span>
               {nonBmnMainItems.length > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                   {nonBmnMainItems.length} Unit Non-BMN
                 </span>
               )}
@@ -682,10 +686,10 @@ export const VerifyDeparture: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <div className="overflow-x-auto rounded-xl border border-[#ECEEF2]">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-[#ECEEF2] text-slate-500 text-[10px] uppercase font-semibold tracking-wider">
+                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[10px] uppercase font-semibold tracking-wider">
                     <th className="py-2.5 px-3">Nomor BMN (Fokus Aset)</th>
                     <th className="py-2.5 px-3">Kode Unit</th>
                     <th className="py-2.5 px-3">Nama Instrumen &amp; Matra</th>
@@ -694,7 +698,7 @@ export const VerifyDeparture: React.FC = () => {
                     <th className="py-2.5 px-3 text-right">Status Master</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF2] text-slate-700">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                   {[...bmnMainItems, ...nonBmnMainItems].map((item) => {
                     const hasBmn = Boolean(item.mainUnit.bmnNumber);
                     return (
@@ -702,41 +706,45 @@ export const VerifyDeparture: React.FC = () => {
                         key={item.id}
                         className={
                           hasBmn
-                            ? 'bg-indigo-50/20 hover:bg-indigo-50/40 transition'
-                            : 'hover:bg-slate-50/60 transition'
+                            ? 'bg-indigo-50/20 dark:bg-indigo-500/5 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition'
+                            : 'hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition'
                         }
                       >
                         <td className="py-3 px-3">
                           {hasBmn ? (
-                            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+                            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-800 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/30">
                               BMN: {item.mainUnit.bmnNumber}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400 italic">Non-BMN</span>
+                            <span className="text-[11px] text-slate-400 dark:text-slate-500 italic">
+                              Non-BMN
+                            </span>
                           )}
                         </td>
-                        <td className="py-3 px-3 font-mono font-bold text-slate-800">
+                        <td className="py-3 px-3 font-mono font-bold text-slate-800 dark:text-slate-100">
                           {item.mainUnit.equipmentCode}
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-slate-900">{item.mainUnit.name}</div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">
+                            {item.mainUnit.name}
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {item.mainUnit.division} • Matra {item.mainUnit.matra}
                           </div>
                         </td>
-                        <td className="py-3 px-3 text-[11px] text-slate-600">
-                          <div className="font-mono text-[10px] text-slate-400">
+                        <td className="py-3 px-3 text-[11px] text-slate-600 dark:text-slate-300">
+                          <div className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                             Tgl Uji: {formatDate(item.testedAt)}
                           </div>
                           <div>{item.preTestNotes || '-'}</div>
                         </td>
                         <td className="py-3 px-3 text-center">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/30">
                             {item.preTestStatus}
                           </span>
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-500/20 px-2 py-0.5 rounded">
                             {item.mainUnit.availability} ({item.mainUnit.condition})
                           </span>
                         </td>
@@ -751,20 +759,22 @@ export const VerifyDeparture: React.FC = () => {
           {/* Ringkasan Paket Alat Pendukung */}
           {(survey?.supportItems?.length || 0) > 0 && (
             <div className="space-y-2 pt-2">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
                 Paket Alat Pendukung ({survey?.supportItems?.length || 0} Paket Set — Tanpa BMN)
               </h4>
               <div className="flex flex-wrap gap-2">
                 {(survey?.supportItems || []).map((item) => (
                   <div
                     key={item.id}
-                    className="px-3 py-2 rounded-xl bg-slate-50 border border-[#ECEEF2] text-xs flex items-center gap-2"
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs flex items-center gap-2"
                   >
-                    <span className="font-semibold text-slate-800">{item.supportCatalog.name}</span>
-                    <span className="font-mono font-bold text-indigo-700">
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                      {item.supportCatalog.name}
+                    </span>
+                    <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
                       {item.qtyBrought} {item.supportCatalog.unit || 'Set'}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
                       (Tersedia: {item.supportCatalog.availableQty})
                     </span>
                   </div>
@@ -774,16 +784,16 @@ export const VerifyDeparture: React.FC = () => {
           )}
         </section>
 
-        {/* Panel 4: Keputusan Akhir Verifikasi Keberangkatan */}
+        {/* Panel 3: Keputusan Akhir Verifikasi Keberangkatan */}
         <section
-          className="bg-white rounded-2xl border border-[#ECEEF2] p-5 sm:p-6 shadow-sm space-y-5"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5"
           data-purpose="admin-action-panel"
         >
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Panel 3: Keputusan Akhir Verifikasi Keberangkatan
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Persetujuan akan mengubah Alat Utama ke DIPINJAM, memotong stok Set Alat Pendukung,
               dan mengubah status tiket ke ON_SURVEY secara atomik.
             </p>
@@ -792,15 +802,17 @@ export const VerifyDeparture: React.FC = () => {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label
-                className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+                className="block text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider"
                 htmlFor="revisionNotes"
               >
                 Catatan Verifikasi / Alasan Revisi{' '}
-                <span className="text-rose-600 font-normal">
+                <span className="text-rose-600 dark:text-rose-400 font-normal">
                   (Wajib diisi jika dikembalikan untuk revisi)
                 </span>
               </label>
-              <span className="text-[11px] text-slate-400">Tercatat dalam Riwayat Audit</span>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                Tercatat dalam Riwayat Audit
+              </span>
             </div>
             <textarea
               id="revisionNotes"
@@ -809,22 +821,22 @@ export const VerifyDeparture: React.FC = () => {
               value={revisionNotes}
               onChange={(e) => setRevisionNotes(e.target.value)}
               placeholder="Masukkan instruksi revisi spesifik jika berkas belum sah, atau catatan keberangkatan bila disetujui..."
-              className="w-full text-xs text-slate-800 bg-slate-50 border border-[#ECEEF2] rounded-xl p-3 focus:bg-white focus:ring-1 focus:ring-indigo-500 leading-relaxed transition disabled:opacity-60"
+              className="w-full text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-1 focus:ring-indigo-500 leading-relaxed transition disabled:opacity-60 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
 
           {isWaitingVerify && !mandatoryVerified && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 font-medium">
               Centang verifikasi pada <strong>2 surat WAJIB</strong> (Surat Persetujuan Unit &amp;
               Surat Izin Keluar Barang BMN) di Panel 1 untuk mengaktifkan tombol Setujui
               Keberangkatan.
             </div>
           )}
 
-          <div className="pt-3 border-t border-[#ECEEF2] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
             <Link
               to={`/surveys/${surveyCode}/print-checklist`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
             >
               <span>Unduh / Cetak Draf Manifes Ceklis (A4)</span>
             </Link>
@@ -834,7 +846,7 @@ export const VerifyDeparture: React.FC = () => {
                 type="button"
                 disabled={processing || !isWaitingVerify}
                 onClick={handleRejectForRevision}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 rounded-xl transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 rounded-xl transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Kembalikan untuk Revisi</span>
               </button>
@@ -843,7 +855,7 @@ export const VerifyDeparture: React.FC = () => {
                 type="button"
                 disabled={processing || !canSubmitApproval}
                 onClick={handleApproveDeparture}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm disabled:bg-slate-300 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm disabled:bg-slate-300 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:cursor-not-allowed"
               >
                 <span>
                   {processing

@@ -11,20 +11,36 @@
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
-    background-color: #F4F5F7;
-    color: #0B1C30;
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
   }
 }
 
 .bg-app-pattern {
-  background-color: #f1f3f9;
+  background-color: #f8fafc;
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(224, 231, 255, 0.5) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(220, 226, 245, 0.6) 0%, transparent 40%);
+    radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.08) 0%, transparent 42%);
+}
+
+html.dark .bg-app-pattern {
+  background-color: #020617;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(51, 65, 85, 0.22) 0%, transparent 45%);
 }
 
 .left-panel-gradient {
   background: linear-gradient(135deg, #e7ebf8 0%, #edf0fa 45%, #e5e9f7 100%);
+}
+
+html.dark .left-panel-gradient {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
 }
 
 .font-mono-code {
@@ -99,10 +115,20 @@
   background: #f1f5f9;
 }
 
+html.dark .custom-scrollbar::-webkit-scrollbar-track,
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
 .custom-scrollbar::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb,
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover,
@@ -110,19 +136,64 @@
   background: #94a3b8;
 }
 
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Leaflet Dark Mode styling (controls, popups, attribution — no tile invert) */
+html.dark .leaflet-container {
+  background-color: #0f172a;
+}
+
+html.dark .leaflet-popup-content-wrapper {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55);
+}
+
+html.dark .leaflet-popup-tip {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+}
+
+html.dark .leaflet-container a.leaflet-popup-close-button {
+  color: #94a3b8;
+}
+
+html.dark .leaflet-container a.leaflet-popup-close-button:hover {
+  color: #f8fafc;
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #94a3b8 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #818cf8 !important;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  body {
+  html,
+  html.dark,
+  body,
+  html.dark body {
     background-color: #ffffff !important;
+    color: #000000 !important;
     padding: 0 !important;
   }
   .no-print {
     display: none !important;
   }
   .a4-sheet {
+    background-color: #ffffff !important;
+    color: #000000 !important;
     box-shadow: none !important;
     margin: 0 !important;
     width: 100% !important;
@@ -134,6 +205,8 @@
 .a4-sheet {
   width: 210mm;
   min-height: 297mm;
+  background-color: #ffffff;
+  color: #000000;
 }
 
 /* Custom Leaflet teardrop pin: preserve native Leaflet positioning, margins & transforms */

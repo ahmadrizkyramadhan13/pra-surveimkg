@@ -303,7 +303,7 @@ export const Step3EquipmentTest: React.FC = () => {
 
   return (
     <div
-      className={`bg-[#f8faff] text-slate-800 font-sans antialiased min-h-screen flex flex-col text-sm transition-all duration-300 ease-in-out ${
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col text-sm transition-all duration-300 ease-in-out ${
         isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
       } print:pl-0`}
     >
@@ -322,27 +322,27 @@ export const Step3EquipmentTest: React.FC = () => {
 
         {/* Compact Equipment Readiness Summary Banner */}
         <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           data-purpose="step3-kpi-summary-banner"
         >
           <div className="space-y-1.5 max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
                 Divisi: {activeDivision}
               </span>
               {activeMatras.map((m) => (
                 <span
                   key={m}
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
                 >
                   {m}
                 </span>
               ))}
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               Katalog alat utama otomatis difilter untuk divisi <strong>{activeDivision}</strong>{' '}
               dan dikelompokkan per matra terpilih. Jika minimal 1 alat{' '}
-              <code className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded font-mono text-[11px]">
+              <code className="bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1 py-0.5 rounded font-mono text-[11px]">
                 TERKENDALA
               </code>
               , status tiket otomatis ditunda (
@@ -350,51 +350,57 @@ export const Step3EquipmentTest: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 px-4 py-3 rounded-xl border border-[#ECEEF2]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 dark:bg-slate-800/70 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700/80">
             <div className="text-center px-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Total Item
               </p>
-              <p className="text-base font-bold text-slate-900">
-                {totalItems} <span className="text-xs font-normal text-slate-500">Item</span>
+              <p className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {totalItems}{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">Item</span>
               </p>
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block">
                 {mainRows.length} Utama + {supportRows.length} Set
               </span>
             </div>
 
-            <div className="text-center px-2 sm:border-l sm:border-slate-200">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            <div className="text-center px-2 sm:border-l sm:border-slate-200 dark:sm:border-slate-700">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Lolos / Siap
               </p>
-              <p className="text-base font-bold text-emerald-600">
-                {passedItems} <span className="text-xs font-normal text-emerald-500">Item</span>
+              <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                {passedItems}{' '}
+                <span className="text-xs font-normal text-emerald-500 dark:text-emerald-400/80">
+                  Item
+                </span>
               </p>
-              <span className="text-[10px] text-emerald-600 font-semibold block">
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block">
                 {readyPercentage}% Siap
               </span>
             </div>
 
-            <div className="text-center px-2 sm:border-l sm:border-slate-200">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+            <div className="text-center px-2 sm:border-l sm:border-slate-200 dark:sm:border-slate-700">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                 Terkendala
               </p>
-              <p className="text-base font-bold text-rose-600">
-                {terkendalaItems} <span className="text-xs font-normal text-rose-400">Item</span>
+              <p className="text-base font-bold text-rose-600 dark:text-rose-400">
+                {terkendalaItems}{' '}
+                <span className="text-xs font-normal text-rose-400">Item</span>
               </p>
-              <span className="text-[10px] text-rose-600 font-semibold block">
+              <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block">
                 {terkendalaCodeList[0] || 'Aman (0)'}
               </span>
             </div>
 
-            <div className="text-center px-2 sm:border-l sm:border-slate-200">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="text-center px-2 sm:border-l sm:border-slate-200 dark:sm:border-slate-700">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Belum Diuji
               </p>
-              <p className="text-base font-bold text-slate-700">
-                {belumDiujiItems} <span className="text-xs font-normal text-slate-400">Item</span>
+              <p className="text-base font-bold text-slate-700 dark:text-slate-200">
+                {belumDiujiItems}{' '}
+                <span className="text-xs font-normal text-slate-400 dark:text-slate-500">Item</span>
               </p>
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 block">
                 {belumDiujiItems === 0 ? 'Selesai 100%' : 'Wajib Diuji'}
               </span>
             </div>
@@ -402,24 +408,24 @@ export const Step3EquipmentTest: React.FC = () => {
         </section>
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold text-rose-700 dark:text-rose-300">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             {successMsg}
           </div>
         )}
 
         {/* Katalog Picker (Filtered per Divisi & Matra) */}
-        <section className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-sm space-y-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
                 Pilih Unit Alat Utama ({activeDivision} — {activeMatras.join(', ')}) &amp; Paket Alat Pendukung
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Klik unit di bawah untuk menambah/mengeluarkan dari daftar uji keberangkatan. Unit
                 dengan nomor BMN berbeda tetap ditampilkan terpisah.
               </p>
@@ -444,7 +450,7 @@ export const Step3EquipmentTest: React.FC = () => {
                   }))
                 );
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition"
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold transition"
             >
               Tandai Semua LOLOS / SIAP
             </button>
@@ -455,12 +461,12 @@ export const Step3EquipmentTest: React.FC = () => {
               const unitsInMatra = filteredCatalogMain.filter((u) => u.matra === matra);
               return (
                 <div key={matra} className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                     {MATRA_TITLES[matra]} ({unitsInMatra.length} Unit Tersedia di Katalog)
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {unitsInMatra.length === 0 ? (
-                      <span className="text-xs text-slate-400 italic">
+                      <span className="text-xs text-slate-400 dark:text-slate-500 italic">
                         Tidak ada unit katalog pada matra {matra}.
                       </span>
                     ) : (
@@ -475,22 +481,22 @@ export const Step3EquipmentTest: React.FC = () => {
                             onClick={() => handleToggleCatalogMainUnit(u)}
                             className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
                               selected
-                                ? 'bg-indigo-50 text-indigo-700 border-indigo-400 shadow-2xs'
+                                ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border-indigo-400 dark:border-indigo-500/60 shadow-2xs'
                                 : locked
-                                ? 'bg-rose-50/60 text-rose-400 border-rose-200 cursor-not-allowed'
-                                : 'bg-slate-50 text-slate-700 border-[#ECEEF2] hover:bg-slate-100'
+                                ? 'bg-rose-50/60 dark:bg-rose-500/10 text-rose-400 border-rose-200 dark:border-rose-500/25 cursor-not-allowed'
+                                : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                             }`}
                           >
                             <img
                               src={u.photoUrl}
                               alt={u.name}
-                              className="w-6 h-6 rounded object-contain bg-white border border-[#ECEEF2]"
+                              className="w-6 h-6 rounded object-contain bg-white border border-slate-200 dark:border-slate-700"
                             />
                             <div className="text-left">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-mono font-bold">{u.equipmentCode}</span>
                                 {u.bmnNumber && (
-                                  <span className="text-[10px] font-mono bg-white px-1.5 py-0.2 rounded border border-slate-200 text-slate-500">
+                                  <span className="text-[10px] font-mono bg-white dark:bg-slate-900 px-1.5 py-0.2 rounded border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
                                     BMN: {u.bmnNumber}
                                   </span>
                                 )}
@@ -510,8 +516,8 @@ export const Step3EquipmentTest: React.FC = () => {
             })}
           </div>
 
-          <div className="pt-3 border-t border-[#ECEEF2] space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Alat Pendukung (Paketan / Set — Tanpa Nomor BMN)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -524,14 +530,14 @@ export const Step3EquipmentTest: React.FC = () => {
                     onClick={() => handleToggleCatalogSupport(c)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                       selected
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-400'
-                        : 'bg-slate-50 text-slate-600 border-[#ECEEF2] hover:bg-slate-100'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 border-emerald-400 dark:border-emerald-500/50'
+                        : 'bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <img
                       src={c.photoUrl}
                       alt={c.name}
-                      className="w-5 h-5 rounded object-contain bg-white border border-[#ECEEF2]"
+                      className="w-5 h-5 rounded object-contain bg-white border border-slate-200 dark:border-slate-700"
                     />
                     <span className="truncate max-w-[180px]">{c.name}</span>
                     <span className="text-[10px] font-mono">
@@ -547,35 +553,35 @@ export const Step3EquipmentTest: React.FC = () => {
 
         {/* SECTION A: ALAT UTAMA — VERTICAL LIST DIKELOMPOKKAN PER MATRA */}
         <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-a-primary-equipment"
         >
-          <div className="p-5 border-b border-[#ECEEF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white">
+          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800/70 dark:to-slate-900">
             <div>
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
                   A
                 </span>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Uji Fungsi Alat Utama ({activeDivision})
                 </h2>
-                <span className="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">
+                <span className="text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-500/30">
                   Daftar Vertikal per Matra
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Periksa fisik, isi tanggal uji fungsi (testedAt), keterangan hasil uji, dan pilih
                 status uji bersih (LOLOS / TERKENDALA / BELUM_DIUJI).
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-[#ECEEF2] px-3 py-1.5 rounded-lg shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg shrink-0">
               {mainRows.length} Unit Dipilih
             </span>
           </div>
 
           <div className="p-5 space-y-6">
             {mainRows.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+              <div className="p-6 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">
                 Belum ada Alat Utama yang dipilih. Pilih minimal 1 unit dari katalog di atas.
               </div>
             ) : (
@@ -588,8 +594,8 @@ export const Step3EquipmentTest: React.FC = () => {
 
                 return (
                   <div key={matra} className="space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                         {MATRA_TITLES[matra as SurveyMatra] || `Matra ${matra}`} ({itemsInGroup.length} Unit)
                       </h3>
                     </div>
@@ -606,16 +612,16 @@ export const Step3EquipmentTest: React.FC = () => {
                             key={row.mainUnitId}
                             className={`rounded-2xl border p-4 sm:p-5 transition-colors space-y-4 ${
                               isTerkendala
-                                ? 'bg-rose-50/40 border-rose-300'
+                                ? 'bg-rose-50/40 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/35'
                                 : isLolos
-                                ? 'bg-emerald-50/20 border-emerald-200'
-                                : 'bg-white border-[#ECEEF2]'
+                                ? 'bg-emerald-50/20 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+                                : 'bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80'
                             }`}
                           >
                             {/* Top Row: Photo, Name, Code, BMN, Clean Status Buttons */}
                             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                               <div className="flex items-start gap-4">
-                                <div className="w-16 h-16 rounded-xl border border-[#ECEEF2] bg-slate-50 flex items-center justify-center overflow-hidden p-1.5 shrink-0 shadow-2xs">
+                                <div className="w-16 h-16 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden p-1.5 shrink-0 shadow-2xs">
                                   <img
                                     src={row.photoUrl}
                                     alt={row.name}
@@ -623,22 +629,24 @@ export const Step3EquipmentTest: React.FC = () => {
                                   />
                                 </div>
                                 <div className="space-y-1">
-                                  <h4 className="text-sm font-bold text-slate-900">{row.name}</h4>
+                                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                    {row.name}
+                                  </h4>
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
                                       Kode Unit: {row.equipmentCode}
                                     </span>
-                                    <span className="font-mono font-semibold text-xs px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                    <span className="font-mono font-semibold text-xs px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                       No. BMN: {row.bmnNumber || 'Tidak ada'}
                                     </span>
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                                       Kategori: {row.category}
                                     </span>
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Clean Status Toggle Buttons (No double checklist bug) */}
+                              {/* Clean Status Toggle Buttons */}
                               <div className="flex flex-wrap items-center gap-2 shrink-0">
                                 <button
                                   type="button"
@@ -652,7 +660,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                                     isLolos
                                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                                      : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                                      : 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
                                   }`}
                                 >
                                   LOLOS
@@ -669,7 +677,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                                     isTerkendala
                                       ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                                      : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                                      : 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/15'
                                   }`}
                                 >
                                   TERKENDALA
@@ -686,7 +694,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                                     isBelum
                                       ? 'bg-slate-600 text-white border-slate-600 shadow-xs'
-                                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                                   }`}
                                 >
                                   BELUM_DIUJI
@@ -695,9 +703,9 @@ export const Step3EquipmentTest: React.FC = () => {
                             </div>
 
                             {/* Bottom Row: Tanggal Uji Fungsi & Keterangan Uji Fungsi */}
-                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 dark:border-slate-700/70">
                               <div className="md:col-span-3 space-y-1">
-                                <label className="block text-[11px] font-semibold text-slate-700">
+                                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                                   Tanggal Uji Fungsi
                                 </label>
                                 <input
@@ -710,12 +718,12 @@ export const Step3EquipmentTest: React.FC = () => {
                                       )
                                     )
                                   }
-                                  className="w-full text-xs font-medium rounded-xl px-3 py-2 border border-slate-200 bg-white text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                                  className="w-full text-xs font-medium rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                                 />
                               </div>
 
                               <div className="md:col-span-9 space-y-1">
-                                <label className="block text-[11px] font-semibold text-slate-700">
+                                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                                   Keterangan Uji Fungsi
                                 </label>
                                 <input
@@ -729,10 +737,10 @@ export const Step3EquipmentTest: React.FC = () => {
                                     )
                                   }
                                   placeholder="Contoh: Tegangan baterai 12.6V normal, fungsi rekam data logger aktif"
-                                  className={`w-full text-xs rounded-xl px-3 py-2 border ${
+                                  className={`w-full text-xs rounded-xl px-3 py-2 border bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                     isTerkendala
-                                      ? 'bg-white border-rose-300 text-rose-800'
-                                      : 'bg-white border-slate-200 text-slate-800'
+                                      ? 'border-rose-300 dark:border-rose-500/50 text-rose-800 dark:text-rose-200'
+                                      : 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
                                   }`}
                                 />
                               </div>
@@ -750,35 +758,35 @@ export const Step3EquipmentTest: React.FC = () => {
 
         {/* SECTION B: ALAT PENDUKUNG (PAKETAN / SET — SEDERHANA) */}
         <section
-          className="bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden shadow-sm"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-b-supporting-equipment"
         >
-          <div className="p-5 border-b border-[#ECEEF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white">
+          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800/70 dark:to-slate-900">
             <div>
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
                   B
                 </span>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Alat Pendukung (Paketan / Set)
                 </h2>
-                <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/30">
                   Satuan Set • Tanpa BMN &amp; Tanpa Uji Teknis Rumit
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Cukup centang kesiapan dan tentukan jumlah Set yang akan dibawa sesuai stok gudang
                 yang tersedia.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-[#ECEEF2] px-3 py-1.5 rounded-lg shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg shrink-0">
               {supportRows.length} Paket Set Dipilih
             </span>
           </div>
 
           <div className="p-5 space-y-3">
             {supportRows.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+              <div className="p-6 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">
                 Tidak ada Alat Pendukung yang dipilih (opsional).
               </div>
             ) : (
@@ -789,12 +797,12 @@ export const Step3EquipmentTest: React.FC = () => {
                     key={row.supportCatalogId}
                     className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition ${
                       isSiap
-                        ? 'bg-emerald-50/20 border-emerald-200'
-                        : 'bg-white border-[#ECEEF2]'
+                        ? 'bg-emerald-50/20 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+                        : 'bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80'
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl border border-[#ECEEF2] bg-slate-50 flex items-center justify-center p-1.5 shrink-0">
+                      <div className="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center p-1.5 shrink-0">
                         <img
                           src={row.photoUrl}
                           alt={row.name}
@@ -802,10 +810,14 @@ export const Step3EquipmentTest: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900 text-sm">{row.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                          {row.name}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           Stok tersedia di gudang:{' '}
-                          <strong className="text-slate-700">{row.availableQty} Set</strong>
+                          <strong className="text-slate-700 dark:text-slate-200">
+                            {row.availableQty} Set
+                          </strong>
                         </p>
                       </div>
                     </div>
@@ -813,8 +825,10 @@ export const Step3EquipmentTest: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-4">
                       {/* Jumlah Set */}
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-600">Jumlah Dibawa:</span>
-                        <div className="inline-flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Jumlah Dibawa:
+                        </span>
+                        <div className="inline-flex items-center border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 overflow-hidden">
                           <input
                             type="number"
                             min={1}
@@ -829,9 +843,9 @@ export const Step3EquipmentTest: React.FC = () => {
                                 prev.map((s, i) => (i === idx ? { ...s, qtyBrought: val } : s))
                               );
                             }}
-                            className="w-14 text-center text-xs font-bold text-indigo-700 py-1.5 px-1 border-0 focus:ring-0"
+                            className="w-14 text-center text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-transparent py-1.5 px-1 border-0 focus:ring-0"
                           />
-                          <span className="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold border-l border-[#ECEEF2]">
+                          <span className="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border-l border-slate-200 dark:border-slate-700">
                             Set
                           </span>
                         </div>
@@ -842,7 +856,7 @@ export const Step3EquipmentTest: React.FC = () => {
                         className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold border cursor-pointer transition select-none ${
                           isSiap
                             ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
                         <input
@@ -875,7 +889,7 @@ export const Step3EquipmentTest: React.FC = () => {
         {/* GUARD CONDITION BANNER */}
         {hasTerkendala ? (
           <section
-            className="bg-amber-50 border border-amber-300 rounded-2xl p-5 shadow-sm"
+            className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 rounded-2xl p-5 shadow-sm"
             data-purpose="guard-condition-banner"
           >
             <div className="flex items-start gap-4">
@@ -884,16 +898,16 @@ export const Step3EquipmentTest: React.FC = () => {
               </div>
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-bold text-amber-900 tracking-tight">
+                  <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200 tracking-tight">
                     Aturan Keberangkatan (Guard Condition): Tiket Ditunda
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-200 text-amber-900">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-200 dark:bg-amber-500/25 text-amber-900 dark:text-amber-200">
                     POSTPONED
                   </span>
                 </div>
-                <p className="text-xs text-amber-900/90 leading-relaxed">
+                <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
                   Terdapat <strong>{terkendalaItems} alat berstatus TERKENDALA</strong> (
-                  <span className="font-mono font-bold bg-amber-100 px-1 py-0.5 rounded">
+                  <span className="font-mono font-bold bg-amber-100 dark:bg-amber-500/20 px-1 py-0.5 rounded">
                     {terkendalaCodeList.join(', ')}
                   </span>
                   ). Tiket tidak dapat diajukan ke Admin sampai unit diganti atau lolos uji ulang.
@@ -903,7 +917,7 @@ export const Step3EquipmentTest: React.FC = () => {
           </section>
         ) : (
           <section
-            className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm"
+            className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-5 shadow-sm"
             data-purpose="guard-condition-banner"
           >
             <div className="flex items-start gap-4">
@@ -911,12 +925,12 @@ export const Step3EquipmentTest: React.FC = () => {
                 ✓
               </div>
               <div className="space-y-1 flex-1">
-                <h3 className="text-sm font-bold text-emerald-900">
+                <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
                   {canProceedToStep4
                     ? 'Seluruh Alat Lolos Uji Kesiapan (100% LOLOS / SIAP)'
                     : 'Silakan selesaikan pengujian seluruh peralatan yang masih berstatus BELUM_DIUJI'}
                 </h3>
-                <p className="text-xs text-emerald-800">
+                <p className="text-xs text-emerald-800 dark:text-emerald-300/90">
                   {canProceedToStep4
                     ? 'Tidak ada peralatan yang terkendala. Anda dapat melanjutkan ke Langkah 4 (Tinjau & Ajukan ke Admin).'
                     : `Masih terdapat ${belumDiujiItems} item berstatus BELUM_DIUJI.`}
@@ -928,12 +942,12 @@ export const Step3EquipmentTest: React.FC = () => {
 
         {/* Navigation Footer */}
         <footer
-          className="bg-white border border-[#ECEEF2] rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           data-purpose="step-actions-footer"
         >
           <Link
             to={`/surveys/${surveyCode}/step2`}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-[#ECEEF2] text-slate-700 hover:bg-slate-50 text-xs font-semibold rounded-xl transition-colors shadow-xs order-2 sm:order-1"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold rounded-xl transition-colors shadow-xs order-2 sm:order-1"
           >
             ← Kembali ke Langkah 2 (Dokumen Surat)
           </Link>
@@ -945,8 +959,8 @@ export const Step3EquipmentTest: React.FC = () => {
               onClick={() => handleSaveStep3(false)}
               className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-white text-xs font-bold rounded-xl shadow-sm transition-colors ${
                 hasTerkendala
-                  ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200'
-                  : 'bg-slate-700 hover:bg-slate-800'
+                  ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200 dark:shadow-none'
+                  : 'bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600'
               }`}
             >
               <span>
@@ -963,7 +977,7 @@ export const Step3EquipmentTest: React.FC = () => {
               className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl transition-colors ${
                 canProceedToStep4
                   ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20'
-                  : 'bg-slate-200 border border-slate-300 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
               }`}
               title="Harus 100% lolos tanpa ada alat terkendala untuk lanjut"
             >
