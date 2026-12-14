@@ -3,13 +3,12 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
-import session from 'express-session';
 import cors from 'cors';
 import { prisma } from './prisma';
 import { inertiaMiddleware } from './middleware/inertia';
 import { uploadCatalogPhoto, uploadSurveyDocument } from './middleware/upload';
-import { verifyServiceToken } from './middleware/serviceToken';
-import { login, demoSwitch, me, logout } from './controllers/authController';
+import { attachAuth, requireAuth, requireRole } from './middleware/auth';
+import { login, me, logout } from './controllers/authController';
 import { getDashboardData } from './controllers/dashboardController';
 import {
   getNextSurveyCode,
@@ -41,10 +40,6 @@ import {
   createSupportEquipmentCatalog,
   updateSupportEquipmentCatalog,
 } from './controllers/catalogController';
-import {
-  getBasicSurveyForSync,
-  listPublicSurveysForSync,
-} from './controllers/publicSyncController';
 
 export const app = express();
 
@@ -57,17 +52,8 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'bmkg-presurvei-session-secret-key-2026',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 12, // 12 hours
-    },
-  })
-);
+// Autentikasi per-tab: token Bearer + header X-Portal (tanpa cookie sesi bersama)
+app.use(attachAuth);
 
 app.use(inertiaMiddleware('2.0.0'));
 
@@ -88,7 +74,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     return res.status(200).json({
       status: 'ok',
       service: 'bmkg-presurvei-app',
-      database: 'db_presurvei',
+      database: 'db_survei',
       version: '2.0.0',
       counts: {
         surveys: surveyCount,
@@ -107,13 +93,16 @@ app.get('/api/health', async (_req: Request, res: Response) => {
   }
 });
 
-// Fase F1 — Authentication & Quick Demo Switcher Routes
+// Fase F1 - Authentication Routes
 app.post('/api/auth/login', login);
-app.post('/api/auth/demo-switch', demoSwitch);
 app.get('/api/auth/me', me);
 app.post('/api/auth/logout', logout);
 
-// Fase F1 — Dashboard Data Route
+// Guard global: seluruh API selain health & auth wajib login; /api/admin/* wajib ADMIN
+app.use('/api/admin', requireRole('ADMIN'));
+app.use(['/api/dashboard', '/api/stations', '/api/surveys', '/api/catalog'], requireAuth);
+
+// Fase F1 - Dashboard Data Route
 app.get('/api/dashboard', getDashboardData);
 
 // Fase F2 — Survey Wizard Step 1 & Step 2 Routes
@@ -169,10 +158,6 @@ app.put(
   uploadCatalogPhoto.single('photo'),
   updateSupportEquipmentCatalog
 );
-
-// Fase F6 — Endpoint Antar-Layanan Berpengaman Token (Auto-Fill Pasca-Survei)
-app.get('/api/public/surveys', verifyServiceToken, listPublicSurveysForSync);
-app.get('/api/public/surveys/:surveyCode/basic', verifyServiceToken, getBasicSurveyForSync);
 
 // Unmatched API routes return JSON 404 instead of falling through to SPA HTML
 app.use('/api', (_req: Request, res: Response) => {

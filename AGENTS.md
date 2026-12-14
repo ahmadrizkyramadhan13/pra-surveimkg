@@ -1,7 +1,7 @@
 # BMKG Pre-Survey Telemetry System — Agent Master Instructions
 
 ## 1. Identitas & Batas Sistem
-Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database MySQL `db_presurvei`.
+Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database MySQL `db_survei`.
 - **Tugas Utama:** Mengelola persiapan keberangkatan survei (pilih lokasi di peta Leaflet OSM, isi jadwal rencana & tim, unggah 2 surat izin dengan fitur otomatis terceklis, pilih katalog alat bergambar & uji kesiapan alat, verifikasi keberangkatan oleh Admin) hingga **ceklis pengembalian alat** setelah barang tiba kembali di kantor (`returnedAt`).
 - **Batas Tegas (DILARANG DIKERJAKAN DI SINI):**
   1. TIDAK menggunakan Python dan TIDAK mengolah file CSV telemetri/statistik.
@@ -9,10 +9,10 @@ Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database
   3. TIDAK membuat SK Kelaikan atau Laporan Hasil Survei PDF.
 
 ## 2. Tech Stack
-- **Backend:** Node.js, Express.js, Prisma ORM (`prisma/schema.prisma`), MySQL (`db_presurvei`), Multer (upload PDF/JPG/PNG maks 10 MB), Express-Session + Bcrypt.
+- **Backend:** Node.js, Express.js, Prisma ORM (`prisma/schema.prisma`), MySQL (`db_survei`), Multer (upload PDF/JPG/PNG maks 10 MB), Express-Session + Bcrypt.
 - **Frontend:** React 18, TypeScript, Tailwind CSS, `react-leaflet` + `leaflet` (OpenStreetMap gratis, DILARANG memakai Google Maps API berbayar).
 
-## 3. Sepuluh Aturan Emas (Wajib Dipatuhi Agen)
+## 3. Sembilan Aturan Emas (Wajib Dipatuhi Agen)
 1. **Jangan Ubah Nama Field Skema:** Patuhi 100% nama tabel, kolom, dan enum di `prisma/schema.prisma`.
 2. **Hanya 2 Peran (`Role`):** `USER` (Penguji / Tim Survei) dan `ADMIN` (Verifikator & Pengelola Katalog).
 3. **Alat Utama vs Alat Pendukung:**
@@ -37,5 +37,9 @@ Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database
      * Alat Utama yang `returnCondition == BAIK` diubah menjadi `condition = BAIK, availability = TERSEDIA`.
      * Alat Utama yang `returnCondition == RUSAK` diubah di tabel master `MainEquipmentUnit` menjadi `condition = RUSAK, availability = DALAM_PERBAIKAN`.
      * Alat Pendukung: `availableQty` ditambah sebesar `qtyReturnedGood`, dan jika `qtyDamagedOrLost > 0` maka `totalStock` dikurangi sebesar `qtyDamagedOrLost`.
-10. **Endpoint Antar-Layanan Berpengaman Token:**
-    - Endpoint `GET /api/public/surveys/:surveyCode/basic` wajib memeriksa header `X-Service-Token` (`process.env.INTER_SERVICE_TOKEN`) dan hanya mengembalikan 7 atribut: `surveyCode`, `locationName`, `latitude`, `longitude`, `stationCode`, `plannedDeparture`, `plannedReturn`.
+
+
+## 4. Arsitektur Database Tunggal
+- `PRA-SURVEIMKG` (port 3001) dan `POST-SURVEIMKG` (port 3002) berbagi satu database `db_survei`. Repo ini adalah **Migration Owner**; `prisma/schema.prisma` memuat domain Pra-Survei dan Pasca-Survei (`post_*`).
+- TIDAK ada Push Sync / webhook / endpoint antar-layanan. Tabel `User` & enum `Role` dipakai bersama.
+- Autentikasi: token Bearer per-tab (`sessionStorage`) + header `X-Portal`; `/portal/login` hanya USER, `/portal/admin/login` hanya ADMIN.

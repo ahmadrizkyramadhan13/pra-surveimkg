@@ -13,21 +13,18 @@ class HttpValidationError extends Error {
 }
 
 async function resolveAdminActor(req: Request, res: Response): Promise<number | null> {
-  if (req.session?.user && req.session.user.role !== 'ADMIN') {
+  if (req.authUser && req.authUser.role !== 'ADMIN') {
     res.status(403).json({
       error: 'Akses ditolak: Hanya peran ADMIN yang berwenang melakukan tindakan verifikasi ini.',
     });
     return null;
   }
 
-  if (req.session?.user?.id) {
-    return req.session.user.id;
+  if (req.authUser?.id) {
+    return req.authUser.id;
   }
 
-  const defaultAdmin = await prisma.user.findFirst({
-    where: { role: 'ADMIN' },
-  });
-  return defaultAdmin?.id ?? 1;
+  return null;
 }
 
 /**

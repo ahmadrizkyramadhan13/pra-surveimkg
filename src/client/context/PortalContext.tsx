@@ -2,12 +2,12 @@ import { useLocation } from 'react-router-dom';
 import { User } from '../types/domain';
 import { useAuth } from './AuthContext';
 import {
+  EMPTY_USER,
   getPortalFromPath,
   mapToPortalPath,
   PORTAL_BASE,
   PORTAL_LOGIN_PATH,
   PORTAL_SESSION_KEYS,
-  PORTAL_USERS,
   PortalKind,
   roleToPortal,
 } from './portalSession';
@@ -18,7 +18,6 @@ export {
   PORTAL_BASE,
   PORTAL_LOGIN_PATH,
   PORTAL_SESSION_KEYS,
-  PORTAL_USERS,
   roleToPortal,
 };
 export type { PortalKind };
@@ -45,7 +44,7 @@ export function usePortal(): PortalInfo {
     loginPath: PORTAL_LOGIN_PATH[portal],
     isAdminPortal: portal === 'admin',
     isUserPortal: portal === 'user',
-    user: sessionUser ?? PORTAL_USERS[portal],
+    user: sessionUser ?? EMPTY_USER,
     toPath: (path: string) => mapToPortalPath(path, portal),
   };
 }

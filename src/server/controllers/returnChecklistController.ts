@@ -217,7 +217,7 @@ export async function submitUserReturnChecklist(req: Request, res: Response) {
       });
     }
 
-    const actorId = req.session?.user?.id ?? existing.createdById;
+    const actorId = req.authUser?.id ?? existing.createdById;
 
     await prisma.$transaction(async (tx) => {
       for (const m of mainUpdates) {
@@ -295,16 +295,15 @@ export async function submitUserReturnChecklist(req: Request, res: Response) {
  */
 export async function confirmReturnByAdmin(req: Request, res: Response) {
   try {
-    if (req.session?.user && req.session.user.role !== 'ADMIN') {
+    if (req.authUser && req.authUser.role !== 'ADMIN') {
       return res.status(403).json({
         error: 'Akses ditolak: Hanya ADMIN yang dapat mengonfirmasi pengembalian peralatan.',
       });
     }
 
-    let adminId = req.session?.user?.id;
+    const adminId = req.authUser?.id;
     if (!adminId) {
-      const defaultAdmin = await prisma.user.findFirst({ where: { role: 'ADMIN' } });
-      adminId = defaultAdmin?.id ?? 1;
+      return res.status(401).json({ error: 'Sesi belum terautentikasi. Silakan login terlebih dahulu.' });
     }
 
     const { idOrCode } = req.params;
@@ -455,16 +454,15 @@ export async function confirmReturnByAdmin(req: Request, res: Response) {
  */
 export async function returnChecklistToOnSurvey(req: Request, res: Response) {
   try {
-    if (req.session?.user && req.session.user.role !== 'ADMIN') {
+    if (req.authUser && req.authUser.role !== 'ADMIN') {
       return res.status(403).json({
         error: 'Akses ditolak: Hanya ADMIN yang dapat mengembalikan ceklis untuk koreksi.',
       });
     }
 
-    let adminId = req.session?.user?.id;
+    const adminId = req.authUser?.id;
     if (!adminId) {
-      const defaultAdmin = await prisma.user.findFirst({ where: { role: 'ADMIN' } });
-      adminId = defaultAdmin?.id ?? 1;
+      return res.status(401).json({ error: 'Sesi belum terautentikasi. Silakan login terlebih dahulu.' });
     }
 
     const { idOrCode } = req.params;

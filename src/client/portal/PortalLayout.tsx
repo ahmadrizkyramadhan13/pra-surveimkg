@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -6,8 +6,6 @@ import {
   PORTAL_LOGIN_PATH,
   PortalKind,
 } from '../context/PortalContext';
-
-let serverSessionCleared = false;
 
 interface PortalLayoutProps {
   portal: PortalKind;
@@ -17,23 +15,13 @@ interface PortalLayoutProps {
  * Pembungkus & Route Guard portal terisolasi per tab (`sessionStorage`):
  * - `/portal/user/*` wajib memiliki sesi aktif `bmkg_user_session` (jika tidak -> `/portal/login`).
  * - `/portal/admin/*` wajib memiliki sesi aktif `bmkg_admin_session` (jika tidak -> `/portal/admin/login`).
- *
- * Selain itu, cookie sesi global server dibersihkan satu kali saat memasuki portal
- * agar dua tab berdampingan (User & Admin) tidak saling menimpa peran pada request API.
+ * Backend memvalidasi token Bearer per-tab, sehingga dua tab tidak saling menimpa.
  */
 export const PortalLayout: React.FC<PortalLayoutProps> = ({ portal }) => {
   const { getSessionForPortal } = useAuth();
   const location = useLocation();
-  const didRun = useRef(false);
 
   const activeSession = getSessionForPortal(portal);
-
-  useEffect(() => {
-    if (!activeSession || didRun.current || serverSessionCleared) return;
-    didRun.current = true;
-    serverSessionCleared = true;
-    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
-  }, [activeSession]);
 
   if (!activeSession) {
     return (

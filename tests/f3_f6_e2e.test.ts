@@ -1,9 +1,10 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import request from 'supertest';
+import { loginAs } from './helpers/auth';
 import { app } from '../src/server/app';
 import { prisma } from '../src/server/prisma';
 
-describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pengembalian, Katalog & Public Sync API', () => {
+describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pengembalian, Katalog', () => {
   const agent = request.agent(app);
   let testSurveyCode = '';
   let testMainUnit1Id = 0; // ANM-ULTR-05
@@ -55,7 +56,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     });
 
     // Login sebagai USER
-    await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+    await loginAs(agent, 'USER');
 
     // Ambil unit katalog yang TERSEDIA dan BAIK
     const catRes = await agent.get('/api/catalog');
@@ -249,7 +250,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
   });
 
   it('F4.1 — Admin mengembalikan untuk revisi (wajib revisionNotes -> REVISION_REQUIRED) lalu User mengajukan ulang', async () => {
-    await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+    await loginAs(agent, 'ADMIN');
 
     // Tolak tanpa catatan revisi -> harus 400
     const rejectEmpty = await agent
@@ -266,14 +267,14 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     expect(rejectOk.body.survey.revisionNotes).toContain('Surat Izin Keluar BMN');
 
     // User mengajukan ulang setelah perbaikan
-    await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+    await loginAs(agent, 'USER');
     const resubmit = await agent.post(`/api/surveys/${testSurveyCode}/submit`).send({});
     expect(resubmit.status).toBe(200);
     expect(resubmit.body.survey.status).toBe('WAITING_ADMIN_VERIFY');
   });
 
   it('F4.2 & F4.3 — Admin Verifikasi 2 Surat & Transaksi Atomik Setujui Keberangkatan (ON_SURVEY)', async () => {
-    await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+    await loginAs(agent, 'ADMIN');
 
     // Coba setujui sebelum kedua surat diverifikasi -> harus ditolak 400
     const approveBeforeVerify = await agent
@@ -324,7 +325,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
   });
 
   it('F5.1 — User mengisi Ceklis Pengembalian Alat (validasi rumus ketat & ubah status ke RETURN_CHECKED)', async () => {
-    await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+    await loginAs(agent, 'USER');
 
     // Validasi 1: returnedAt < actualDeparture harus ditolak 400
     const badDate = await agent.post(`/api/surveys/${testSurveyCode}/return-checklist`).send({
@@ -447,7 +448,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
   });
 
   it('F5.2 — Admin Konfirmasi Pengembalian (prisma.$transaction -> COMPLETED, rekonsiliasi stok & kunci unit RUSAK)', async () => {
-    await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+    await loginAs(agent, 'ADMIN');
 
     const confirmRes = await agent
       .post(`/api/admin/surveys/${testSurveyCode}/confirm-return`)
@@ -507,7 +508,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     expect(addMainRes.body.mainUnit.matra).toBe('UDARA');
 
     // Uji skenario HILANG: User melaporkan unit TEST-SNS-99 HILANG saat kembali -> Admin confirm -> terkunci HILANG
-    await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+    await loginAs(agent, 'USER');
     const lostSurveyRes = await agent.post('/api/surveys').send({
       title: 'Uji Siklus Unit Hilang',
       division: 'GEOFISIKA',
@@ -550,7 +551,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
       });
       await agent.post(`/api/surveys/${lostSurveyCode}/submit`).send({});
 
-      await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+      await loginAs(agent, 'ADMIN');
       await agent
         .patch(`/api/admin/surveys/${lostSurveyCode}/documents/APPROVAL_LETTER/verify`)
         .send({ isVerified: true });
@@ -560,7 +561,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
       const appLost = await agent.post(`/api/admin/surveys/${lostSurveyCode}/approve`).send({});
       expect(appLost.status).toBe(200);
 
-      await agent.post('/api/auth/demo-switch').send({ role: 'USER' });
+      await loginAs(agent, 'USER');
       const retLost = await agent.post(`/api/surveys/${lostSurveyCode}/return-checklist`).send({
         actualDeparture: '2026-12-20T08:00:00.000Z',
         returnedAt: '2026-12-22T17:00:00.000Z',
@@ -576,7 +577,7 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
       });
       expect(retLost.status).toBe(200);
 
-      await agent.post('/api/auth/demo-switch').send({ role: 'ADMIN' });
+      await loginAs(agent, 'ADMIN');
       const confLost = await agent
         .post(`/api/admin/surveys/${lostSurveyCode}/confirm-return`)
         .send({});
@@ -590,59 +591,5 @@ describe('Fase F3, F4, F5 & F6 — Uji Alat, Verifikasi Atomik Admin, Ceklis Pen
     } finally {
       await prisma.survey.deleteMany({ where: { surveyCode: lostSurveyCode } });
     }
-  });
-
-  it('F6.1 — Endpoint Antar-Layanan GET /api/public/surveys/:surveyCode/basic & GET /api/public/surveys dengan X-Service-Token untuk Auto-Fill Pasca-Survei', async () => {
-    // 1. Tanpa X-Service-Token -> 401
-    const noTokenRes = await request(app).get(`/api/public/surveys/${testSurveyCode}/basic`);
-    expect(noTokenRes.status).toBe(401);
-
-    // 2. Token salah -> 401
-    const badTokenRes = await request(app)
-      .get(`/api/public/surveys/${testSurveyCode}/basic`)
-      .set('X-Service-Token', 'token-salah');
-    expect(badTokenRes.status).toBe(401);
-
-    // 3. Tiket yang masih POSTPONED (SRV-2026-003) -> 422
-    const validToken =
-      process.env.INTER_SERVICE_TOKEN || 'bmkg-sync-presurvei-to-postsurvei-token-2026';
-    const postponedRes = await request(app)
-      .get('/api/public/surveys/SRV-2026-003/basic')
-      .set('X-Service-Token', validToken);
-    expect(postponedRes.status).toBe(422);
-
-    // 4. Tiket yang sudah ON_SURVEY / COMPLETED -> 200 dengan JSON lengkap untuk Auto-Fill Pasca-Survei
-    const syncRes = await request(app)
-      .get(`/api/public/surveys/${testSurveyCode}/basic`)
-      .set('X-Service-Token', validToken);
-    expect(syncRes.status).toBe(200);
-
-    expect(syncRes.body.surveyCode).toBe(testSurveyCode);
-    expect(syncRes.body.title).toBe('Survei E2E Fase F3-F6 Kalibrasi AWS Bogor');
-    expect(syncRes.body.division).toBe('KLIMATOLOGI');
-    expect(syncRes.body.matras).toEqual(['DARAT']);
-    expect(syncRes.body.province).toBe('Jawa Barat');
-    expect(syncRes.body.city).toBe('Kota Bogor');
-    expect(syncRes.body.district).toBe('Tanah Sareal');
-    expect(syncRes.body.locationDetail).toBe('Stasiun Klimatologi Jawa Barat, Bogor');
-    expect(syncRes.body.status).toBe('COMPLETED');
-    expect(syncRes.body.actualDeparture).toBeTruthy();
-    expect(syncRes.body.returnedAt).toBeTruthy();
-    expect(typeof syncRes.body.latitude).toBe('number');
-    expect(typeof syncRes.body.longitude).toBe('number');
-    expect(Array.isArray(syncRes.body.teamMembers)).toBe(true);
-    expect(syncRes.body.teamMembers.length).toBe(2);
-    expect(syncRes.body.teamMembers[1].memberNip).toBeNull();
-    expect(syncRes.body.teamMembers[1].institution).toBe('IPB University');
-
-    // 5. List endpoint GET /api/public/surveys
-    const listRes = await request(app)
-      .get('/api/public/surveys')
-      .set('X-Service-Token', validToken);
-    expect(listRes.status).toBe(200);
-    expect(Array.isArray(listRes.body.surveys)).toBe(true);
-    expect(
-      listRes.body.surveys.some((s: { surveyCode: string }) => s.surveyCode === testSurveyCode)
-    ).toBe(true);
   });
 });

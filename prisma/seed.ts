@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import {
   PrismaClient,
   Role,
@@ -72,42 +73,46 @@ async function ensureFourDocumentSlots(
 }
 
 async function main() {
-  console.log('🌱 Memulai proses seeding database mandiri db_presurvei (Revisi Konsultasi Pak Najib)...');
+  console.log('🌱 Memulai proses seeding database mandiri db_survei (Revisi Konsultasi Pak Najib)...');
 
-  const dummyHash = '$2b$10$EpRnTzVlqHNP0.fUbXUwSOyuiXe/QLSUG6xNekdHgTGmrpHEfIoxm';
+  // Password pengembangan (hash bcrypt asli). Ganti lewat env SEED_USER_PASSWORD / SEED_ADMIN_PASSWORD.
+  const userPassword = process.env.SEED_USER_PASSWORD || 'User@Bmkg2026';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@Bmkg2026';
+  const userHash = await bcrypt.hash(userPassword, 10);
+  const adminHash = await bcrypt.hash(adminPassword, 10);
 
   const userBudi = await prisma.user.upsert({
     where: { nip: '199104102015031004' },
-    update: {},
+    update: { passwordHash: userHash },
     create: {
       nip: '199104102015031004',
       name: 'Budi Santoso, S.Tr.',
       email: 'budi.santoso@bmkg.go.id',
-      passwordHash: dummyHash,
+      passwordHash: userHash,
       role: Role.USER,
     },
   });
 
   const userKevin = await prisma.user.upsert({
     where: { nip: '199408142019021002' },
-    update: {},
+    update: { passwordHash: userHash },
     create: {
       nip: '199408142019021002',
       name: 'Johanes Kevin, S.Tr.Inst',
       email: 'johanes.kevin@bmkg.go.id',
-      passwordHash: dummyHash,
+      passwordHash: userHash,
       role: Role.USER,
     },
   });
 
   const adminAhmad = await prisma.user.upsert({
     where: { nip: '199905222026031001' },
-    update: {},
+    update: { passwordHash: adminHash },
     create: {
       nip: '199905222026031001',
       name: 'Ahmad Rizky Ramadhan',
       email: 'ahmad.rizky@bmkg.go.id',
-      passwordHash: dummyHash,
+      passwordHash: adminHash,
       role: Role.ADMIN,
     },
   });
@@ -798,13 +803,13 @@ async function main() {
   });
 
   console.log(
-    '✅ Seeding db_presurvei selesai! Katalog MainEquipmentUnit (per Divisi & Matra), SupportEquipmentCatalog (Set), dan 4 Tiket Survei (masing-masing 4 slot dokumen) siap digunakan.'
+    '✅ Seeding db_survei selesai! Katalog MainEquipmentUnit (per Divisi & Matra), SupportEquipmentCatalog (Set), dan 4 Tiket Survei (masing-masing 4 slot dokumen) siap digunakan.'
   );
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Gagal menjalankan seeder db_presurvei:', e);
+    console.error('❌ Gagal menjalankan seeder db_survei:', e);
     process.exit(1);
   })
   .finally(async () => {

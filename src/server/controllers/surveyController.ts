@@ -282,10 +282,9 @@ export async function createSurveyStep1(req: Request, res: Response) {
       });
     }
 
-    let creatorId = req.session?.user?.id;
+    const creatorId = req.authUser?.id;
     if (!creatorId) {
-      const defaultUser = await prisma.user.findFirst({ where: { role: 'USER' } });
-      creatorId = defaultUser?.id ?? 1;
+      return res.status(401).json({ error: 'Sesi belum terautentikasi. Silakan login terlebih dahulu.' });
     }
 
     let stationId: number | null = null;
@@ -500,7 +499,7 @@ export async function updateSurveyStep1(req: Request, res: Response) {
       }
     }
 
-    const actorId = req.session?.user?.id ?? existing.createdById;
+    const actorId = req.authUser?.id ?? existing.createdById;
 
     const updated = await prisma.$transaction(async (tx) => {
       if (Array.isArray(teamMembers)) {
@@ -619,7 +618,7 @@ export async function uploadSurveyLetter(req: Request, res: Response) {
       });
     }
 
-    const actorId = req.session?.user?.id ?? existing.createdById;
+    const actorId = req.authUser?.id ?? existing.createdById;
     const fileUrl = `/uploads/documents/${file.filename}`;
 
     const doc = await prisma.$transaction(async (tx) => {
@@ -780,7 +779,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
       });
     }
 
-    const actorId = req.session?.user?.id ?? existing.createdById;
+    const actorId = req.authUser?.id ?? existing.createdById;
 
     // Resolve Main Equipment Units
     const resolvedMainItems: Array<{
@@ -1001,7 +1000,7 @@ export async function submitSurveyForVerification(req: Request, res: Response) {
       });
     }
 
-    const actorId = req.session?.user?.id ?? existing.createdById;
+    const actorId = req.authUser?.id ?? existing.createdById;
 
     const mainItems = existing.mainItems || [];
     const supportItems = existing.supportItems || [];

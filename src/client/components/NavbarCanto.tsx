@@ -137,10 +137,11 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
     /\/(?:surveys|verification|return-checklist|print-checklist)\/([^/]+)/
   );
   const currentSurveyCode = activeSurveyCodeMatch?.[1];
+  const postSurveyBaseUrl = (import.meta.env.VITE_POST_SURVEY_URL || '').replace(/\/+$/, '');
   const pascaSurveiUrl =
     currentSurveyCode && currentSurveyCode !== 'create'
-      ? `http://localhost:3002?surveyCode=${encodeURIComponent(currentSurveyCode)}`
-      : 'http://localhost:3002';
+      ? `${postSurveyBaseUrl}?surveyCode=${encodeURIComponent(currentSurveyCode)}`
+      : postSurveyBaseUrl || '#';
 
   const normalizedPath = location.pathname.replace(/\/+$/, '');
 
@@ -401,7 +402,7 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           </div>
         </div>
 
-        {/* Right: Search, Theme Toggle, Active Portal Identity Badge, Logout & Online Sync */}
+        {/* Right: Search, Theme Toggle, Active Portal Identity Badge, Logout */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {onSearchChange && (
             <div className="relative hidden xl:block w-52">
@@ -460,11 +461,6 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
             <span className="hidden sm:inline">Keluar</span>
           </button>
 
-          {/* Online Sync Badge */}
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-            <span>Online Sync</span>
-          </div>
         </div>
       </header>
     </>

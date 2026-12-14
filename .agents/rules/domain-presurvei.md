@@ -1,4 +1,4 @@
-# Aturan Domain & State Machine — Modul Pra-Survei BMKG (`db_presurvei`)
+# Aturan Domain & State Machine — Modul Pra-Survei BMKG (`db_survei`)
 
 1. `DRAFT` -> `POSTPONED`: Otomatis saat `USER` menyimpan hasil uji alat di Layar 5 dan terdapat >= 1 alat `TERKENDALA`.
 2. `POSTPONED` -> `DRAFT` / `WAITING_ADMIN_VERIFY`: Saat alat yang terkendala diganti atau diuji ulang menjadi `LOLOS` / `SIAP`.

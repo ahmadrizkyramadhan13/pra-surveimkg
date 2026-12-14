@@ -17,22 +17,22 @@ export const PORTAL_SESSION_KEYS: Record<PortalKind, string> = {
   admin: 'bmkg_admin_session',
 };
 
-export const PORTAL_USERS: Record<PortalKind, User> = {
-  user: {
-    id: 1,
-    nip: '199104102015031004',
-    name: 'Budi Santoso, S.Tr.',
-    email: 'budi.santoso@bmkg.go.id',
-    role: 'USER',
-  },
-  admin: {
-    id: 2,
-    nip: '199905222026031001',
-    name: 'Ahmad Rizky Ramadhan',
-    email: 'ahmad.rizky@bmkg.go.id',
-    role: 'ADMIN',
-  },
+/** Placeholder netral (bukan identitas) untuk render sebelum redirect ke halaman login. */
+export const EMPTY_USER: User = { id: 0, nip: '', name: '', email: '', role: 'USER' };
+
+export const PORTAL_TOKEN_KEYS: Record<PortalKind, string> = {
+  user: 'bmkg_user_token',
+  admin: 'bmkg_admin_token',
 };
+
+export function readPortalToken(portal: PortalKind): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(PORTAL_TOKEN_KEYS[portal]);
+  } catch {
+    return null;
+  }
+}
 
 export function getPortalFromPath(pathname: string): PortalKind | null {
   if (
@@ -58,7 +58,7 @@ export function readPortalSession(portal: PortalKind): User | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.sessionStorage.getItem(PORTAL_SESSION_KEYS[portal]);
-    if (!raw) return null;
+    if (!raw || !window.sessionStorage.getItem(PORTAL_TOKEN_KEYS[portal])) return null;
     const parsed = JSON.parse(raw) as Partial<User>;
     const expectedRole: Role = portal === 'admin' ? 'ADMIN' : 'USER';
     if (
@@ -83,10 +83,11 @@ export function readPortalSession(portal: PortalKind): User | null {
   }
 }
 
-export function writePortalSession(portal: PortalKind, user: User): void {
+export function writePortalSession(portal: PortalKind, user: User, token: string): void {
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.setItem(PORTAL_SESSION_KEYS[portal], JSON.stringify(user));
+    window.sessionStorage.setItem(PORTAL_TOKEN_KEYS[portal], token);
   } catch {
     // Ignore storage write errors
   }
@@ -96,6 +97,7 @@ export function clearPortalSession(portal: PortalKind): void {
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.removeItem(PORTAL_SESSION_KEYS[portal]);
+    window.sessionStorage.removeItem(PORTAL_TOKEN_KEYS[portal]);
   } catch {
     // Ignore storage remove errors
   }

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import request from 'supertest';
 import path from 'path';
+import { loginAs } from './helpers/auth';
 import { app } from '../src/server/app';
 import { prisma } from '../src/server/prisma';
 
@@ -18,33 +19,20 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
     }
   });
 
-  it('F1.1 — Login menggunakan NIP USER (Budi Santoso - 199104102015031004) berhasil dan menyimpan sesi', async () => {
-    const res = await agent.post('/api/auth/login').send({
-      identifier: '199104102015031004',
-      password: 'KalibrasiBmkg2025!',
-    });
-
-    expect(res.status).toBe(200);
-    expect(res.body.user).toBeDefined();
-    expect(res.body.user.nip).toBe('199104102015031004');
-    expect(res.body.user.role).toBe('USER');
-    expect(res.body.user.name).toContain('Budi Santoso');
+  it('F1.1 - Login NIP USER (Budi Santoso) berhasil dengan hash bcrypt asli', async () => {
+    const body = await loginAs(agent, 'USER');
+    expect(body.user.nip).toBe('199104102015031004');
+    expect(body.user.role).toBe('USER');
+    expect(body.user.name).toContain('Budi Santoso');
   });
 
-  it('F1.2 — Quick Demo Switcher berpindah instan ke ADMIN (Ahmad Rizky Ramadhan) dan kembali ke USER', async () => {
-    const switchAdmin = await agent.post('/api/auth/demo-switch').send({
-      role: 'ADMIN',
-    });
-    expect(switchAdmin.status).toBe(200);
-    expect(switchAdmin.body.user.role).toBe('ADMIN');
-    expect(switchAdmin.body.user.nip).toBe('199905222026031001');
-
-    const switchUser = await agent.post('/api/auth/demo-switch').send({
-      role: 'USER',
-    });
-    expect(switchUser.status).toBe(200);
-    expect(switchUser.body.user.role).toBe('USER');
-    expect(switchUser.body.user.nip).toBe('199104102015031004');
+  it('F1.2 - Login ADMIN (Ahmad Rizky Ramadhan) berhasil lalu kembali ke USER', async () => {
+    const adminBody = await loginAs(agent, 'ADMIN');
+    expect(adminBody.user.role).toBe('ADMIN');
+    expect(adminBody.user.nip).toBe('199905222026031001');
+    const userBody = await loginAs(agent, 'USER');
+    expect(userBody.user.role).toBe('USER');
+    expect(userBody.user.nip).toBe('199104102015031004');
   });
 
   it('F1.3 — GET /api/dashboard mengembalikan 4 KPI dinamis dan 4 tiket survei (SRV-2026-001 s/d SRV-2026-004)', async () => {

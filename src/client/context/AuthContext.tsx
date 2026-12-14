@@ -3,32 +3,13 @@ import { useLocation } from 'react-router-dom';
 import { Role, User } from '../types/domain';
 import {
   clearPortalSession,
+  EMPTY_USER,
   getPortalFromPath,
   PortalKind,
-  PORTAL_USERS,
   readPortalSession,
   roleToPortal,
   writePortalSession,
 } from './portalSession';
-
-/**
- * Alias username praktis yang dipetakan ke NIP resmi di database `db_presurvei`,
- * tetap diverifikasi oleh endpoint backend `/api/auth/login` dan dipisahkan ketat per peran.
- */
-const USER_LOGIN_ALIASES: Record<string, string> = {
-  petugas: '199104102015031004',
-  budi: '199104102015031004',
-  'budi.santoso': '199104102015031004',
-  kevin: '199408142019021002',
-  'johanes.kevin': '199408142019021002',
-};
-
-const ADMIN_LOGIN_ALIASES: Record<string, string> = {
-  admin: '199905222026031001',
-  administrator: '199905222026031001',
-  ahmad: '199905222026031001',
-  'ahmad.rizky': '199905222026031001',
-};
 
 interface AuthContextValue {
   user: User;
@@ -39,14 +20,13 @@ interface AuthContextValue {
   loginPortal: (portal: PortalKind, identifier: string, password: string) => Promise<User>;
   logoutPortal: (portal: PortalKind) => void;
   loginWithCredentials: (identifier: string, password: string, role?: Role) => Promise<User>;
-  switchDemoUser: (role: Role) => Promise<User>;
   logoutUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
- * Isolasi Sesi per Tab berbasis `sessionStorage`:
+ * Isolasi Sesi per Tab berbasis `sessionStorage` (user + token Bearer dari backend):
  * - `bmkg_user_session`  -> sesi Portal Petugas Survei (`/portal/user/*`)
  * - `bmkg_admin_session` -> sesi Portal Administrator (`/portal/admin/*`)
  *
@@ -72,14 +52,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const trimmedPass = password;
 
       if (!cleaned || !trimmedPass) {
-        throw new Error('NIP / Username dan kata sandi wajib diisi.');
+        throw new Error('NIP / Email dan kata sandi wajib diisi.');
       }
-
-      const lower = cleaned.toLowerCase();
-      const resolvedIdentifier =
-        targetPortal === 'admin'
-          ? ADMIN_LOGIN_ALIASES[lower] || cleaned
-          : USER_LOGIN_ALIASES[lower] || cleaned;
 
       const expectedRole: Role = targetPortal === 'admin' ? 'ADMIN' : 'USER';
 
@@ -87,11 +61,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         res = await fetch('/api/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          // Penting: credentials 'omit' agar cookie sesi global Express tidak menimpa tab lain
-          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json', 'X-Portal': targetPortal },
+          credentials: 'omit', // tanpa cookie: sesi tiap tab dipisah lewat token sessionStorage
           body: JSON.stringify({
-            identifier: resolvedIdentifier,
+            identifier: cleaned,
             password: trimmedPass,
             role: expectedRole,
           }),
@@ -100,10 +73,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Tidak dapat terhubung ke server autentikasi. Pastikan layanan backend aktif.');
       }
 
-      const data = (await res.json().catch(() => ({}))) as { user?: User; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { user?: User; token?: string; error?: string };
 
-      if (!res.ok || !data.user) {
-        throw new Error(data.error || 'NIP / Username atau kata sandi tidak valid.');
+      if (!res.ok || !data.user || !data.token) {
+        throw new Error(data.error || 'NIP / Email atau kata sandi tidak valid.');
       }
 
       if (data.user.role !== expectedRole) {
@@ -115,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Akun yang dimasukkan tidak memiliki hak akses Administrator.');
       }
 
-      writePortalSession(targetPortal, data.user);
+      writePortalSession(targetPortal, data.user, data.token);
       if (targetPortal === 'admin') {
         setAdminSession(data.user);
       } else {
@@ -138,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const activeUser = useMemo<User>(() => {
     const sess = portal === 'admin' ? adminSession : userSession;
-    return sess ?? PORTAL_USERS[portal];
+    return sess ?? EMPTY_USER;
   }, [portal, adminSession, userSession]);
 
   const value = useMemo<AuthContextValue>(
@@ -152,7 +125,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logoutPortal,
       loginWithCredentials: async (identifier: string, password: string, role?: Role) =>
         loginPortal(role ? roleToPortal(role) : portal, identifier, password),
-      switchDemoUser: async (role: Role) => PORTAL_USERS[roleToPortal(role)],
       logoutUser: async () => {
         logoutPortal(portal);
       },

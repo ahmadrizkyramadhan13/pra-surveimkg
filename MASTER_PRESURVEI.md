@@ -1,6 +1,6 @@
 # MASTER BLUEPRINT & PLAYBOOK ALL-IN-ONE — BMKG Pre-Survey Telemetry System (v2.0 Final)
 
-Dokumen tunggal ini berisi **seluruh kebutuhan dari hulu ke hilir** untuk membangun aplikasi web mandiri **Modul Pra-Survei BMKG (`db_presurvei`)**:
+Dokumen tunggal ini berisi **seluruh kebutuhan dari hulu ke hilir** untuk membangun aplikasi web mandiri **Modul Pra-Survei BMKG (`db_survei`)**:
 1. **Bagian 0:** Prompt Auto-Bootstrap (agar Agent Vibe Coding otomatis mengekstrak semua file, menginstal paket, membuat database, menjalankan migrasi, dan menjalankan *seeder* tanpa *copy-paste* manual).
 2. **Bagian 1:** Product Requirements Document (PRD) Pra-Survei v2.0 Revisi Final (Keputusan Pak Najib).
 3. **Bagian 2:** Kode Utuh `package.json`, `.env`, `.gitignore`, `prisma/schema.prisma`, dan `prisma/seed.ts`.
@@ -31,8 +31,8 @@ Tugas pertamamu adalah melakukan AUTO-BOOTSTRAP proyek dari dokumen tunggal ters
    - `.agent/rules/ui-canto.md`
    - `.agent/workflows/cek-aturan.md`
    - `.agent/workflows/fase-selesai.md`
-2. Jalankan perintah pembuatan database MySQL `db_presurvei` jika belum ada (`CREATE DATABASE IF NOT EXISTS db_presurvei CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`).
-3. Jalankan `npm install`, `npx prisma validate`, `npx prisma migrate dev --name init_db_presurvei`, dan `npx prisma db seed`.
+2. Jalankan perintah pembuatan database MySQL `db_survei` jika belum ada (`CREATE DATABASE IF NOT EXISTS db_survei CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`).
+3. Jalankan `npm install`, `npx prisma validate`, `npx prisma migrate dev --name init_db_survei`, dan `npx prisma db seed`.
 4. Setelah database berhasil ter-seed dengan 4 tiket survei dan katalog alat, laporkan hasilnya dan tunggu perintah saya untuk masuk ke Fase F0.
 ```
 
@@ -42,7 +42,7 @@ Tugas pertamamu adalah melakukan AUTO-BOOTSTRAP proyek dari dokumen tunggal ters
 
 ### 1.1 Tujuan dan Batas Sistem
 * **Nama Sistem:** BMKG Pre-Survey Telemetry System (Sistem Informasi Administrasi, Logistik & Siklus Peralatan Survei BMKG).
-* **Database Mandiri:** MySQL (`db_presurvei`) — terpisah dari database sistem Pasca-Survei.
+* **Database Mandiri:** MySQL (`db_survei`) — terpisah dari database sistem Pasca-Survei.
 * **Tujuan Utama:** Mengelola seluruh siklus persiapan keberangkatan tim survei hingga pertanggungjawaban pengembalian fisik peralatan di kantor, meliputi:
   1. Penentuan lokasi survei pada peta interaktif (Leaflet.js & OpenStreetMap) beserta jadwal rencana dan susunan personel tim ber-NIP.
   2. Pengunggahan 2 dokumen surat administrasi (**Surat Persetujuan Unit** dan **Surat Izin Keluar Barang BMN / Surat Jalan**) oleh `USER` yang otomatis mencentang status kelengkapan berkas (`isUploaded = true`), untuk kemudian diverifikasi oleh `ADMIN`.
@@ -54,7 +54,7 @@ Tugas pertamamu adalah melakukan AUTO-BOOTSTRAP proyek dari dokumen tunggal ters
   2. **Tidak Menggunakan Layanan Python & Tidak Mengolah Data Telemetri:** Pengolahan CSV hasil survei dan pembuatan Laporan PDF hasil survei berada di website Pasca-Survei.
 
 ### 1.2 Kontrak Pertukaran Data ke Website Pasca-Survei (`[USULAN v2]`)
-Meskipun menggunakan database terpisah, website Pra-Survei menyediakan **1 endpoint antar-layanan (read-only)** yang diamankan dengan token layanan (`Header: X-Service-Token`) pada path `GET /api/public/surveys/:surveyCode/basic` `[USULAN v2]`. Endpoint ini hanya mengirimkan **7 atribut dasar** untuk tiket yang sudah mencapai status minimal `ON_SURVEY`:
+Website Pra-Survei dan Pasca-Survei berbagi satu database `db_survei` (Pra-Survei = Migration Owner). Tidak ada endpoint sinkronisasi atau webhook antar-layanan.
 1. `surveyCode` (contoh: `SRV-2026-001`)
 2. `locationName` (contoh: `"Stasiun Meteorologi Kelas I Kemayoran"`)
 3. `latitude` (contoh: `-6.1558`)
@@ -63,7 +63,7 @@ Meskipun menggunakan database terpisah, website Pra-Survei menyediakan **1 endpo
 6. `plannedDeparture` (ISO-8601 DateTime)
 7. `plannedReturn` (ISO-8601 DateTime)
 
-> **Pemisahan Makna Tanggal Kepulangan:** Di database `db_presurvei`, waktu ketika peralatan fisik tiba kembali di kantor dinamai **`returnedAt`** agar tidak rancu dengan atribut `actualReturn` (tanggal selesai pengambilan data lapangan) di sistem Pasca-Survei.
+> **Pemisahan Makna Tanggal Kepulangan:** Di database `db_survei`, waktu ketika peralatan fisik tiba kembali di kantor dinamai **`returnedAt`** agar tidak rancu dengan atribut `actualReturn` (tanggal selesai pengambilan data lapangan) di sistem Pasca-Survei.
 
 ### 1.3 Peran Pengguna (`Role`)
 Sesuai keputusan konsultasi pembimbing lapangan (Pak Najib), sistem hanya memiliki **2 peran**:
@@ -86,7 +86,7 @@ Sesuai keputusan konsultasi pembimbing lapangan (Pak Najib), sistem hanya memili
 ### 1.5 Spesifikasi Fungsional 11 Layar Aplikasi
 
 1. **Layar 1 — Login Sistem (`Auth/Login.tsx`):**
-   * Input `email` atau `nip` dan `password`. Menyediakan opsi tombol *Quick Demo Switcher* (di lingkungan pengembangan) untuk berganti cepat antara akun `USER` (*Budi Santoso, S.Tr.*) dan `ADMIN` (*Ahmad Rizky Ramadhan*).
+   * Input `email` atau `nip` dan `password`. Login terpisah per portal (`/portal/login` hanya USER, `/portal/admin/login` hanya ADMIN) dengan verifikasi bcrypt; tanpa akun/switcher demo.
 2. **Layar 2 — Dashboard Pra-Survei (`Dashboard/Index.tsx`):**
    * 4 Kartu KPI (*Draf & Ditunda*, *Menunggu Verifikasi Admin*, *Sedang Survei di Lapangan*, *Ceklis Kembali & Selesai*).
    * Daftar kartu survei bergaya *Canto Clean White* (tanpa aksen `border-l-4`) dengan tombol aksi kontekstual.
@@ -126,14 +126,14 @@ Sesuai keputusan konsultasi pembimbing lapangan (Pak Najib), sistem hanya memili
 * **Kebutuhan Non-Fungsional:**
   1. **Batas Unggah Berkas:** Maksimal `10 MB` per file. Dokumen surat hanya menerima `.pdf`, `.jpg`, `.jpeg`, `.png`; foto katalog menerima `.jpg`, `.jpeg`, `.png`, `.webp`.
   2. **Jejak Audit (`AuditLog`):** Seluruh aksi transisi status survei, pemotongan/pengembalian stok, dan perubahan kondisi kode Alat Utama wajib dicatat ke tabel `AuditLog` beserta `actorId`, `beforeJson`, `afterJson`, dan `createdAt`.
-  3. **Keamanan & Backup:** Kata sandi disimpan dengan *hash* `bcrypt`, endpoint mutasi dilindungi middleware sesi & pemeriksaan `Role`, dan database `db_presurvei` mendukung *scheduled dump* harian (`mysqldump`).
+  3. **Keamanan & Backup:** Kata sandi disimpan dengan *hash* `bcrypt`, endpoint mutasi dilindungi middleware sesi & pemeriksaan `Role`, dan database `db_survei` mendukung *scheduled dump* harian (`mysqldump`).
 * **Daftar Hal yang Perlu Dikonfirmasi Lebih Lanjut (`[PERLU KONFIRMASI]`):**
   1. **`[PERLU KONFIRMASI — BARANG HABIS PAKAI MURNI]`:** Apabila tim membawa item yang murni habis terpakai di lapangan (seperti *Cable Ties* atau *Grease* yang tidak kembali utuh), apakah item tersebut dimasukkan ke kategori **Alat Pendukung** dengan `qtyDamagedOrLost` sebagai jumlah yang terpakai (sehingga mengurangi `totalStock` otomatis), atau tidak perlu dimasukkan ke ceklis pengembalian? *(Saat ini sistem mengakomodasinya melalui pengurangan `totalStock` sebesar `qtyDamagedOrLost` dengan catatan alasan).*
   2. **`[PERLU KONFIRMASI — ALAT UTAMA HILANG DI LAPANGAN]`:** Saat ini pilihan kondisi kepulangan Alat Utama adalah `BAIK` atau `RUSAK` sesuai rekaman diskusi Pak Najib. Jika di kemudian hari terjadi kasus 1 unit Alat Utama **hilang** di lapangan, apakah cukup ditandai `RUSAK` dengan catatan `"HILANG"` pada `returnNotes`, atau perlu nilai enum ketiga `HILANG`?
 
 ---
 
-## BAGIAN 2 — KODE UTUH KONFIGURASI, SKEMA PRISMA & SEEDER (`db_presurvei`)
+## BAGIAN 2 — KODE UTUH KONFIGURASI, SKEMA PRISMA & SEEDER (`db_survei`)
 
 ### FILE: `package.json`
 ```json
@@ -148,7 +148,7 @@ Sesuai keputusan konsultasi pembimbing lapangan (Pak Najib), sistem hanya memili
     "test": "vitest run",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev --name init_db_presurvei",
+    "db:migrate": "prisma migrate dev --name init_db_survei",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio"
   },
@@ -198,7 +198,7 @@ Sesuai keputusan konsultasi pembimbing lapangan (Pak Najib), sistem hanya memili
 ### FILE: `.env` (dan salin juga sebagai `.env.example`)
 ```dotenv
 # Database Mandiri Modul Pra-Survei BMKG (MySQL)
-DATABASE_URL="mysql://root:@localhost:3306/db_presurvei"
+DATABASE_URL="mysql://root:@localhost:3306/db_survei"
 
 # Konfigurasi Server & Sesi
 PORT=3001
@@ -206,7 +206,6 @@ APP_URL="http://localhost:3001"
 SESSION_SECRET="bmkg-presurvei-session-secret-key-2026"
 
 # Token Layanan untuk Endpoint Sinkronisasi Dasar ke Website Pasca-Survei [USULAN v2]
-INTER_SERVICE_TOKEN="bmkg-sync-presurvei-to-postsurvei-token-2026"
 
 # Batas Maksimal Upload File (10 MB)
 MAX_UPLOAD_SIZE_MB=10
@@ -496,7 +495,7 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Memulai proses seeding database mandiri db_presurvei...');
+  console.log('🌱 Memulai proses seeding database mandiri db_survei...');
 
   const dummyHash = '$2b$10$EpRnTzVlqHNP0.fUbXUwSOyuiXe/QLSUG6xNekdHgTGmrpHEfIoxm';
 
@@ -908,12 +907,12 @@ async function main() {
     },
   });
 
-  console.log('✅ Seeding db_presurvei selesai! 4 Tiket Survei, Katalog Alat Utama & Pendukung siap digunakan.');
+  console.log('✅ Seeding db_survei selesai! 4 Tiket Survei, Katalog Alat Utama & Pendukung siap digunakan.');
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Gagal menjalankan seeder db_presurvei:', e);
+    console.error('❌ Gagal menjalankan seeder db_survei:', e);
     process.exit(1);
   })
   .finally(async () => {
@@ -930,7 +929,7 @@ main()
 # BMKG Pre-Survey Telemetry System — Agent Master Instructions
 
 ## 1. Identitas & Batas Sistem
-Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database MySQL `db_presurvei`.
+Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database MySQL `db_survei`.
 - **Tugas Utama:** Mengelola persiapan keberangkatan survei (pilih lokasi di peta Leaflet OSM, isi jadwal rencana & tim, unggah 2 surat izin dengan fitur otomatis terceklis, pilih katalog alat bergambar & uji kesiapan alat, verifikasi keberangkatan oleh Admin) hingga **ceklis pengembalian alat** setelah barang tiba kembali di kantor (`returnedAt`).
 - **Batas Tegas (DILARANG DIKERJAKAN DI SINI):**
   1. TIDAK menggunakan Python dan TIDAK mengolah file CSV telemetri/statistik.
@@ -938,7 +937,7 @@ Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database
   3. TIDAK membuat SK Kelaikan atau Laporan Hasil Survei PDF.
 
 ## 2. Tech Stack
-- **Backend:** Node.js, Express.js, Prisma ORM (`prisma/schema.prisma`), MySQL (`db_presurvei`), Multer (upload PDF/JPG/PNG maks 10 MB), Express-Session + Bcrypt.
+- **Backend:** Node.js, Express.js, Prisma ORM (`prisma/schema.prisma`), MySQL (`db_survei`), Multer (upload PDF/JPG/PNG maks 10 MB), Express-Session + Bcrypt.
 - **Frontend:** React 18, TypeScript, Tailwind CSS, `react-leaflet` + `leaflet` (OpenStreetMap gratis, DILARANG memakai Google Maps API berbayar).
 
 ## 3. Sepuluh Aturan Emas (Wajib Dipatuhi Agen)
@@ -967,12 +966,11 @@ Aplikasi web mandiri (**BMKG Pre-Survey Telemetry System**) menggunakan database
      * Alat Utama yang `returnCondition == RUSAK` diubah di tabel master `MainEquipmentUnit` menjadi `condition = RUSAK, availability = DALAM_PERBAIKAN`.
      * Alat Pendukung: `availableQty` ditambah sebesar `qtyReturnedGood`, dan jika `qtyDamagedOrLost > 0` maka `totalStock` dikurangi sebesar `qtyDamagedOrLost`.
 10. **Endpoint Antar-Layanan Berpengaman Token:**
-    - Endpoint `GET /api/public/surveys/:surveyCode/basic` wajib memeriksa header `X-Service-Token` (`process.env.INTER_SERVICE_TOKEN`) dan hanya mengembalikan 7 atribut: `surveyCode`, `locationName`, `latitude`, `longitude`, `stationCode`, `plannedDeparture`, `plannedReturn`.
 ```
 
 ### FILE: `.agent/rules/domain-presurvei.md`
 ```markdown
-# Aturan Domain & State Machine — Modul Pra-Survei BMKG (`db_presurvei`)
+# Aturan Domain & State Machine — Modul Pra-Survei BMKG (`db_survei`)
 
 1. `DRAFT` -> `POSTPONED`: Otomatis saat `USER` menyimpan hasil uji alat di Layar 5 dan terdapat >= 1 alat `TERKENDALA`.
 2. `POSTPONED` -> `DRAFT` / `WAITING_ADMIN_VERIFY`: Saat alat yang terkendala diganti atau diuji ulang menjadi `LOLOS` / `SIAP`.
@@ -1038,13 +1036,13 @@ Jalankan Fase F0 sesuai `@MASTER_PRESURVEI.md`:
 1. Buat server Express TypeScript di `src/server/app.ts` + singleton Prisma di `src/server/prisma.ts` + pencatat `AuditLog` di `src/server/services/auditService.ts` + middleware upload Multer (`PDF/JPG/PNG` maks 10 MB) di `src/server/middleware/upload.ts`.
 2. Buat konfigurasi frontend Vite + React + Tailwind CSS di `src/client/`.
 3. Buat 9 file gambar SVG/ilustrasi alat di `public/images/catalog/` dan 2 file PDF contoh surat di `public/uploads/documents/` sesuai path yang ada di `prisma/seed.ts` agar seluruh foto katalog dan link surat langsung tampil tanpa broken link.
-4. Buat endpoint `GET /api/health` beserta 1 pengujian Vitest untuk memastikan server dan koneksi Prisma ke `db_presurvei` berjalan normal.
+4. Buat endpoint `GET /api/health` beserta 1 pengujian Vitest untuk memastikan server dan koneksi Prisma ke `db_survei` berjalan normal.
 ```
 
 ### FASE F1 — Autentikasi 2 Peran (`USER` & `ADMIN`), Shell Canto Light, Dashboard (Layar 1 & 2), & Cetak Ceklis A4 (Layar 8a)
 ```text
 Jalankan Fase F1 sesuai `@MASTER_PRESURVEI.md`:
-1. Buat autentikasi session (`USER` dan `ADMIN`) beserta tombol Quick Demo Switcher di navbar untuk berpindah cepat antara `USER` (Budi Santoso - NIP `199104102015031004`) dan `ADMIN` (Ahmad Rizky Ramadhan - NIP `199905222026031001`).
+1. Buat autentikasi session (`USER` dan `ADMIN`), dipisah per portal/tab (token Bearer + `X-Portal`).
 2. Buat `NavbarCanto.tsx` (Top Navigation Bar 64px tanpa sidebar kiri) dan `StatusBadge.tsx` (kartu putih bersih tanpa `border-l-4`).
 3. Buat Layar 1 (`Login.tsx`), Layar 2 (`Dashboard/Index.tsx` dengan 4 KPI + daftar 4 tiket hasil seeder + panduan 4 langkah), dan Layar 8a (`PrintChecklistA4.tsx` ukuran ISO A4 dengan Tabel Alat Utama per kode & Tabel Alat Pendukung per jumlah + kolom centang fisik `[ ] Cek Keluar` dan `[ ] Cek Kembali`).
 ```
@@ -1080,10 +1078,9 @@ Jalankan Fase F5 sesuai `@MASTER_PRESURVEI.md`:
    - Panel Bawah: CRUD Master Katalog Bergambar (`MainEquipmentUnit` & `SupportEquipmentCatalog`) beserta upload foto alat.
 ```
 
-### FASE F6 — Endpoint Sinkronisasi ke Pasca-Survei (`X-Service-Token`), Viewer `AuditLog`, & Pengujian End-to-End
+### FASE F6 � Viewer `AuditLog` & Pengujian End-to-End
 ```text
 Jalankan Fase F6 (Penutup) sesuai `@MASTER_PRESURVEI.md`:
-1. Buat endpoint `GET /api/public/surveys/:surveyCode/basic` yang diamankan dengan header `X-Service-Token` (`process.env.INTER_SERVICE_TOKEN`) dan mengembalikan 7 atribut kontrak bersama (`surveyCode`, `locationName`, `latitude`, `longitude`, `stationCode`, `plannedDeparture`, `plannedReturn`).
 2. Tambahkan tab pemantauan `AuditLog` di halaman Admin.
 3. Buat pengujian otomatis (Vitest + Supertest) yang menguji siklus penuh dari `DRAFT` -> `POSTPONED` -> `WAITING_ADMIN_VERIFY` -> `REVISION_REQUIRED` -> `ON_SURVEY` -> `RETURN_CHECKED` -> `COMPLETED`, lalu jalankan `/cek-aturan` dan `/fase-selesai`.
 ```
