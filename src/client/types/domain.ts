@@ -1,4 +1,4 @@
-﻿export type Role = 'USER' | 'ADMIN';
+export type Role = 'USER' | 'ADMIN';
 
 export type SurveyDivision = 'METEOROLOGI' | 'KLIMATOLOGI' | 'GEOFISIKA';
 export type SurveyMatra = 'DARAT' | 'LAUT' | 'UDARA';
@@ -130,6 +130,7 @@ export interface SurveyMainItem {
   preTestNotes?: string | null;
   testedById?: number | null;
   testedAt?: string | null;
+  testVoltage?: string | null;
   isReturned: boolean;
   returnCondition?: ReturnCondition | null;
   returnNotes?: string | null;
@@ -175,7 +176,7 @@ export interface Survey {
   returnedAt?: string | null;
   scheduleNotes?: string | null;
   leaderName: string;
-  leaderNip: string;
+  leaderNip?: string | null;
   createdById: number;
   createdBy?: User | null;
   revisionNotes?: string | null;
@@ -216,7 +217,42 @@ export const SURVEY_STATUS_LABELS: Record<SurveyStatus, string> = {
   WAITING_ADMIN_VERIFY: 'Menunggu Verifikasi Admin',
   REVISION_REQUIRED: 'Perlu Revisi',
   NEEDS_REVISION: 'Perlu Revisi',
-  ON_SURVEY: 'Sedang Survei / Berangkat',
-  RETURN_CHECKED: 'Ceklis Kembali Diisi',
-  COMPLETED: 'Selesai / Alat Kembali',
+  ON_SURVEY: 'Sedang Survei',
+  RETURN_CHECKED: 'Menunggu Verifikasi Pengembalian',
+  COMPLETED: 'Selesai',
 };
+
+/** Konfigurasi 4 dokumen persyaratan izin (2 wajib + 2 opsional) - sumber tunggal label di seluruh UI. */
+export const DOCUMENT_CONFIG: Array<{
+  docType: DocumentType;
+  number: number;
+  label: string;
+  required: boolean;
+}> = [
+  { docType: 'APPROVAL_LETTER', number: 1, label: 'Surat Persetujuan Unit Kerja', required: true },
+  { docType: 'BMN_EXIT_PERMIT', number: 2, label: 'Surat Izin Keluar BMN', required: true },
+  { docType: 'REQUEST_LETTER', number: 3, label: 'Surat Permintaan Eksternal', required: false },
+  { docType: 'PKS_DOCUMENT', number: 4, label: 'Perjanjian Kerja Sama (PKS)', required: false },
+];
+
+export const DOCUMENT_LABELS: Record<DocumentType, string> = {
+  APPROVAL_LETTER: 'Surat Persetujuan Unit Kerja',
+  BMN_EXIT_PERMIT: 'Surat Izin Keluar BMN',
+  REQUEST_LETTER: 'Surat Permintaan Eksternal',
+  PKS_DOCUMENT: 'Perjanjian Kerja Sama (PKS)',
+};
+
+/**
+ * Status tampilan siklus survei. Setelah Admin menyetujui (DB: ON_SURVEY), tiket tampil
+ * "Disetujui" sampai tanggal rencana berangkat (plannedDeparture) tiba, lalu otomatis
+ * tampil "Sedang Survei" hingga pengembalian diselesaikan.
+ */
+export function isApprovedAwaitingDeparture(
+  status: SurveyStatus | string,
+  plannedDeparture?: string | null,
+  now: number = Date.now()
+): boolean {
+  if (status !== 'ON_SURVEY' || !plannedDeparture) return false;
+  const dep = new Date(plannedDeparture).getTime();
+  return !Number.isNaN(dep) && now < dep;
+}

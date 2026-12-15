@@ -444,7 +444,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-medium text-slate-500 dark:text-slate-300 shrink-0">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
-                Tahap: Audit Fisik Lapangan
+                Tahap: Verifikasi Laporan Pengembalian
               </span>
             </div>
 
@@ -585,11 +585,11 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
             </div>
 
-            {/* Tabel Verifikasi Fisik Admin */}
+            {/* Tabel Verifikasi Laporan Pengembalian */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Tabel Verifikasi Fisik Admin
+                  Tabel Verifikasi Laporan Pengembalian
                 </h3>
                 <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   {mainSurveyItems.length + supportSurveyItems.length} Komponen Terdata dalam Tiket{' '}
@@ -732,7 +732,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                           </td>
                           <td className="py-3 px-4">
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                              ✓ Sesuai Hitungan Fisik ({good} + {lost} = {s.qtyBrought})
+                              ✓ Sesuai Laporan Tim ({good} + {lost} = {s.qtyBrought})
                             </span>
                           </td>
                           <td className="py-3 px-4">

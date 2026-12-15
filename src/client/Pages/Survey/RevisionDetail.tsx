@@ -58,8 +58,8 @@ export const RevisionDetail: React.FC = () => {
       formData.append(
         'documentNumber',
         targetUploadType === 'APPROVAL_LETTER'
-          ? approvalDoc?.documentNumber || 'SP.04/BMKG/II/2026'
-          : bmnDoc?.documentNumber || '408/BMN/LOG/II/2026'
+          ? approvalDoc?.documentNumber || '-'
+          : bmnDoc?.documentNumber || '-'
       );
       formData.append('file', file);
 
@@ -175,7 +175,7 @@ export const RevisionDetail: React.FC = () => {
                   </span>
                 </div>
                 <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                  {survey?.title || 'Pengecekan Akuisisi Data Klimatologi Bogor'}
+                  {survey?.title || '-'}
                 </h2>
               </div>
 
@@ -228,7 +228,7 @@ export const RevisionDetail: React.FC = () => {
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-1.5">
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    {survey?.verifiedByAdmin?.name || 'Ahmad Rizky Ramadhan (ADMIN)'}
+                    {survey?.verifiedByAdmin?.name || '-'}
                   </span>
                   <span className="text-slate-400">•</span>
                   <span className="text-slate-500 dark:text-slate-400">
@@ -265,7 +265,7 @@ export const RevisionDetail: React.FC = () => {
                   Nama Kegiatan
                 </span>
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1 leading-snug">
-                  {survey?.title || 'Pengecekan Akuisisi Data Klimatologi Bogor'}
+                  {survey?.title || '-'}
                 </p>
               </div>
               <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5">
@@ -273,7 +273,7 @@ export const RevisionDetail: React.FC = () => {
                   Lokasi Penugasan
                 </span>
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1">
-                  {survey?.locationName || 'Stasiun Klimatologi Jawa Barat (Bogor)'}
+                  {survey?.locationName || '-'}
                 </p>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">
                   ({survey?.latitude ?? -6.5519}, {survey?.longitude ?? 106.7561})
@@ -293,10 +293,10 @@ export const RevisionDetail: React.FC = () => {
                   Ketua Tim Ditugaskan
                 </span>
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1">
-                  {survey?.leaderName || 'Budi Santoso, S.Tr.'}
+                  {survey?.leaderName || '-'}
                 </p>
                 <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">
-                  NIP: {survey?.leaderNip || '199104102015031004'}
+                  NIP: {survey?.leaderNip || '-'}
                 </p>
               </div>
             </div>
@@ -327,7 +327,7 @@ export const RevisionDetail: React.FC = () => {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                            1. Surat Persetujuan Unit (APPROVAL_LETTER)
+                            1. Surat Persetujuan Unit Kerja
                           </h4>
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${
@@ -342,7 +342,7 @@ export const RevisionDetail: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">
-                          Nomor Berkas: {approvalDoc?.documentNumber || 'SP.04/BMKG/II/2026'}
+                          Nomor Berkas: {approvalDoc?.documentNumber || '-'}
                         </p>
                       </div>
                       {approvalDoc?.fileUrl && (
@@ -364,7 +364,7 @@ export const RevisionDetail: React.FC = () => {
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-xs font-bold text-rose-950 dark:text-rose-200 leading-snug">
-                            2. Surat Izin Keluar Barang BMN / Surat Jalan (BMN_EXIT_PERMIT)
+                            2. Surat Izin Keluar BMN
                           </h4>
                           <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                             {bmnDoc?.isVerified
@@ -373,7 +373,7 @@ export const RevisionDetail: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                          Nomor Berkas: {bmnDoc?.documentNumber || '408/BMN/LOG/II/2026'}
+                          Nomor Berkas: {bmnDoc?.documentNumber || '-'}
                         </p>
                         {bmnDoc?.adminNotes && (
                           <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-900 dark:text-rose-200 mt-2">

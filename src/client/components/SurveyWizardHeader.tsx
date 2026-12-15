@@ -99,7 +99,7 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
               STATUS TIKET:
             </span>
-            <StatusBadge status={effectiveStatus} compact />
+            <StatusBadge status={effectiveStatus} plannedDeparture={survey?.plannedDeparture} compact />
             {activeCode && (
               <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">
                 {activeCode}

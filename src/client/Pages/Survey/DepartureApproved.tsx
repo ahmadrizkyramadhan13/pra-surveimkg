@@ -67,7 +67,7 @@ export const DepartureApproved: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                {survey?.title || 'Kalibrasi & Interkomparasi Sensor AWS Stasiun Kemayoran'}
+                {survey?.title || '-'}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Lokasi:{' '}
@@ -110,7 +110,7 @@ export const DepartureApproved: React.FC = () => {
               <p className="text-xs text-emerald-800 dark:text-emerald-300/90 leading-relaxed">
                 Diverifikasi oleh{' '}
                 <strong>
-                  {survey?.verifiedByAdmin?.name || 'Ahmad Rizky Ramadhan (ADMIN)'}
+                  {survey?.verifiedByAdmin?.name || '-'}
                 </strong>{' '}
                 pada <strong>{formatDate(survey?.verifiedAt)}</strong>. Seluruh Alat Utama telah
                 diubah menjadi <code className="font-mono font-bold">DIPINJAM</code> dan kuota stok
@@ -132,10 +132,10 @@ export const DepartureApproved: React.FC = () => {
                   ✓ Terverifikasi Admin (isVerified: true)
                 </span>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1.5">
-                  1. Surat Persetujuan Unit (APPROVAL_LETTER)
+                  1. Surat Persetujuan Unit Kerja
                 </h4>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  No: {approvalDoc?.documentNumber || 'SP-UNIT/BMKG/II/2026/014'}
+                  No: {approvalDoc?.documentNumber || '-'}
                 </p>
               </div>
               {approvalDoc?.fileUrl && (
@@ -157,10 +157,10 @@ export const DepartureApproved: React.FC = () => {
                   ✓ Terverifikasi Admin (isVerified: true)
                 </span>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1.5">
-                  2. Surat Izin Keluar Barang BMN / Surat Jalan (BMN_EXIT_PERMIT)
+                  2. Surat Izin Keluar BMN
                 </h4>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  No: {bmnDoc?.documentNumber || 'SIK-BMN/BMKG/2026/091'}
+                  No: {bmnDoc?.documentNumber || '-'}
                 </p>
               </div>
               {bmnDoc?.fileUrl && (
@@ -176,6 +176,39 @@ export const DepartureApproved: React.FC = () => {
               )}
             </div>
           </div>
+
+          {(['REQUEST_LETTER', 'PKS_DOCUMENT'] as const).map((dt) => {
+            const optDoc = survey?.documents?.find((d) => d.docType === dt);
+            return (
+              <div
+                key={dt}
+                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                    Opsional
+                  </span>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1.5">
+                    {dt === 'REQUEST_LETTER' ? '3. Surat Permintaan Eksternal' : '4. Perjanjian Kerja Sama (PKS)'}
+                  </h4>
+                  <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    {optDoc?.isUploaded ? `No: ${optDoc.documentNumber || '-'}` : 'Tidak dilampirkan'}
+                  </p>
+                </div>
+                {optDoc?.fileUrl && (
+                  <a
+                    href={optDoc.fileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition shrink-0"
+                  >
+                    Unduh Surat
+                  </a>
+                )}
+              </div>
+            );
+          })}
         </section>
 
         {/* Ringkasan Manifes Alat yang Dibawa */}

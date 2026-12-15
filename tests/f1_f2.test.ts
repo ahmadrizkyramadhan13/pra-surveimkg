@@ -82,6 +82,8 @@ describe('Fase F1 & F2 — Autentikasi, Dashboard, Cetak A4, Langkah 1 Lokasi & 
   it('F2.2 — POST /api/surveys menolak jika tanggal rencana kembali <= rencana berangkat', async () => {
     const res = await agent.post('/api/surveys').send({
       title: 'Uji Validasi Tanggal Survei',
+      province: 'DKI Jakarta',
+      city: 'Jakarta Pusat',
       locationName: 'Pos Uji Validasi Tanggal',
       latitude: -6.2,
       longitude: 106.8,

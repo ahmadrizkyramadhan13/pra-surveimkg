@@ -112,6 +112,15 @@ export async function getSurveyDetail(req: Request, res: Response) {
   }
 }
 
+import { INDONESIA_PROVINCES } from '../../client/constants/indonesiaProvinces';
+
+function canonicalProvince(raw?: string | null): string | null {
+  const v = raw?.trim();
+  if (!v) return null;
+  const found = INDONESIA_PROVINCES.find((p) => p.toLowerCase() === v.toLowerCase());
+  return found ?? '__INVALID__';
+}
+
 const VALID_DIVISIONS = ['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'] as const;
 type DivisionValue = (typeof VALID_DIVISIONS)[number];
 
@@ -247,29 +256,42 @@ export async function createSurveyStep1(req: Request, res: Response) {
     const lng = Number(longitude);
 
     const resolvedLocationDetail = locationDetail?.trim() || null;
-    const resolvedProvince = province?.trim() || null;
+    const canonProv = canonicalProvince(province);
+    if (canonProv === '__INVALID__') {
+      return res.status(400).json({
+        error: 'Provinsi tidak valid. Pilih salah satu dari 38 provinsi Indonesia.',
+      });
+    }
+    const resolvedProvince = canonProv;
     const resolvedCity = city?.trim() || null;
     const resolvedDistrict = district?.trim() || null;
 
-    const computedLocationName =
-      locationName?.trim() ||
-      [resolvedLocationDetail, resolvedDistrict, resolvedCity, resolvedProvince]
-        .filter(Boolean)
-        .join(', ');
+    // locationName selalu disusun server dari komponen wilayah (fallback ke input klien)
+    const composedFromParts = [resolvedLocationDetail, resolvedDistrict, resolvedCity, resolvedProvince]
+      .filter(Boolean)
+      .join(', ');
+    const computedLocationName = composedFromParts || locationName?.trim() || '';
 
     if (
       !title?.trim() ||
       !computedLocationName ||
+      !resolvedProvince ||
+      !resolvedCity ||
       Number.isNaN(lat) ||
       Number.isNaN(lng) ||
       !leaderName?.trim() ||
-      !leaderNip?.trim() ||
       !plannedDeparture ||
       !plannedReturn
     ) {
       return res.status(400).json({
         error:
-          'Nama kegiatan, wilayah/lokasi survei, koordinat (latitude & longitude), jadwal rencana, serta Nama & NIP Ketua Tim wajib diisi.',
+          'Nama kegiatan, Provinsi, Kota/Kabupaten, koordinat (latitude & longitude), jadwal rencana, serta Nama Ketua Tim wajib diisi.',
+      });
+    }
+
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return res.status(400).json({
+        error: 'Koordinat WGS-84 di luar rentang (latitude -90..90, longitude -180..180).',
       });
     }
 
@@ -327,7 +349,7 @@ export async function createSurveyStep1(req: Request, res: Response) {
           plannedDeparture: depDate,
           plannedReturn: retDate,
           leaderName: leaderName.trim(),
-          leaderNip: leaderNip.trim(),
+          leaderNip: leaderNip?.trim() || null,
           createdById: creatorId!,
           teamMembers: {
             create: validMembers.map((m) => ({
@@ -446,31 +468,42 @@ export async function updateSurveyStep1(req: Request, res: Response) {
     }
 
     const nextTitle = title !== undefined ? title.trim() : existing.title;
-    const nextProvince = province !== undefined ? province?.trim() || null : existing.province;
+    let nextProvince = existing.province;
+    if (province !== undefined) {
+      const canon = canonicalProvince(province);
+      if (canon === '__INVALID__') {
+        return res.status(400).json({
+          error: 'Provinsi tidak valid. Pilih salah satu dari 38 provinsi Indonesia.',
+        });
+      }
+      nextProvince = canon;
+    }
     const nextCity = city !== undefined ? city?.trim() || null : existing.city;
     const nextDistrict = district !== undefined ? district?.trim() || null : existing.district;
     const nextLocationDetail =
       locationDetail !== undefined ? locationDetail?.trim() || null : existing.locationDetail;
 
     const nextLocation =
-      locationName !== undefined
-        ? locationName.trim() ||
-          [nextLocationDetail, nextDistrict, nextCity, nextProvince].filter(Boolean).join(', ')
-        : existing.locationName;
+      [nextLocationDetail, nextDistrict, nextCity, nextProvince].filter(Boolean).join(', ') ||
+      (locationName !== undefined ? locationName.trim() : existing.locationName);
     const nextLat = latitude !== undefined ? Number(latitude) : existing.latitude;
     const nextLng = longitude !== undefined ? Number(longitude) : existing.longitude;
     const nextDep = plannedDeparture ? new Date(plannedDeparture) : existing.plannedDeparture;
     const nextRet = plannedReturn ? new Date(plannedReturn) : existing.plannedReturn;
     const nextLeaderName = leaderName !== undefined ? leaderName.trim() : existing.leaderName;
-    const nextLeaderNip = leaderNip !== undefined ? leaderNip.trim() : existing.leaderNip;
+    const nextLeaderNip =
+      leaderNip !== undefined ? leaderNip?.trim() || null : existing.leaderNip;
 
     if (
       !nextTitle ||
       !nextLocation ||
       Number.isNaN(nextLat) ||
       Number.isNaN(nextLng) ||
-      !nextLeaderName ||
-      !nextLeaderNip
+      nextLat < -90 ||
+      nextLat > 90 ||
+      nextLng < -180 ||
+      nextLng > 180 ||
+      !nextLeaderName
     ) {
       return res.status(400).json({
         error: 'Seluruh field wajib pada Langkah 1 harus terisi dengan benar.',
@@ -742,6 +775,7 @@ export interface Step3MainItemInput {
   preTestStatus?: PreTestStatus;
   preTestNotes?: string | null;
   testedAt?: string | null;
+  testVoltage?: string | null;
 }
 
 export interface Step3SupportItemInput {
@@ -788,6 +822,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
       preTestStatus: PreTestStatus;
       preTestNotes: string | null;
       testedAt: Date | null;
+      testVoltage: string | null;
     }> = [];
 
     for (const item of mainItems) {
@@ -831,6 +866,10 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
             ? String(item.preTestNotes).trim() || null
             : null,
         testedAt: parsedTestedAt,
+        testVoltage:
+          item.testVoltage !== undefined && item.testVoltage !== null
+            ? String(item.testVoltage).trim().slice(0, 100) || null
+            : null,
       });
     }
 
@@ -869,11 +908,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
       }
 
       const status: SupportPreCheckStatus =
-        item.preCheckStatus === 'SIAP' ||
-        item.preCheckStatus === 'TERKENDALA' ||
-        item.preCheckStatus === 'BELUM_DIUJI'
-          ? item.preCheckStatus
-          : 'BELUM_DIUJI';
+        item.preCheckStatus === 'TERKENDALA' ? 'TERKENDALA' : 'SIAP'; // Alat Pendukung tanpa uji fungsi: default SIAP
 
       resolvedSupportItems.push({
         supportCatalogId: catalog.id,
@@ -913,6 +948,7 @@ export async function saveSurveyStep3EquipmentTest(req: Request, res: Response) 
             preTestNotes: m.preTestNotes,
             testedById: m.preTestStatus !== 'BELUM_DIUJI' ? actorId : null,
             testedAt: m.testedAt,
+            testVoltage: m.testVoltage,
           },
         });
 

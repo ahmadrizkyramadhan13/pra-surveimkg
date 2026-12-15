@@ -26,6 +26,7 @@ interface MainItemDraft {
   preTestStatus: PreTestStatus;
   preTestNotes: string;
   testedAt: string; // YYYY-MM-DD
+  testVoltage: string;
 }
 
 interface SupportItemDraft {
@@ -98,31 +99,12 @@ export const Step3EquipmentTest: React.FC = () => {
                   preTestStatus: m.preTestStatus,
                   preTestNotes: m.preTestNotes || '',
                   testedAt: m.testedAt ? m.testedAt.slice(0, 10) : todayDateString(),
+                  testVoltage: m.testVoltage || '',
                 }))
               );
             } else {
-              // Filter default katalog sesuai divisi & matra yang dipilih di Langkah 1
-              const matchingMain = allMain.filter(
-                (u) =>
-                  u.availability === 'TERSEDIA' &&
-                  u.condition === 'BAIK' &&
-                  u.division === surveyDivision &&
-                  surveyMatras.includes(u.matra as SurveyMatra)
-              );
-              const defaultMain = matchingMain.slice(0, 3).map((u) => ({
-                mainUnitId: u.id,
-                equipmentCode: u.equipmentCode,
-                name: u.name,
-                category: u.category,
-                division: u.division,
-                matra: u.matra,
-                bmnNumber: u.bmnNumber ?? null,
-                photoUrl: u.photoUrl,
-                preTestStatus: 'BELUM_DIUJI' as PreTestStatus,
-                preTestNotes: u.lastNotes || '',
-                testedAt: todayDateString(),
-              }));
-              setMainRows(defaultMain);
+              // Pengguna memilih unit secara eksplisit dari katalog (tanpa auto-pilih)
+              setMainRows([]);
             }
 
             if (s.supportItems && s.supportItems.length > 0) {
@@ -134,25 +116,14 @@ export const Step3EquipmentTest: React.FC = () => {
                   photoUrl: sp.supportCatalog.photoUrl,
                   availableQty: sp.supportCatalog.availableQty,
                   qtyBrought: sp.qtyBrought,
-                  preCheckStatus: sp.preCheckStatus,
+                  preCheckStatus: (sp.preCheckStatus === 'TERKENDALA'
+                    ? 'TERKENDALA'
+                    : 'SIAP') as SupportPreCheckStatus,
                   preCheckNotes: sp.preCheckNotes || '',
                 }))
               );
             } else {
-              const defaultSupport = allSupport
-                .filter((c) => c.availableQty >= 1)
-                .slice(0, 3)
-                .map((c) => ({
-                  supportCatalogId: c.id,
-                  name: c.name,
-                  unit: c.unit || 'Set',
-                  photoUrl: c.photoUrl,
-                  availableQty: c.availableQty,
-                  qtyBrought: Math.min(2, c.availableQty),
-                  preCheckStatus: 'SIAP' as SupportPreCheckStatus,
-                  preCheckNotes: '',
-                }));
-              setSupportRows(defaultSupport);
+              setSupportRows([]);
             }
           }
         }
@@ -174,16 +145,18 @@ export const Step3EquipmentTest: React.FC = () => {
   const terkendalaItems =
     mainRows.filter((m) => m.preTestStatus === 'TERKENDALA').length +
     supportRows.filter((s) => s.preCheckStatus === 'TERKENDALA').length;
-  const belumDiujiItems =
-    mainRows.filter((m) => m.preTestStatus === 'BELUM_DIUJI').length +
-    supportRows.filter((s) => s.preCheckStatus === 'BELUM_DIUJI').length;
+  const belumDiujiItems = mainRows.filter((m) => m.preTestStatus === 'BELUM_DIUJI').length;
+  const lolosTanpaVoltase = mainRows.filter(
+    (m) => m.preTestStatus === 'LOLOS' && (!m.testVoltage.trim() || !m.testedAt)
+  ).length;
 
   const readyPercentage =
     totalItems > 0 ? Math.round((passedItems / totalItems) * 1000) / 10 : 0;
 
   const hasTerkendala = terkendalaItems > 0;
   const hasBelumDiuji = belumDiujiItems > 0;
-  const canProceedToStep4 = totalItems > 0 && !hasTerkendala && !hasBelumDiuji;
+  const canProceedToStep4 =
+    totalItems > 0 && !hasTerkendala && !hasBelumDiuji && lolosTanpaVoltase === 0;
 
   const terkendalaCodeList = [
     ...mainRows.filter((m) => m.preTestStatus === 'TERKENDALA').map((m) => m.equipmentCode),
@@ -216,6 +189,7 @@ export const Step3EquipmentTest: React.FC = () => {
           preTestStatus: 'BELUM_DIUJI',
           preTestNotes: unit.lastNotes || '',
           testedAt: todayDateString(),
+          testVoltage: '',
         },
       ]);
     }
@@ -261,6 +235,7 @@ export const Step3EquipmentTest: React.FC = () => {
             testedAt: m.testedAt
               ? new Date(`${m.testedAt}T09:00:00+07:00`).toISOString()
               : null,
+            testVoltage: m.testVoltage,
           })),
           supportItems: supportRows.map((s) => ({
             supportCatalogId: s.supportCatalogId,
@@ -438,9 +413,6 @@ export const Step3EquipmentTest: React.FC = () => {
                     ...m,
                     preTestStatus: 'LOLOS',
                     testedAt: m.testedAt || todayDateString(),
-                    preTestNotes:
-                      m.preTestNotes ||
-                      'Tegangan baterai 12.6V normal, fungsi rekam data logger aktif.',
                   }))
                 );
                 setSupportRows((prev) =>
@@ -629,8 +601,13 @@ export const Step3EquipmentTest: React.FC = () => {
                                   />
                                 </div>
                                 <div className="space-y-1">
-                                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
                                     {row.name}
+                                    {isLolos && (
+                                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
+                                        ✓ Lolos
+                                      </span>
+                                    )}
                                   </h4>
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
@@ -652,8 +629,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   type="button"
                                   onClick={() =>
                                     setMainRows((prev) =>
-                                      prev.map((m, i) =>
-                                        i === idx ? { ...m, preTestStatus: 'LOLOS' } : m
+                                      prev.map((m) => m.mainUnitId === row.mainUnitId ? { ...m, preTestStatus: 'LOLOS' } : m
                                       )
                                     )
                                   }
@@ -669,8 +645,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   type="button"
                                   onClick={() =>
                                     setMainRows((prev) =>
-                                      prev.map((m, i) =>
-                                        i === idx ? { ...m, preTestStatus: 'TERKENDALA' } : m
+                                      prev.map((m) => m.mainUnitId === row.mainUnitId ? { ...m, preTestStatus: 'TERKENDALA' } : m
                                       )
                                     )
                                   }
@@ -686,8 +661,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   type="button"
                                   onClick={() =>
                                     setMainRows((prev) =>
-                                      prev.map((m, i) =>
-                                        i === idx ? { ...m, preTestStatus: 'BELUM_DIUJI' } : m
+                                      prev.map((m) => m.mainUnitId === row.mainUnitId ? { ...m, preTestStatus: 'BELUM_DIUJI' } : m
                                       )
                                     )
                                   }
@@ -713,8 +687,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   value={row.testedAt}
                                   onChange={(e) =>
                                     setMainRows((prev) =>
-                                      prev.map((m, i) =>
-                                        i === idx ? { ...m, testedAt: e.target.value } : m
+                                      prev.map((m) => m.mainUnitId === row.mainUnitId ? { ...m, testedAt: e.target.value } : m
                                       )
                                     )
                                   }
@@ -722,7 +695,29 @@ export const Step3EquipmentTest: React.FC = () => {
                                 />
                               </div>
 
-                              <div className="md:col-span-9 space-y-1">
+                              <div className="md:col-span-3 space-y-1">
+                                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                                  Voltase / Kondisi{isLolos ? <span className="text-rose-500"> *</span> : null}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={row.testVoltage}
+                                  maxLength={100}
+                                  onChange={(e) =>
+                                    setMainRows((prev) =>
+                                      prev.map((m) =>
+                                        m.mainUnitId === row.mainUnitId
+                                          ? { ...m, testVoltage: e.target.value }
+                                          : m
+                                      )
+                                    )
+                                  }
+                                  placeholder="Contoh: 12.6 V / Normal"
+                                  className="w-full text-xs rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                                />
+                              </div>
+
+                              <div className="md:col-span-6 space-y-1">
                                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                                   Keterangan Uji Fungsi
                                 </label>
@@ -731,8 +726,7 @@ export const Step3EquipmentTest: React.FC = () => {
                                   value={row.preTestNotes}
                                   onChange={(e) =>
                                     setMainRows((prev) =>
-                                      prev.map((m, i) =>
-                                        i === idx ? { ...m, preTestNotes: e.target.value } : m
+                                      prev.map((m) => m.mainUnitId === row.mainUnitId ? { ...m, preTestNotes: e.target.value } : m
                                       )
                                     )
                                   }
@@ -790,7 +784,7 @@ export const Step3EquipmentTest: React.FC = () => {
                 Tidak ada Alat Pendukung yang dipilih (opsional).
               </div>
             ) : (
-              supportRows.map((row, idx) => {
+              supportRows.map((row) => {
                 const isSiap = row.preCheckStatus === 'SIAP';
                 return (
                   <div
@@ -816,14 +810,14 @@ export const Step3EquipmentTest: React.FC = () => {
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           Stok tersedia di gudang:{' '}
                           <strong className="text-slate-700 dark:text-slate-200">
-                            {row.availableQty} Set
+                            {row.availableQty} {row.unit || 'Set'}
                           </strong>
                         </p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4">
-                      {/* Jumlah Set */}
+                      {/* Jumlah Set / Paket */}
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                           Jumlah Dibawa:
@@ -840,35 +834,35 @@ export const Step3EquipmentTest: React.FC = () => {
                                 Math.min(row.availableQty, Number(e.target.value) || 1)
                               );
                               setSupportRows((prev) =>
-                                prev.map((s, i) => (i === idx ? { ...s, qtyBrought: val } : s))
+                                prev.map((s) => (s.supportCatalogId === row.supportCatalogId ? { ...s, qtyBrought: val } : s))
                               );
                             }}
                             className="w-14 text-center text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-transparent py-1.5 px-1 border-0 focus:ring-0"
                           />
                           <span className="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border-l border-slate-200 dark:border-slate-700">
-                            Set
+                            {row.unit || 'Set'}
                           </span>
                         </div>
                       </div>
 
-                      {/* Checkbox SIAP */}
+                      {/* Toggle Terkendala (default Siap; tanpa uji fungsi) */}
                       <label
                         className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold border cursor-pointer transition select-none ${
                           isSiap
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                            : 'bg-rose-600 text-white border-rose-600'
                         }`}
                       >
                         <input
                           type="checkbox"
-                          checked={isSiap}
+                          checked={!isSiap}
                           onChange={(e) =>
                             setSupportRows((prev) =>
-                              prev.map((s, i) =>
-                                i === idx
+                              prev.map((s) =>
+                                s.supportCatalogId === row.supportCatalogId
                                   ? {
                                       ...s,
-                                      preCheckStatus: e.target.checked ? 'SIAP' : 'BELUM_DIUJI',
+                                      preCheckStatus: e.target.checked ? 'TERKENDALA' : 'SIAP',
                                     }
                                   : s
                               )
@@ -876,7 +870,7 @@ export const Step3EquipmentTest: React.FC = () => {
                           }
                           className="sr-only"
                         />
-                        <span>{isSiap ? 'SIAP DIBAWA' : 'Tandai SIAP'}</span>
+                        <span>{isSiap ? 'Siap dibawa' : 'TERKENDALA (klik untuk batal)'}</span>
                       </label>
                     </div>
                   </div>
@@ -928,12 +922,20 @@ export const Step3EquipmentTest: React.FC = () => {
                 <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
                   {canProceedToStep4
                     ? 'Seluruh Alat Lolos Uji Kesiapan (100% LOLOS / SIAP)'
-                    : 'Silakan selesaikan pengujian seluruh peralatan yang masih berstatus BELUM_DIUJI'}
+                    : totalItems === 0
+                    ? 'Pilih minimal 1 peralatan pada katalog di atas'
+                    : belumDiujiItems > 0
+                    ? 'Silakan selesaikan pengujian seluruh peralatan yang masih berstatus BELUM_DIUJI'
+                    : 'Lengkapi Tanggal Uji dan Voltase / Kondisi pada Alat Utama yang berstatus LOLOS'}
                 </h3>
                 <p className="text-xs text-emerald-800 dark:text-emerald-300/90">
                   {canProceedToStep4
                     ? 'Tidak ada peralatan yang terkendala. Anda dapat melanjutkan ke Langkah 4 (Tinjau & Ajukan ke Admin).'
-                    : `Masih terdapat ${belumDiujiItems} item berstatus BELUM_DIUJI.`}
+                    : totalItems === 0
+                    ? 'Belum ada Alat Utama atau Alat Pendukung yang dipilih.'
+                    : belumDiujiItems > 0
+                    ? `Masih terdapat ${belumDiujiItems} item berstatus BELUM_DIUJI.`
+                    : `Terdapat ${lolosTanpaVoltase} Alat Utama berstatus LOLOS yang belum diisi Tanggal Uji atau Voltase / Kondisi.`}
                 </p>
               </div>
             </div>

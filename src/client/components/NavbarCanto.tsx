@@ -11,6 +11,7 @@ import {
   LogOut,
   Search,
   ExternalLink,
+  History,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePortal } from '../context/PortalContext';
@@ -83,6 +84,14 @@ function getPageMeta(
     return {
       title: 'Katalog & Rekonsiliasi Alat',
       breadcrumb: 'Kendali & Verifikasi Admin / Katalog & Rekonsiliasi',
+    };
+  }
+  if (pathname.endsWith('/history')) {
+    return {
+      title: 'Histori Survei',
+      breadcrumb: isAdminPortal
+        ? 'Kendali & Verifikasi Admin / Histori'
+        : 'Operasional Survei / Histori',
     };
   }
   if (pathname.includes('/print-checklist')) {
@@ -173,6 +182,12 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           icon: Printer,
           active: location.pathname.includes('/print-checklist'),
         },
+        {
+          label: 'Histori',
+          to: '/portal/admin/history',
+          icon: History,
+          active: location.pathname.endsWith('/history'),
+        },
       ]
     : [
         {
@@ -201,6 +216,12 @@ export const NavbarCanto: React.FC<NavbarCantoProps> = ({
           to: '/portal/user/print-checklist',
           icon: Printer,
           active: location.pathname.includes('/print-checklist'),
+        },
+        {
+          label: 'Histori',
+          to: '/portal/user/history',
+          icon: History,
+          active: location.pathname.endsWith('/history'),
         },
       ];
 

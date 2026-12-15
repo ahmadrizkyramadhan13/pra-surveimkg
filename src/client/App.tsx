@@ -6,6 +6,7 @@ import { SidebarProvider } from './context/SidebarContext';
 import { LegacyRedirect, PortalLayout } from './portal/PortalLayout';
 import PortalLogin from './Pages/Auth/PortalLogin';
 import SurveyQueuePage from './Pages/Portal/SurveyQueuePage';
+import HistoryPage from './Pages/Portal/HistoryPage';
 import DashboardIndex from './Pages/Dashboard/Index';
 import PrintChecklistA4 from './Pages/Survey/PrintChecklistA4';
 import Step1LocationTeam from './Pages/Survey/Step1LocationTeam';
@@ -61,6 +62,7 @@ export function App() {
                 />
                 <Route path="print-checklist/:surveyCode" element={<PrintChecklistA4 />} />
                 <Route path="surveys/:surveyCode/print-checklist" element={<PrintChecklistA4 />} />
+                <Route path="history" element={<HistoryPage />} />
                 <Route path="*" element={<Navigate to="/portal/user" replace />} />
               </Route>
 
@@ -81,6 +83,7 @@ export function App() {
                 />
                 <Route path="print-checklist/:surveyCode" element={<PrintChecklistA4 />} />
                 <Route path="surveys/:surveyCode/print-checklist" element={<PrintChecklistA4 />} />
+                <Route path="history" element={<HistoryPage />} />
                 <Route path="*" element={<Navigate to="/portal/admin" replace />} />
               </Route>
 

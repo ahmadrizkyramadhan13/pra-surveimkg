@@ -128,7 +128,7 @@ export const SurveyQueuePage: React.FC<SurveyQueuePageProps> = ({ mode }) => {
                     <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
                       {s.surveyCode}
                     </span>
-                    <StatusBadge status={s.status} />
+                    <StatusBadge status={s.status} plannedDeparture={s.plannedDeparture} />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
                     {s.title}

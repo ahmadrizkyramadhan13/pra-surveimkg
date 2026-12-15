@@ -34,11 +34,9 @@ export const UserReturnChecklist: React.FC = () => {
   const navigate = useNavigate();
 
   const [survey, setSurvey] = useState<Survey | null>(null);
-  const [actualDeparture, setActualDeparture] = useState<string>('2026-03-01');
-  const [returnedAt, setReturnedAt] = useState<string>('2026-03-07');
-  const [scheduleNotes, setScheduleNotes] = useState<string>(
-    'Perpanjangan 2 hari di lapangan karena cuaca hujan deras saat instalasi tiang sensor AWS dan kalibrasi basah.'
-  );
+  const [actualDeparture, setActualDeparture] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [returnedAt, setReturnedAt] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [scheduleNotes, setScheduleNotes] = useState<string>('');
   const [mainRows, setMainRows] = useState<MainReturnRow[]>([]);
   const [supportRows, setSupportRows] = useState<SupportReturnRow[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -52,11 +50,11 @@ export const UserReturnChecklist: React.FC = () => {
         if (data?.survey) {
           const s = data.survey;
           setSurvey(s);
-          const depStr = (s.actualDeparture || s.plannedDeparture || '2026-03-01').slice(
+          const depStr = (s.actualDeparture || s.plannedDeparture || new Date().toISOString()).slice(
             0,
             10
           );
-          const retStr = (s.returnedAt || s.plannedReturn || '2026-03-07').slice(0, 10);
+          const retStr = (s.returnedAt || s.plannedReturn || new Date().toISOString()).slice(0, 10);
           setActualDeparture(depStr);
           setReturnedAt(retStr);
           if (s.scheduleNotes) setScheduleNotes(s.scheduleNotes);
@@ -71,7 +69,7 @@ export const UserReturnChecklist: React.FC = () => {
               photoUrl: m.mainUnit.photoUrl,
               returnCondition: m.returnCondition || 'BAIK',
               returnNotes:
-                m.returnNotes || 'Kondisi fisik utuh, sensor berfungsi normal',
+                m.returnNotes || '',
             }))
           );
 
@@ -85,7 +83,7 @@ export const UserReturnChecklist: React.FC = () => {
               qtyBrought: sp.qtyBrought,
               qtyReturnedGood: sp.qtyReturnedGood ?? sp.qtyBrought,
               qtyDamagedOrLost: sp.qtyDamagedOrLost ?? 0,
-              returnNotes: sp.returnNotes || 'Lengkap dan bersih',
+              returnNotes: sp.returnNotes || '',
             }))
           );
         }

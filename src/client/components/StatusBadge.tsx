@@ -1,13 +1,15 @@
 import React from 'react';
-import { SurveyStatus, SURVEY_STATUS_LABELS } from '../types/domain';
+import { SurveyStatus, SURVEY_STATUS_LABELS, isApprovedAwaitingDeparture } from '../types/domain';
 
 interface StatusBadgeProps {
   status: SurveyStatus;
   compact?: boolean;
+  plannedDeparture?: string | null;
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = false }) => {
-  const label = SURVEY_STATUS_LABELS[status] || status;
+export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = false, plannedDeparture }) => {
+  const awaiting = isApprovedAwaitingDeparture(status, plannedDeparture);
+  const label = awaiting ? 'Disetujui' : SURVEY_STATUS_LABELS[status] || status;
 
   const styleMap: Record<
     SurveyStatus,
@@ -47,7 +49,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = fals
       wrapper:
         'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30',
       dot: 'bg-emerald-500 dark:bg-emerald-400',
-      text: compact ? 'ON_SURVEY' : label,
+      text: compact ? 'SEDANG SURVEI' : label,
     },
     RETURN_CHECKED: {
       wrapper:
@@ -59,11 +61,18 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, compact = fals
       wrapper:
         'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/35',
       dot: 'bg-emerald-600 dark:bg-emerald-400',
-      text: compact ? 'COMPLETED' : label,
+      text: compact ? 'SELESAI' : label,
     },
   };
 
-  const current = styleMap[status] || styleMap.DRAFT;
+  const current = awaiting
+    ? {
+        wrapper:
+          'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30',
+        dot: 'bg-sky-500 dark:bg-sky-400',
+        text: 'DISETUJUI',
+      }
+    : styleMap[status] || styleMap.DRAFT;
 
   return (
     <span

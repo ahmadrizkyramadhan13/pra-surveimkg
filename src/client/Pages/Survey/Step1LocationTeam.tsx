@@ -143,6 +143,9 @@ function buildGeocodeQueries(
   return queries;
 }
 
+const REGION_INPUT_CLASS =
+  'w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-500';
+
 export const Step1LocationTeam: React.FC = () => {
   const { surveyCode: paramSurveyCode } = useParams<{ surveyCode?: string }>();
   const { user } = useAuth();
@@ -153,7 +156,7 @@ export const Step1LocationTeam: React.FC = () => {
 
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [surveyCode, setSurveyCode] = useState<string>(paramSurveyCode || 'SRV-2026-005');
-  const [title, setTitle] = useState<string>('Kalibrasi & Interkomparasi Sensor AWS Kemayoran');
+  const [title, setTitle] = useState<string>('');
 
   // Divisi & Matra
   const [division, setDivision] = useState<SurveyDivision>('METEOROLOGI');
@@ -190,24 +193,11 @@ export const Step1LocationTeam: React.FC = () => {
     village: string;
     seq: number;
   } | null>(null);
-  const [plannedDeparture, setPlannedDeparture] = useState<string>('2026-03-01');
-  const [plannedReturn, setPlannedReturn] = useState<string>('2026-03-05');
-  const [leaderName, setLeaderName] = useState<string>(user.name || 'Budi Santoso, S.Tr.');
-  const [leaderNip, setLeaderNip] = useState<string>(user.nip || '199104102015031004');
-  const [teamMembers, setTeamMembers] = useState<SurveyTeamMember[]>([
-    {
-      memberName: 'Johanes Kevin, S.Tr.Inst',
-      memberNip: '199408142019021002',
-      institution: 'BMKG',
-      roleInTeam: 'Teknisi Uji Alat',
-    },
-    {
-      memberName: 'Rizwan Pratama, A.Md.Inst',
-      memberNip: '199601112020121003',
-      institution: 'BMKG',
-      roleInTeam: 'Anggota Tim',
-    },
-  ]);
+  const [plannedDeparture, setPlannedDeparture] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [plannedReturn, setPlannedReturn] = useState<string>(new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
+  const [leaderName, setLeaderName] = useState<string>(user.name || '');
+  const [leaderNip, setLeaderNip] = useState<string>(user.nip || '');
+  const [teamMembers, setTeamMembers] = useState<SurveyTeamMember[]>([]);
 
   const [newMemberName, setNewMemberName] = useState<string>('');
   const [newMemberNip, setNewMemberNip] = useState<string>('');
@@ -406,7 +396,7 @@ export const Step1LocationTeam: React.FC = () => {
             const allowed = MATRAS_BY_DIVISION[loadedDiv];
             const loadedMatras = parseSurveyMatras(s.matras).filter((m) => allowed.includes(m));
             setMatras(loadedMatras.length > 0 ? loadedMatras : ['DARAT']);
-            setProvince(s.province || 'DKI Jakarta');
+            setProvince(INDONESIA_PROVINCES.find((p) => p.toLowerCase() === (s.province || '').trim().toLowerCase()) || '');
             setCity(s.city || '');
             const parsedDist = parseDistrictAndVillage(s.district);
             setDistrict(parsedDist.districtName);
@@ -417,7 +407,7 @@ export const Step1LocationTeam: React.FC = () => {
             setPlannedDeparture(s.plannedDeparture.slice(0, 10));
             setPlannedReturn(s.plannedReturn.slice(0, 10));
             setLeaderName(s.leaderName);
-            setLeaderNip(s.leaderNip);
+            setLeaderNip(s.leaderNip || '');
             if (s.teamMembers) {
               setTeamMembers(
                 s.teamMembers.map((m) => ({
@@ -535,10 +525,8 @@ export const Step1LocationTeam: React.FC = () => {
       return;
     }
 
-    if (!province.trim() || !city.trim() || !district.trim() || !locationDetail.trim()) {
-      setErrorMsg(
-        'Provinsi, Kota/Kabupaten, Kecamatan, dan Keterangan Rinci Lokasi wajib diisi.'
-      );
+    if (!INDONESIA_PROVINCES.includes(province) || !city.trim()) {
+      setErrorMsg('Provinsi (pilih dari 38 provinsi) dan Kota/Kabupaten wajib diisi.');
       return;
     }
 
@@ -570,7 +558,7 @@ export const Step1LocationTeam: React.FC = () => {
         plannedDeparture: new Date(`${plannedDeparture}T07:30:00+07:00`).toISOString(),
         plannedReturn: new Date(`${plannedReturn}T17:00:00+07:00`).toISOString(),
         leaderName,
-        leaderNip,
+        leaderNip: leaderNip.trim() || null,
         teamMembers: teamMembers.map((m) => ({
           memberName: m.memberName,
           memberNip: m.memberNip?.trim() || null,
@@ -828,72 +816,48 @@ export const Step1LocationTeam: React.FC = () => {
               )}
             </div>
 
-            {/* Grid 2x2 Cascading Dropdown 4 Tingkat */}
+            {/* Grid Wilayah: Provinsi (38, statis lokal) + Kota/Kec/Desa (ketik bebas, saran Emsifa opsional) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 1. Provinsi */}
+              {/* 1. Provinsi — daftar statis 38 provinsi, tanpa API eksternal */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Provinsi <span className="text-red-500">*</span>
                 </label>
-                {!apiOffline && provincesList.length > 0 ? (
-                  <select
-                    value={province}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setProvince(val);
-                      const found = provincesList.find((p) => p.name === val);
-                      setSelectedProvinceId(found?.id || '');
-                      setSelectedCityId('');
-                      setSelectedDistrictId('');
-                      setCity('');
-                      setDistrict('');
-                      setVillage('');
-                      setCitiesList([]);
-                      setDistrictsList([]);
-                      setVillagesList([]);
-                      if (val) {
-                        triggerAutoGeocode('province', {
-                          province: val,
-                          city: '',
-                          district: '',
-                          village: '',
-                        });
-                      }
-                    }}
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
-                  >
-                    <option value="">-- Pilih Provinsi --</option>
-                    {provincesList.map((p) => (
-                      <option key={p.id} value={p.name}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <select
-                    value={province}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setProvince(val);
-                      if (val) {
-                        triggerAutoGeocode('province', {
-                          province: val,
-                          city: '',
-                          district: '',
-                          village: '',
-                        });
-                      }
-                    }}
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
-                  >
-                    <option value="">-- Pilih Provinsi --</option>
-                    {INDONESIA_PROVINCES.map((prov) => (
-                      <option key={prov} value={prov}>
-                        {prov}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <select
+                  value={province}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setProvince(val);
+                    const found = provincesList.find(
+                      (p) => p.name.toLowerCase() === val.toLowerCase()
+                    );
+                    setSelectedProvinceId(found?.id || '');
+                    setSelectedCityId('');
+                    setSelectedDistrictId('');
+                    setCity('');
+                    setDistrict('');
+                    setVillage('');
+                    setCitiesList([]);
+                    setDistrictsList([]);
+                    setVillagesList([]);
+                    if (val) {
+                      triggerAutoGeocode('province', {
+                        province: val,
+                        city: '',
+                        district: '',
+                        village: '',
+                      });
+                    }
+                  }}
+                  className={REGION_INPUT_CLASS}
+                >
+                  <option value="">-- Pilih Provinsi (38 Provinsi) --</option>
+                  {INDONESIA_PROVINCES.map((prov) => (
+                    <option key={prov} value={prov}>
+                      {prov}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* 2. Kota / Kabupaten */}
@@ -901,146 +865,95 @@ export const Step1LocationTeam: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Kota / Kabupaten <span className="text-red-500">*</span>
                 </label>
-                {!apiOffline && citiesList.length > 0 ? (
-                  <select
-                    value={city}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setCity(val);
-                      const found = citiesList.find((c) => c.name === val);
-                      setSelectedCityId(found?.id || '');
-                      setSelectedDistrictId('');
-                      setDistrict('');
-                      setVillage('');
-                      setDistrictsList([]);
-                      setVillagesList([]);
-                      if (val) {
-                        triggerAutoGeocode('city', {
-                          province,
-                          city: val,
-                          district: '',
-                          village: '',
-                        });
-                      }
-                    }}
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
-                  >
-                    <option value="">-- Pilih Kota / Kabupaten --</option>
-                    {city && !citiesList.some((c) => c.name === city) && (
-                      <option value={city}>{city}</option>
-                    )}
-                    {citiesList.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Contoh: Kota Bogor / Kab. Sleman"
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                )}
+                <input
+                  type="text"
+                  list="dl-city"
+                  value={city}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCity(val);
+                    const found = citiesList.find((c) => c.name.toLowerCase() === val.trim().toLowerCase());
+                    setSelectedCityId(found?.id || '');
+                    setSelectedDistrictId('');
+                    setDistrictsList([]);
+                    setVillagesList([]);
+                  }}
+                  onBlur={() => {
+                    if (city.trim()) {
+                      triggerAutoGeocode('city', { province, city, district: '', village: '' });
+                    }
+                  }}
+                  placeholder="Ketik bebas atau pilih saran. Contoh: Kota Bogor / Kab. Sleman"
+                  className={REGION_INPUT_CLASS}
+                />
+                <datalist id="dl-city">
+                  {citiesList.map((c) => (
+                    <option key={c.id} value={c.name} />
+                  ))}
+                </datalist>
               </div>
 
-              {/* 3. Kecamatan */}
+              {/* 3. Kecamatan (opsional) */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Kecamatan <span className="text-red-500">*</span>
+                  Kecamatan <span className="text-slate-400 font-normal">(Opsional)</span>
                 </label>
-                {!apiOffline && districtsList.length > 0 ? (
-                  <select
-                    value={district}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDistrict(val);
-                      const found = districtsList.find((d) => d.name === val);
-                      setSelectedDistrictId(found?.id || '');
-                      setVillage('');
-                      setVillagesList([]);
-                      if (val) {
-                        triggerAutoGeocode('district', {
-                          province,
-                          city,
-                          district: val,
-                          village: '',
-                        });
-                      }
-                    }}
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
-                  >
-                    <option value="">-- Pilih Kecamatan --</option>
-                    {district && !districtsList.some((d) => d.name === district) && (
-                      <option value={district}>{district}</option>
-                    )}
-                    {districtsList.map((d) => (
-                      <option key={d.id} value={d.name}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="Contoh: Kemayoran / Tanah Sareal"
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                )}
+                <input
+                  type="text"
+                  list="dl-district"
+                  value={district}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDistrict(val);
+                    const found = districtsList.find((d) => d.name.toLowerCase() === val.trim().toLowerCase());
+                    setSelectedDistrictId(found?.id || '');
+                    setVillagesList([]);
+                  }}
+                  onBlur={() => {
+                    if (district.trim()) {
+                      triggerAutoGeocode('district', { province, city, district, village: '' });
+                    }
+                  }}
+                  placeholder="Ketik bebas atau pilih saran. Contoh: Kemayoran"
+                  className={REGION_INPUT_CLASS}
+                />
+                <datalist id="dl-district">
+                  {districtsList.map((d) => (
+                    <option key={d.id} value={d.name} />
+                  ))}
+                </datalist>
               </div>
 
-              {/* 4. Desa / Kelurahan */}
+              {/* 4. Desa / Kelurahan (opsional) */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Desa / Kelurahan
+                  Desa / Kelurahan <span className="text-slate-400 font-normal">(Opsional)</span>
                 </label>
-                {!apiOffline && villagesList.length > 0 ? (
-                  <select
-                    value={village}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setVillage(val);
-                      if (val) {
-                        triggerAutoGeocode('village', {
-                          province,
-                          city,
-                          district,
-                          village: val,
-                        });
-                      }
-                    }}
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-800/90 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 shadow-sm"
-                  >
-                    <option value="">-- Pilih Desa / Kelurahan --</option>
-                    {village && !villagesList.some((v) => v.name === village) && (
-                      <option value={village}>{village}</option>
-                    )}
-                    {villagesList.map((v) => (
-                      <option key={v.id} value={v.name}>
-                        {v.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={village}
-                    onChange={(e) => setVillage(e.target.value)}
-                    placeholder="Contoh: Gunung Sahari Selatan / Sukamaju"
-                    className="w-full text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800/90 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                )}
+                <input
+                  type="text"
+                  list="dl-village"
+                  value={village}
+                  onChange={(e) => setVillage(e.target.value)}
+                  onBlur={() => {
+                    if (village.trim()) {
+                      triggerAutoGeocode('village', { province, city, district, village });
+                    }
+                  }}
+                  placeholder="Ketik bebas atau pilih saran"
+                  className={REGION_INPUT_CLASS}
+                />
+                <datalist id="dl-village">
+                  {villagesList.map((v) => (
+                    <option key={v.id} value={v.name} />
+                  ))}
+                </datalist>
               </div>
             </div>
 
             {/* Keterangan Rinci Lokasi */}
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
-                Keterangan Rinci Lokasi <span className="text-red-500">*</span>
+                Keterangan Rincian Lokasi <span className="text-slate-400 font-normal">(Opsional)</span>
               </label>
               <textarea
                 rows={2}
@@ -1204,7 +1117,7 @@ export const Step1LocationTeam: React.FC = () => {
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  NIP Ketua Tim <span className="text-red-500">*</span>
+                  NIP Ketua Tim <span className="text-slate-400 font-normal">(Opsional)</span>
                 </label>
                 <input
                   type="text"

@@ -207,6 +207,7 @@ html.dark .leaflet-control-attribution a {
   min-height: 297mm;
   background-color: #ffffff;
   color: #000000;
+  color-scheme: light;
 }
 
 /* Custom Leaflet teardrop pin: preserve native Leaflet positioning, margins & transforms */

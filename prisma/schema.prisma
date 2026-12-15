@@ -156,7 +156,7 @@ model Survey {
   scheduleNotes   String?   @db.Text
 
   leaderName  String
-  leaderNip   String
+  leaderNip   String?
   createdById Int
   createdBy   User   @relation("SurveyCreator", fields: [createdById], references: [id])
 
@@ -225,6 +225,7 @@ model SurveyMainItem {
   preTestNotes  String?       @db.Text
   testedById    Int?
   testedAt      DateTime?
+  testVoltage   String?       @db.VarChar(100) // Voltase / Kondisi saat uji fungsi
 
   isReturned      Boolean          @default(false)
   returnCondition ReturnCondition?

@@ -4,15 +4,25 @@ import { Link } from '../../portal/portalRouter';
 import { usePortal } from '../../context/PortalContext';
 import BmkgLogo from '../../components/BmkgLogo';
 import ThemeToggle from '../../components/ThemeToggle';
-import { Survey } from '../../types/domain';
+import {
+  DOCUMENT_CONFIG,
+  parseSurveyMatras,
+  Survey,
+  SURVEY_STATUS_LABELS,
+  isApprovedAwaitingDeparture,
+} from '../../types/domain';
 
 export const PrintChecklistA4: React.FC = () => {
-  const { surveyCode = 'SRV-2026-001' } = useParams<{ surveyCode: string }>();
+  const { surveyCode = '' } = useParams<{ surveyCode: string }>();
   const { isAdminPortal } = usePortal();
   const [survey, setSurvey] = useState<Survey | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    if (!surveyCode) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     fetch(`/api/surveys/${surveyCode}`, { credentials: 'include' })
       .then((res) => res.json())
@@ -34,14 +44,26 @@ export const PrintChecklistA4: React.FC = () => {
     });
   };
 
+  const ticketCode = survey?.surveyCode || surveyCode || '-';
   const mainItems = survey?.mainItems || [];
   const supportItems = survey?.supportItems || [];
+  const teamMembers = survey?.teamMembers || [];
+  const documents = survey?.documents || [];
+  const surveyMatras = parseSurveyMatras(survey?.matras);
   const totalSupportUnits = supportItems.reduce((sum, item) => sum + (item.qtyBrought || 0), 0);
 
-  const docNumbers = (survey?.documents || [])
+  const displayStatus = survey
+    ? isApprovedAwaitingDeparture(survey.status, survey.plannedDeparture)
+      ? 'Disetujui'
+      : SURVEY_STATUS_LABELS[survey.status] || survey.status
+    : '-';
+
+  const docNumbers = documents
+    .filter((d) => d.isUploaded && d.documentNumber)
     .map((d) => d.documentNumber)
-    .filter(Boolean)
     .join(' & ');
+
+  const adminRegion = [survey?.district, survey?.city, survey?.province].filter(Boolean).join(', ');
 
   return (
     <div className="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between transition-colors">
@@ -71,13 +93,13 @@ export const PrintChecklistA4: React.FC = () => {
             {isAdminPortal ? 'Kembali ke Dashboard Admin' : 'Kembali ke Dashboard'}
           </Link>
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-indigo-500/15 text-blue-700 dark:text-indigo-300 border border-blue-300 dark:border-indigo-500/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-indigo-400 mr-1.5 animate-pulse" />
-            STATUS TIKET: {survey?.status || 'ON_SURVEY'} // CEKLIS SIAP CETAK
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-indigo-400 mr-1.5" />
+            STATUS: {displayStatus}
           </span>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Dokumen:{' '}
-            <span className="font-medium text-slate-800 dark:text-slate-100">
-              {survey?.surveyCode || surveyCode}
+            Kode Tiket:{' '}
+            <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+              {ticketCode}
             </span>
           </span>
         </div>
@@ -120,37 +142,41 @@ export const PrintChecklistA4: React.FC = () => {
       >
         <div
           className="a4-sheet bg-white text-black p-8 shadow-2xl relative border border-slate-300 flex flex-col justify-between"
+          style={{ backgroundColor: '#ffffff', color: '#000000' }}
           data-purpose="printable-a4-page"
         >
           <div>
             {/* BEGIN: KopSurat */}
-            <header className="pb-2.5 border-b-2 border-indigo-700" data-purpose="letterhead">
+            <header className="pb-2.5 border-b-2 border-indigo-800" data-purpose="letterhead">
               <div className="flex items-center justify-between gap-3">
                 <div className="w-16 h-16 flex-shrink-0 flex items-center justify-center">
-                  <BmkgLogo
-                    forceLight
-                    className="w-16 h-16"
-                    alt="Logo Resmi BMKG"
-                  />
+                  <BmkgLogo forceLight className="w-16 h-16" alt="Logo Resmi BMKG" />
                 </div>
                 <div className="text-center flex-grow px-2">
                   <h1 className="text-[13px] font-extrabold tracking-tight text-slate-900 leading-tight uppercase">
                     Badan Meteorologi, Klimatologi, Dan Geofisika
                   </h1>
-                  <h2 className="text-[11px] font-bold tracking-tight text-indigo-900 leading-tight uppercase mt-0.5">
-                    Direktorat Seismologi Teknik, Geofisika Potensial Dan Tanda Waktu
+                  <h2 className="text-[10.5px] font-bold tracking-tight text-indigo-900 leading-tight uppercase mt-0.5">
+                    Sistem Pra-Survei Telemetri &amp; Kesiapan Instrumen Lapangan
                   </h2>
-                  <p className="text-[8.5px] text-slate-600 leading-snug mt-1">
-                    Jalan Angkasa I No. 2 Kemayoran, Jakarta Pusat 10610 | Telepon: (021) 4246321 | Faksimile: (021) 4246703
-                  </p>
-                  <p className="text-[8.5px] text-slate-600 leading-tight">
-                    Laman Resmi: www.bmkg.go.id | Pos Elektronik: seismologi.teknik@bmkg.go.id
+                  <p className="text-[8px] text-slate-600 leading-snug mt-1">
+                    Jalan Angkasa I No. 2 Kemayoran, Jakarta Pusat 10610 | Telepon: (021) 4246321 | www.bmkg.go.id
                   </p>
                 </div>
-                <div className="border border-indigo-200 bg-indigo-50/70 rounded-lg p-1.5 text-center w-28 flex-shrink-0 leading-tight">
-                  <p className="text-[7.5px] uppercase font-bold text-indigo-700">Formulir Mutu</p>
-                  <p className="font-bold text-[9px] text-indigo-950">FM-BMKG-ST-04</p>
-                  <p className="text-[7.5px] text-indigo-700/80 mt-0.5">Rev: 03 / Tgl: 2026</p>
+                {/* Kode Tiket Menonjol di Kop Dokumen */}
+                <div
+                  className="border-2 border-indigo-800 bg-indigo-50 rounded-lg px-2.5 py-1.5 text-center min-w-[132px] flex-shrink-0 leading-tight"
+                  data-purpose="prominent-ticket-code"
+                >
+                  <p className="text-[7px] uppercase font-extrabold tracking-wider text-indigo-700">
+                    KODE TIKET SURVEI
+                  </p>
+                  <p className="font-mono-code font-black text-[13px] text-indigo-950 tracking-wide mt-0.5">
+                    {ticketCode}
+                  </p>
+                  <p className="text-[7px] font-bold text-slate-600 mt-0.5">
+                    FM-BMKG-ST-04 • {displayStatus}
+                  </p>
                 </div>
               </div>
               <div className="border-b border-indigo-200 mt-1.5" />
@@ -159,83 +185,101 @@ export const PrintChecklistA4: React.FC = () => {
 
             {/* BEGIN: DocumentTitleAndMetadata */}
             <section className="mt-2.5 text-center" data-purpose="document-title">
-              <h2 className="text-[12px] font-black tracking-wide uppercase underline">
+              <h2 className="text-[11.5px] font-black tracking-wide uppercase underline text-slate-900">
                 Lembar Kontrol Kesiapan &amp; Ceklis Alat Survei Lapangan
               </h2>
-              <p className="text-[8.5px] font-semibold text-slate-700 uppercase tracking-tight mt-0.5">
-                Standar Operasional Prosedur: SOP BMKG-04 / Pra-Survei Kesiapan Logistik &amp; Instrumen
-              </p>
 
-              <div className="mt-2 border border-indigo-200 rounded-lg p-2.5 text-left grid grid-cols-2 gap-x-6 text-[8.5px] leading-relaxed bg-indigo-50/20">
+              <div className="mt-2 border border-indigo-200 rounded-lg p-2.5 text-left grid grid-cols-2 gap-x-5 text-[8px] leading-relaxed bg-indigo-50/20">
                 <div className="space-y-1">
                   <div className="flex">
-                    <span className="w-32 text-slate-700">Nomor Tiket</span>
+                    <span className="w-28 text-slate-700 shrink-0">Kode Tiket</span>
                     <span className="w-2">:</span>
-                    <span className="font-bold text-black font-mono-code">
-                      {survey?.surveyCode || surveyCode}
-                    </span>
+                    <span className="font-black text-indigo-950 font-mono-code">{ticketCode}</span>
                   </div>
                   <div className="flex">
-                    <span className="w-32 text-slate-700">Nama Kegiatan</span>
+                    <span className="w-28 text-slate-700 shrink-0">Nama Kegiatan</span>
+                    <span className="w-2">:</span>
+                    <span className="font-bold text-black">{survey?.title || '-'}</span>
+                  </div>
+                  <div className="flex">
+                    <span className="w-28 text-slate-700 shrink-0">Divisi / Matra</span>
                     <span className="w-2">:</span>
                     <span className="font-bold text-black">
-                      {survey?.title || 'Kalibrasi & Interkomparasi Sensor AWS Kemayoran'}
+                      {survey?.division || '-'} ({surveyMatras.join(', ')})
                     </span>
                   </div>
                   <div className="flex">
-                    <span className="w-32 text-slate-700">Lokasi / Stasiun</span>
+                    <span className="w-28 text-slate-700 shrink-0">Wilayah Admin.</span>
                     <span className="w-2">:</span>
                     <span className="text-black font-semibold">
-                      {survey?.locationName || 'Stasiun Meteorologi Kelas I Kemayoran'}{' '}
-                      {survey?.station?.wmoId && (
-                        <span className="bg-slate-100 px-1 py-0.2 rounded font-mono text-[7.5px] border border-slate-300">
-                          ({survey.station.wmoId})
-                        </span>
-                      )}
+                      {adminRegion || survey?.locationName || '-'}
                     </span>
                   </div>
                   <div className="flex">
-                    <span className="w-32 text-slate-700">Jadwal Rencana</span>
+                    <span className="w-28 text-slate-700 shrink-0">Rincian Lokasi</span>
                     <span className="w-2">:</span>
-                    <span className="font-semibold text-black">
-                      {formatDate(survey?.plannedDeparture)} s/d {formatDate(survey?.plannedReturn)}
+                    <span className="text-black">{survey?.locationDetail || '-'}</span>
+                  </div>
+                  <div className="flex">
+                    <span className="w-28 text-slate-700 shrink-0">Koordinat WGS-84</span>
+                    <span className="w-2">:</span>
+                    <span className="font-mono-code text-black">
+                      {survey ? `${survey.latitude}, ${survey.longitude}` : '-'}
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex">
-                    <span className="w-36 text-slate-700">Tanggal Terbit Ceklis</span>
+                    <span className="w-32 text-slate-700 shrink-0">Jadwal Rencana</span>
+                    <span className="w-2">:</span>
+                    <span className="font-semibold text-black">
+                      {formatDate(survey?.plannedDeparture)} s/d {formatDate(survey?.plannedReturn)}
+                    </span>
+                  </div>
+                  <div className="flex">
+                    <span className="w-32 text-slate-700 shrink-0">Tanggal Terbit</span>
                     <span className="w-2">:</span>
                     <span className="text-black font-medium">
                       {formatDate(survey?.verifiedAt || survey?.createdAt)}
                     </span>
                   </div>
                   <div className="flex">
-                    <span className="w-36 text-slate-700">Ketua Tim (USER)</span>
+                    <span className="w-32 text-slate-700 shrink-0">Ketua Tim</span>
                     <span className="w-2">:</span>
                     <span className="font-bold text-black">
-                      {survey?.leaderName || 'Budi Santoso, S.Tr.'}{' '}
-                      <span className="text-[7.5px] font-normal text-slate-600 block sm:inline font-mono-code">
-                        (NIP: {survey?.leaderNip || '199104102015031004'})
+                      {survey?.leaderName || '-'}{' '}
+                      <span className="text-[7.5px] font-normal text-slate-600 font-mono-code">
+                        (NIP: {survey?.leaderNip || '-'})
                       </span>
                     </span>
                   </div>
                   <div className="flex">
-                    <span className="w-36 text-slate-700">Verifikator (ADMIN)</span>
+                    <span className="w-32 text-slate-700 shrink-0">Verifikator Admin</span>
                     <span className="w-2">:</span>
                     <span className="font-bold text-black">
-                      {survey?.verifiedByAdmin?.name || 'Ahmad Rizky Ramadhan'}{' '}
-                      <span className="text-[7.5px] font-normal text-slate-600 block sm:inline font-mono-code">
-                        (NIP: {survey?.verifiedByAdmin?.nip || '199905222026031001'})
+                      {survey?.verifiedByAdmin?.name || '-'}{' '}
+                      <span className="text-[7.5px] font-normal text-slate-600 font-mono-code">
+                        (NIP: {survey?.verifiedByAdmin?.nip || '-'})
                       </span>
                     </span>
                   </div>
                   <div className="flex">
-                    <span className="w-36 text-slate-700">Nomor Legalitas Tugas</span>
+                    <span className="w-32 text-slate-700 shrink-0">Nomor Surat Izin</span>
                     <span className="w-2">:</span>
                     <span className="font-mono text-[7.5px] text-slate-900">
-                      {docNumbers || 'SP-UNIT/BMKG/II/2026/014 & SIK-BMN/BMKG/2026/091'}
+                      {docNumbers || '-'}
+                    </span>
+                  </div>
+                  <div className="flex">
+                    <span className="w-32 text-slate-700 shrink-0">Kelengkapan Surat</span>
+                    <span className="w-2">:</span>
+                    <span className="text-slate-900">
+                      {DOCUMENT_CONFIG.map((cfg) => {
+                        const d = documents.find((doc) => doc.docType === cfg.docType);
+                        const mark = d?.isUploaded ? (d.isVerified ? '✓✓' : '✓') : '–';
+                        return `${cfg.number}.${mark}`;
+                      }).join(' | ')}
                     </span>
                   </div>
                 </div>
@@ -243,97 +287,153 @@ export const PrintChecklistA4: React.FC = () => {
             </section>
             {/* END: DocumentTitleAndMetadata */}
 
-            {/* BEGIN: Section1PrimaryEquipment */}
-            <section className="mt-3" data-purpose="primary-equipment-manifest">
+            {/* BEGIN: TeamRoster */}
+            <section className="mt-2.5" data-purpose="team-roster-manifest">
+              <div className="flex items-center space-x-1.5 mb-1">
+                <span className="w-2 h-3 bg-indigo-600 rounded-xs inline-block" />
+                <h3 className="text-[9px] font-black uppercase tracking-wider text-indigo-950">
+                  Bagian I: Daftar Personel Tim Survei ({teamMembers.length + 1} Personel)
+                </h3>
+              </div>
+              <table className="w-full border-collapse border border-indigo-200 text-[7.5px]">
+                <thead>
+                  <tr className="bg-indigo-50 text-indigo-950 border-b border-indigo-200">
+                    <th className="border border-indigo-200 px-1.5 py-1 text-center w-6">No</th>
+                    <th className="border border-indigo-200 px-2 py-1 text-left">Nama Personel</th>
+                    <th className="border border-indigo-200 px-2 py-1 text-left w-32">NIP (Opsional)</th>
+                    <th className="border border-indigo-200 px-2 py-1 text-left w-28">Instansi</th>
+                    <th className="border border-indigo-200 px-2 py-1 text-left w-32">Peran</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-slate-300 px-1.5 py-1 text-center font-semibold">1</td>
+                    <td className="border border-slate-300 px-2 py-1 font-bold text-slate-900">
+                      {survey?.leaderName || '-'}
+                    </td>
+                    <td className="border border-slate-300 px-2 py-1 font-mono-code text-slate-700">
+                      {survey?.leaderNip || '-'}
+                    </td>
+                    <td className="border border-slate-300 px-2 py-1 text-slate-800">BMKG</td>
+                    <td className="border border-slate-300 px-2 py-1 font-semibold text-indigo-900">
+                      Ketua Tim
+                    </td>
+                  </tr>
+                  {teamMembers.map((m, idx) => (
+                    <tr key={m.id ?? `${m.memberName}-${idx}`}>
+                      <td className="border border-slate-300 px-1.5 py-1 text-center font-semibold">
+                        {idx + 2}
+                      </td>
+                      <td className="border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+                        {m.memberName}
+                      </td>
+                      <td className="border border-slate-300 px-2 py-1 font-mono-code text-slate-700">
+                        {m.memberNip || '-'}
+                      </td>
+                      <td className="border border-slate-300 px-2 py-1 text-slate-800">
+                        {m.institution || 'BMKG'}
+                      </td>
+                      <td className="border border-slate-300 px-2 py-1 text-slate-700">
+                        {m.roleInTeam || 'Anggota Tim'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+            {/* END: TeamRoster */}
+
+            {/* BEGIN: Section2PrimaryEquipment */}
+            <section className="mt-2.5" data-purpose="primary-equipment-manifest">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center space-x-1.5">
-                  <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
-                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
-                    Bagian I: Manifes Alat Utama (1 Unit = 1 Kode Unik)
+                  <span className="w-2 h-3 bg-indigo-600 rounded-xs inline-block" />
+                  <h3 className="text-[9px] font-black uppercase tracking-wider text-indigo-950">
+                    Bagian II: Manifes Alat Utama (1 Unit = 1 Kode Unik &amp; No. BMN)
                   </h3>
                 </div>
-                <span className="text-[7.5px] text-slate-500 italic">
-                  *Wajib diverifikasi fisik &amp; dicentang saat keberangkatan dan kepulangan
+                <span className="text-[7px] text-slate-500 italic">
+                  *Dicentang saat keberangkatan &amp; kepulangan
                 </span>
               </div>
 
-              <table className="w-full border-collapse border border-indigo-200 text-[8px]">
+              <table className="w-full border-collapse border border-indigo-200 text-[7.5px]">
                 <thead>
                   <tr className="bg-indigo-50 text-indigo-950 border-b border-indigo-200">
-                    <th className="border border-indigo-200 px-1 py-1.5 text-center font-bold w-6">
-                      No
+                    <th className="border border-indigo-200 px-1 py-1 text-center font-bold w-6">No</th>
+                    <th className="border border-indigo-200 px-1.5 py-1 text-left font-bold w-24">
+                      Kode &amp; No. BMN
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-24">
-                      Kode Unik Alat
+                    <th className="border border-indigo-200 px-1.5 py-1 text-left font-bold">
+                      Nama Alat Utama
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold">
-                      Nama &amp; Model Alat
+                    <th className="border border-indigo-200 px-1.5 py-1 text-left font-bold w-44">
+                      Rekaman Uji Fungsi (Tgl / Voltase / Ket.)
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-28">
-                      No. BMN (Opsional)
+                    <th className="border border-indigo-200 px-1.5 py-1 text-center font-bold w-16">
+                      Status
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-36">
-                      Kondisi Pra-Uji Lab
-                    </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-28">
-                      [ ] Cek Keluar
-                    </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-36">
-                      [ ] Cek Kembali
+                    <th className="border border-indigo-200 px-1.5 py-1 text-center font-bold w-32">
+                      Cek Kembali
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-300">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="border border-slate-400 p-3 text-center">
+                      <td colSpan={6} className="border border-slate-400 p-2.5 text-center">
                         Memuat data Alat Utama...
                       </td>
                     </tr>
                   ) : mainItems.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="border border-slate-400 p-3 text-center">
+                      <td colSpan={6} className="border border-slate-400 p-2.5 text-center">
                         Belum ada Alat Utama yang terdaftar pada survei ini.
                       </td>
                     </tr>
                   ) : (
                     mainItems.map((item, idx) => (
                       <tr key={item.id}>
-                        <td className="border border-slate-400 px-1 py-1.5 text-center font-semibold">
+                        <td className="border border-slate-400 px-1 py-1 text-center font-semibold">
                           {idx + 1}
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 font-bold font-mono-code text-slate-900">
-                          {item.mainUnit.equipmentCode}
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5 font-semibold text-slate-900">
-                          {item.mainUnit.name}
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5 font-mono text-[7.5px] text-slate-700">
-                          {item.mainUnit.bmnNumber || '-'}
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5">
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded font-bold text-[7.5px] bg-emerald-50 text-emerald-800 border border-emerald-300">
-                            {item.preTestStatus}
-                          </span>
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-slate-800 text-center">
-                          <div className="flex items-center justify-center space-x-1.5">
-                            <span className="inline-block w-3.5 h-3.5 border border-slate-600 bg-white" />
-                            <span className="text-[8px] font-medium">Siap</span>
+                        <td className="border border-slate-400 px-1.5 py-1">
+                          <div className="font-bold font-mono-code text-slate-900">
+                            {item.mainUnit.equipmentCode}
+                          </div>
+                          <div className="font-mono text-[7px] text-slate-600">
+                            BMN: {item.mainUnit.bmnNumber || '-'}
                           </div>
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-slate-700 text-center">
-                          <div className="flex items-center justify-center space-x-2 text-[7.5px]">
-                            <span className="inline-flex items-center space-x-1">
-                              <span className="w-3 h-3 border border-slate-600 inline-block" />
+                        <td className="border border-slate-400 px-1.5 py-1 font-semibold text-slate-900">
+                          {item.mainUnit.name}
+                        </td>
+                        <td className="border border-slate-400 px-1.5 py-1 text-slate-800 leading-snug">
+                          <div>
+                            <span className="font-semibold">Tgl:</span> {formatDate(item.testedAt)}
+                            {item.testVoltage ? ` | ${item.testVoltage}` : ''}
+                          </div>
+                          {item.preTestNotes && (
+                            <div className="text-[7px] text-slate-600">{item.preTestNotes}</div>
+                          )}
+                        </td>
+                        <td className="border border-slate-400 px-1.5 py-1 text-center">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded font-bold text-[7px] bg-emerald-50 text-emerald-800 border border-emerald-300">
+                            {item.preTestStatus === 'LOLOS' ? 'Lolos' : item.preTestStatus}
+                          </span>
+                        </td>
+                        <td className="border border-slate-400 px-1.5 py-1 text-slate-700 text-center">
+                          <div className="flex items-center justify-center space-x-1.5 text-[7px]">
+                            <span className="inline-flex items-center space-x-0.5">
+                              <span className="w-2.5 h-2.5 border border-slate-600 inline-block" />
                               <span>Baik</span>
                             </span>
-                            <span className="inline-flex items-center space-x-1">
-                              <span className="w-3 h-3 border border-slate-600 inline-block" />
+                            <span className="inline-flex items-center space-x-0.5">
+                              <span className="w-2.5 h-2.5 border border-slate-600 inline-block" />
                               <span>Rusak</span>
                             </span>
-                            <span className="inline-flex items-center space-x-1">
-                              <span className="w-3 h-3 border border-slate-600 inline-block" />
+                            <span className="inline-flex items-center space-x-0.5">
+                              <span className="w-2.5 h-2.5 border border-slate-600 inline-block" />
                               <span>Hilang</span>
                             </span>
                           </div>
@@ -344,88 +444,72 @@ export const PrintChecklistA4: React.FC = () => {
                 </tbody>
               </table>
             </section>
-            {/* END: Section1PrimaryEquipment */}
+            {/* END: Section2PrimaryEquipment */}
 
-            {/* BEGIN: Section2SupportEquipment */}
-            <section className="mt-3.5" data-purpose="supporting-equipment-manifest">
+            {/* BEGIN: Section3SupportEquipment */}
+            <section className="mt-2.5" data-purpose="supporting-equipment-manifest">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center space-x-1.5">
-                  <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
-                  <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
-                    Bagian II: Manifes Alat Pendukung &amp; Perkakas (Satuan Set)
+                  <span className="w-2 h-3 bg-indigo-600 rounded-xs inline-block" />
+                  <h3 className="text-[9px] font-black uppercase tracking-wider text-indigo-950">
+                    Bagian III: Manifes Alat Pendukung (Satuan Set / Paket — Tanpa BMN)
                   </h3>
                 </div>
-                <span className="text-[7.5px] text-slate-500 italic">
-                  *Rekonsiliasi kuantitas saat kembali dari lokasi lapangan
+                <span className="text-[7px] text-slate-500 font-mono">
+                  Total {totalSupportUnits} Satuan
                 </span>
               </div>
 
-              <table className="w-full border-collapse border border-indigo-200 text-[8px]">
+              <table className="w-full border-collapse border border-indigo-200 text-[7.5px]">
                 <thead>
                   <tr className="bg-indigo-50 text-indigo-950 border-b border-indigo-200">
-                    <th className="border border-indigo-200 px-1 py-1.5 text-center font-bold w-6">
-                      No
-                    </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold">
+                    <th className="border border-indigo-200 px-1 py-1 text-center font-bold w-6">No</th>
+                    <th className="border border-indigo-200 px-2 py-1 text-left font-bold">
                       Nama Perkakas / Kelengkapan
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-20">
-                      Satuan
-                    </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-28">
+                    <th className="border border-indigo-200 px-2 py-1 text-center font-bold w-24">
                       Jumlah Dibawa
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-center font-bold w-24">
-                      Status Pra-Survei
+                    <th className="border border-indigo-200 px-2 py-1 text-left font-bold w-28">
+                      Cek Keluar
                     </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-36">
-                      [ ] Cek Keluar Fisik
-                    </th>
-                    <th className="border border-indigo-200 px-2 py-1.5 text-left font-bold w-48">
-                      [ ] Cek Kembali (Jml Baik / Rusak)
+                    <th className="border border-indigo-200 px-2 py-1 text-left font-bold w-44">
+                      Cek Kembali (Baik / Rusak-Hilang)
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-300">
                   {supportItems.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="border border-slate-400 p-3 text-center">
-                        Belum ada Alat Pendukung yang terdaftar pada survei ini.
+                      <td colSpan={5} className="border border-slate-400 p-2.5 text-center">
+                        Tidak ada Alat Pendukung yang terdaftar pada survei ini.
                       </td>
                     </tr>
                   ) : (
                     supportItems.map((item, idx) => (
                       <tr key={item.id}>
-                        <td className="border border-slate-400 px-1 py-1.5 text-center font-semibold">
+                        <td className="border border-slate-400 px-1 py-1 text-center font-semibold">
                           {idx + 1}
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 font-bold text-slate-900">
+                        <td className="border border-slate-400 px-2 py-1 font-bold text-slate-900">
                           {item.supportCatalog.name}
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-center text-slate-700">
-                          {item.supportCatalog.unit}
+                        <td className="border border-slate-400 px-2 py-1 text-center font-bold text-slate-900">
+                          {item.qtyBrought} {item.supportCatalog.unit || 'Set'}
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-center font-bold text-slate-900">
-                          {item.qtyBrought} {item.supportCatalog.unit}
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-center">
-                          <span className="px-2 py-0.5 rounded font-bold text-[7.5px] bg-emerald-50 text-emerald-800 border border-emerald-300">
-                            {item.preCheckStatus}
-                          </span>
-                        </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-slate-700">
+                        <td className="border border-slate-400 px-2 py-1 text-slate-700">
                           <div className="flex items-center space-x-1.5">
-                            <span className="inline-block w-3.5 h-3.5 border border-slate-600 bg-white" />
-                            <span className="text-[8px]">Lengkap ({item.qtyBrought})</span>
+                            <span className="inline-block w-3 h-3 border border-slate-600 bg-white" />
+                            <span>Lengkap ({item.qtyBrought})</span>
                           </div>
                         </td>
-                        <td className="border border-slate-400 px-2 py-1.5 text-slate-700">
-                          <div className="flex items-center justify-between text-[7.5px]">
+                        <td className="border border-slate-400 px-2 py-1 text-slate-700">
+                          <div className="flex items-center justify-between text-[7px]">
                             <span>
-                              Kembali Baik: <span className="font-mono underline">_____</span>
+                              Baik: <span className="font-mono underline">____</span>
                             </span>
                             <span>
-                              Rusak/Hilang: <span className="font-mono underline">_____</span>
+                              Rusak/Hilang: <span className="font-mono underline">____</span>
                             </span>
                           </div>
                         </td>
@@ -434,117 +518,108 @@ export const PrintChecklistA4: React.FC = () => {
                   )}
                 </tbody>
               </table>
-
-              <div className="mt-1.5 bg-slate-50 border border-slate-300 px-2 py-1 flex items-center justify-between text-[7.5px]">
-                <div className="text-slate-700">
-                  <span className="font-bold text-black">Catatan Verifikasi Gudang:</span> Semua perkakas telah dicek kelayakannya sebelum keberangkatan.
-                </div>
-                <div className="text-slate-600 font-mono">
-                  Total {totalSupportUnits} Satuan Perkakas Terdaftar
-                </div>
-              </div>
             </section>
-            {/* END: Section2SupportEquipment */}
+            {/* END: Section3SupportEquipment */}
 
-            {/* BEGIN: Section3Signatures */}
-            <section className="mt-4" data-purpose="endorsements-and-signatures">
+            {/* BEGIN: Section4Signatures */}
+            <section className="mt-3" data-purpose="endorsements-and-signatures">
               <div className="flex items-center space-x-1.5 mb-1.5">
-                <span className="w-2 h-3.5 bg-indigo-600 rounded-xs inline-block" />
-                <h3 className="text-[9.5px] font-black uppercase tracking-wider text-indigo-950">
-                  Bagian III: Lembar Pengesahan Tanda Tangan Fisik
+                <span className="w-2 h-3 bg-indigo-600 rounded-xs inline-block" />
+                <h3 className="text-[9px] font-black uppercase tracking-wider text-indigo-950">
+                  Bagian IV: Lembar Pengesahan Tanda Tangan Fisik
                 </h3>
               </div>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="border border-slate-400 p-2 flex flex-col justify-between h-36 bg-white">
+                <div className="border border-slate-400 p-2 flex flex-col justify-between h-32 bg-white">
                   <div>
-                    <p className="text-[7.5px] text-slate-600">Disiapkan &amp; Diuji Oleh,</p>
-                    <p className="text-[8px] font-bold text-black uppercase leading-tight mt-0.5">
-                      Ketua Tim Survei Lapangan (USER)
+                    <p className="text-[7px] text-slate-600">Disiapkan &amp; Diuji Oleh,</p>
+                    <p className="text-[7.5px] font-bold text-black uppercase leading-tight mt-0.5">
+                      Ketua Tim Survei Lapangan
                     </p>
                   </div>
                   <div className="my-auto flex justify-center items-center py-1">
-                    <div className="w-24 h-12 border border-slate-300 rounded flex flex-col items-center justify-center p-1 text-[6.5px] leading-tight text-slate-400 border-dashed">
-                      <span className="text-[6px] italic text-slate-400 mb-0.5">
-                        [Tanda Tangan Basah]
-                      </span>
+                    <div className="w-24 h-10 border border-slate-300 rounded flex items-center justify-center text-[6px] italic text-slate-400 border-dashed">
+                      [Tanda Tangan Basah]
                     </div>
                   </div>
                   <div>
-                    <p className="text-[8.5px] font-bold text-black underline">
-                      {survey?.leaderName || 'Budi Santoso, S.Tr.'}
+                    <p className="text-[8px] font-bold text-black underline">
+                      {survey?.leaderName || '-'}
                     </p>
                     <p className="text-[7px] text-slate-600 font-mono-code">
-                      NIP: {survey?.leaderNip || '199104102015031004'}
+                      NIP: {survey?.leaderNip || '-'}
                     </p>
                   </div>
                 </div>
 
-                <div className="border border-slate-400 p-2 flex flex-col justify-between h-36 bg-white">
+                <div className="border border-slate-400 p-2 flex flex-col justify-between h-32 bg-white">
                   <div>
-                    <p className="text-[7.5px] text-slate-600">Diverifikasi &amp; Disetujui Oleh,</p>
-                    <p className="text-[8px] font-bold text-black uppercase leading-tight mt-0.5">
-                      Admin Verifikator (ADMIN)
+                    <p className="text-[7px] text-slate-600">Diverifikasi &amp; Disetujui Oleh,</p>
+                    <p className="text-[7.5px] font-bold text-black uppercase leading-tight mt-0.5">
+                      Admin Verifikator
                     </p>
                   </div>
                   <div className="my-auto flex justify-center items-center py-1">
-                    <div className="w-24 h-12 border border-blue-600 rounded flex flex-col items-center justify-center p-1 text-[6.5px] leading-tight text-blue-800 bg-blue-50/60">
-                      <div className="font-bold uppercase tracking-tight text-[6px]">
-                        BMKG - SEISMOLOGI TEKNIK
+                    {survey?.verifiedByAdmin ? (
+                      <div className="w-24 h-10 border border-blue-600 rounded flex flex-col items-center justify-center p-1 text-[6px] leading-tight text-blue-800 bg-blue-50/60">
+                        <div className="font-bold uppercase tracking-tight">BMKG PRA-SURVEI</div>
+                        <div className="border-t border-b border-blue-500 my-0.5 px-1 font-bold text-blue-900 tracking-wider">
+                          TERVERIFIKASI
+                        </div>
                       </div>
-                      <div className="border-t border-b border-blue-500 my-0.5 px-1 font-bold text-[6.5px] text-blue-900 tracking-wider">
-                        TERVERIFIKASI
+                    ) : (
+                      <div className="w-24 h-10 border border-slate-300 rounded flex items-center justify-center text-[6px] italic text-slate-400 border-dashed">
+                        [Menunggu Verifikasi]
                       </div>
-                    </div>
+                    )}
                   </div>
                   <div>
-                    <p className="text-[8.5px] font-bold text-black underline">
-                      {survey?.verifiedByAdmin?.name || 'Ahmad Rizky Ramadhan'}
+                    <p className="text-[8px] font-bold text-black underline">
+                      {survey?.verifiedByAdmin?.name || '-'}
                     </p>
                     <p className="text-[7px] text-slate-600 font-mono-code">
-                      NIP: {survey?.verifiedByAdmin?.nip || '199905222026031001'}
+                      NIP: {survey?.verifiedByAdmin?.nip || '-'}
                     </p>
                   </div>
                 </div>
 
-                <div className="border border-slate-400 p-2 flex flex-col justify-between h-36 bg-white">
+                <div className="border border-slate-400 p-2 flex flex-col justify-between h-32 bg-white">
                   <div>
-                    <p className="text-[7.5px] text-slate-600">Diterima Kembali di Kantor,</p>
-                    <p className="text-[8px] font-bold text-black uppercase leading-tight mt-0.5">
-                      Petugas Penerima Pasca-Survei
+                    <p className="text-[7px] text-slate-600">Diterima Kembali di Kantor,</p>
+                    <p className="text-[7.5px] font-bold text-black uppercase leading-tight mt-0.5">
+                      Petugas Penerima / BMN
                     </p>
                   </div>
                   <div className="my-auto flex justify-center items-center py-1">
-                    <div className="w-24 h-12 border border-slate-300 rounded flex flex-col items-center justify-center p-1 text-[6.5px] leading-tight text-slate-400 border-dashed">
-                      <span className="text-[6px] italic text-slate-400 mb-0.5">
-                        [Tanda Tangan Setelah Kembali]
-                      </span>
+                    <div className="w-24 h-10 border border-slate-300 rounded flex items-center justify-center text-[6px] italic text-slate-400 border-dashed">
+                      [Tanda Tangan Setelah Kembali]
                     </div>
                   </div>
                   <div>
                     <p className="text-[8px] font-bold text-black">
-                      ( ..................................................... )
+                      {survey?.returnVerifiedBy?.name || '( ......................................... )'}
                     </p>
                     <p className="text-[7px] text-slate-600 font-mono-code">
-                      NIP: .....................................................
+                      NIP: {survey?.returnVerifiedBy?.nip || '.........................................'}
                     </p>
                   </div>
                 </div>
               </div>
             </section>
-            {/* END: Section3Signatures */}
+            {/* END: Section4Signatures */}
           </div>
 
           {/* BEGIN: DocumentFooterSecurity */}
           <footer
-            className="mt-4 pt-2 border-t border-slate-300 text-[7px] font-mono-code text-slate-600 flex justify-between items-center"
+            className="mt-3 pt-2 border-t border-slate-300 text-[7px] font-mono-code text-slate-600 flex justify-between items-center"
             data-purpose="security-hash-footer"
           >
             <div>
-              <span className="font-bold text-slate-800">BMKG SECURITY HASH:</span>{' '}
-              <span>{survey?.surveyCode || surveyCode}-A4-CHK-7492cbf80a29907c</span>
+              <span className="font-bold text-slate-800">KODE TIKET:</span>{' '}
+              <span>{ticketCode}</span>
             </div>
-            <div>Dicetak Otomatis oleh SIM-SURVEI BMKG | Formulir Sah Mutu Laboratorium</div>
-            <div>Halaman 1 dari 1 (Dokumen Sah)</div>
+            <div>Dicetak oleh Sistem Pra-Survei BMKG | Selaras dengan Sistem Pasca-Survei</div>
+            <div>Halaman 1 dari 1</div>
           </footer>
           {/* END: DocumentFooterSecurity */}
         </div>

@@ -19,7 +19,7 @@ const DOCUMENT_SLOTS: DocumentSlotConfig[] = [
   {
     docType: 'APPROVAL_LETTER',
     number: 1,
-    title: '1. Surat Persetujuan Unit (Approval)',
+    title: '1. Surat Persetujuan Unit Kerja',
     subtitle:
       'Surat disposisi / persetujuan resmi penugasan dari Kepala Pusat / Kepala Unit Kerja BMKG pelaksana.',
     required: true,
@@ -28,7 +28,7 @@ const DOCUMENT_SLOTS: DocumentSlotConfig[] = [
   {
     docType: 'BMN_EXIT_PERMIT',
     number: 2,
-    title: '2. Surat Izin Keluar Barang BMN',
+    title: '2. Surat Izin Keluar BMN',
     subtitle:
       'Surat izin pengeluaran instrumen sensor/peralatan survei resmi bertandatangan Penanggung Jawab BMN / Gudang.',
     required: true,
@@ -37,7 +37,7 @@ const DOCUMENT_SLOTS: DocumentSlotConfig[] = [
   {
     docType: 'REQUEST_LETTER',
     number: 3,
-    title: '3. Surat Permintaan Survei / Peminjaman Alat',
+    title: '3. Surat Permintaan Eksternal',
     subtitle:
       'Khusus apabila survei merupakan permintaan resmi atau peminjaman alat dari instansi / mitra eksternal.',
     required: false,
@@ -46,7 +46,7 @@ const DOCUMENT_SLOTS: DocumentSlotConfig[] = [
   {
     docType: 'PKS_DOCUMENT',
     number: 4,
-    title: '4. Dokumen PKS (Perjanjian Kerja Sama)',
+    title: '4. Perjanjian Kerja Sama (PKS)',
     subtitle:
       'Dokumen Perjanjian Kerja Sama (PKS) apabila kegiatan lapangan dilaksanakan bersama mitra kampus/lembaga luar.',
     required: false,
@@ -109,6 +109,7 @@ export const Step2UploadLetters: React.FC = () => {
     (getDoc('REQUEST_LETTER')?.isUploaded ? 1 : 0) +
     (getDoc('PKS_DOCUMENT')?.isUploaded ? 1 : 0);
   const progressPercent = mandatoryDocsCount * 50;
+  const canProceed = mandatoryDocsCount === 2;
 
   const handleFileUpload = async (docType: DocumentType, file: File | undefined) => {
     if (!file) return;
@@ -148,7 +149,7 @@ export const Step2UploadLetters: React.FC = () => {
     }
   };
 
-  const handleSaveMeta = async () => {
+  const handleSaveMeta = async (): Promise<boolean> => {
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
@@ -166,8 +167,10 @@ export const Step2UploadLetters: React.FC = () => {
       }
       setSuccessMsg('Nomor dokumen & progres Langkah 2 berhasil disimpan.');
       loadSurvey();
+      return true;
     } catch {
       setErrorMsg('Gagal menyimpan nomor dokumen.');
+      return false;
     }
   };
 
@@ -208,12 +211,12 @@ export const Step2UploadLetters: React.FC = () => {
             </h4>
             <p className="text-xs text-indigo-900/80 dark:text-slate-300 leading-relaxed mt-1">
               Unggah file PDF/JPG/PNG (maks. 10 MB). Slot 1 &amp; 2 bersifat <strong>WAJIB</strong>{' '}
-              (syarat akhir saat mengajukan ke Admin di Langkah 4), sedangkan Slot 3 &amp; 4 bersifat{' '}
+              (wajib untuk melanjutkan ke Langkah 3 dan mengajukan ke Admin), sedangkan Slot 3 &amp; 4 bersifat{' '}
               <strong>OPSIONAL</strong> (khusus kegiatan eksternal / kerja sama).{' '}
               <strong className="text-indigo-700 dark:text-indigo-300">
-                Anda bebas menyimpan draf dan langsung melanjutkan ke Langkah 3 (Uji Alat) kapan saja
+                Langkah 3 baru dapat dibuka setelah kedua dokumen Wajib terunggah; Anda tetap bebas menyimpan draf kapan saja
               </strong>{' '}
-              meskipun berkas belum selesai diunggah.
+              .
             </p>
           </div>
         </section>
@@ -317,11 +320,11 @@ export const Step2UploadLetters: React.FC = () => {
                         </h3>
                         {slot.required ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
-                            WAJIB
+                            Wajib
                           </span>
                         ) : (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                            OPSIONAL - Khusus Eksternal/Kerja Sama
+                            Opsional
                           </span>
                         )}
 
@@ -443,16 +446,28 @@ export const Step2UploadLetters: React.FC = () => {
             </button>
             <button
               type="button"
+              disabled={!canProceed}
+              title={canProceed ? undefined : 'Unggah 2 dokumen Wajib terlebih dahulu'}
               onClick={async () => {
-                await handleSaveMeta();
-                navigate(`/surveys/${surveyCode}/step3`);
+                if (!canProceed) return;
+                const ok = await handleSaveMeta();
+                if (ok) navigate(`/surveys/${surveyCode}/step3`);
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/25 transition-all"
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                canProceed
+                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/25'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-300 dark:border-slate-700 cursor-not-allowed'
+              }`}
             >
               <span>Lanjut ke Langkah 3 (Katalog &amp; Uji Alat) →</span>
             </button>
           </div>
         </footer>
+        {!canProceed && (
+          <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 text-right">
+            Unggah Surat Persetujuan Unit Kerja dan Surat Izin Keluar BMN (Wajib) untuk melanjutkan.
+          </p>
+        )}
       </main>
     </div>
   );

@@ -21,10 +21,29 @@ async function resolveCatalogAdminId(req: Request, res: Response): Promise<numbe
 /**
  * Ambil seluruh katalog Alat Utama & Alat Pendukung (untuk Layar 5 Step 3 & Layar 11 Admin)
  */
-export async function getEquipmentCatalog(_req: Request, res: Response) {
+export async function getEquipmentCatalog(req: Request, res: Response) {
   try {
+    const rawDivision = typeof req.query.division === 'string' ? req.query.division.trim().toUpperCase() : '';
+    const rawMatras = typeof req.query.matras === 'string' ? req.query.matras.trim() : '';
+
+    const whereMain: { division?: string; matra?: { in: string[] } } = {};
+    if (['METEOROLOGI', 'KLIMATOLOGI', 'GEOFISIKA'].includes(rawDivision)) {
+      whereMain.division = rawDivision;
+    }
+    if (rawMatras) {
+      const parsedMatras = rawMatras
+        .split(',')
+        .map((m) => m.trim().toUpperCase())
+        .filter((m) => m === 'DARAT' || m === 'LAUT' || m === 'UDARA')
+        .filter((m) => !(rawDivision === 'GEOFISIKA' && m === 'LAUT'));
+      if (parsedMatras.length > 0) {
+        whereMain.matra = { in: Array.from(new Set(parsedMatras)) };
+      }
+    }
+
     const [mainUnits, supportCatalog] = await Promise.all([
       prisma.mainEquipmentUnit.findMany({
+        where: whereMain,
         orderBy: { equipmentCode: 'asc' },
       }),
       prisma.supportEquipmentCatalog.findMany({

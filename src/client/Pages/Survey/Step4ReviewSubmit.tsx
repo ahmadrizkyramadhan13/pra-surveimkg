@@ -7,14 +7,14 @@ import SurveyWizardHeader from '../../components/SurveyWizardHeader';
 import { DocumentType, parseSurveyMatras, Survey } from '../../types/domain';
 
 const DOC_LABELS: Array<{ docType: DocumentType; label: string; required: boolean }> = [
-  { docType: 'APPROVAL_LETTER', label: '1. Surat Persetujuan Unit (Approval)', required: true },
-  { docType: 'BMN_EXIT_PERMIT', label: '2. Surat Izin Keluar Barang BMN', required: true },
+  { docType: 'APPROVAL_LETTER', label: '1. Surat Persetujuan Unit Kerja', required: true },
+  { docType: 'BMN_EXIT_PERMIT', label: '2. Surat Izin Keluar BMN', required: true },
   {
     docType: 'REQUEST_LETTER',
-    label: '3. Surat Permintaan Survei / Peminjaman Alat',
+    label: '3. Surat Permintaan Eksternal',
     required: false,
   },
-  { docType: 'PKS_DOCUMENT', label: '4. Dokumen PKS (Perjanjian Kerja Sama)', required: false },
+  { docType: 'PKS_DOCUMENT', label: '4. Perjanjian Kerja Sama (PKS)', required: false },
 ];
 
 export const Step4ReviewSubmit: React.FC = () => {
@@ -498,8 +498,9 @@ export const Step4ReviewSubmit: React.FC = () => {
                     <td className="py-3 px-4 text-[11px] text-slate-600 dark:text-slate-300">
                       <div className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                         Tgl Uji: {formatDate(m.testedAt)}
+                        {m.testVoltage ? ` • Voltase/Kondisi: ${m.testVoltage}` : ''}
                       </div>
-                      <div>{m.preTestNotes || 'Lolos pengecekan fungsi laboratorium'}</div>
+                      <div>{m.preTestNotes || '-'}</div>
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span

@@ -470,7 +470,7 @@ export const DashboardIndex: React.FC = () => {
                             {survey.surveyCode}
                           </span>
                         </div>
-                        <StatusBadge status={survey.status} />
+                        <StatusBadge status={survey.status} plannedDeparture={survey.plannedDeparture} />
                       </div>
 
                       <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
@@ -730,7 +730,7 @@ export const DashboardIndex: React.FC = () => {
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <a
-                                href={`http://localhost:3002?surveyCode=${encodeURIComponent(
+                                href={`?surveyCode=${encodeURIComponent(
                                   survey.surveyCode
                                 )}`}
                                 target="_blank"

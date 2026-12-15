@@ -20,22 +20,22 @@ interface EvaluationChecks {
 const DOC_META: Array<{ docType: DocumentType; title: string; required: boolean }> = [
   {
     docType: 'APPROVAL_LETTER',
-    title: '1. Surat Persetujuan Unit (Approval)',
+    title: '1. Surat Persetujuan Unit Kerja',
     required: true,
   },
   {
     docType: 'BMN_EXIT_PERMIT',
-    title: '2. Surat Izin Keluar Barang BMN',
+    title: '2. Surat Izin Keluar BMN',
     required: true,
   },
   {
     docType: 'REQUEST_LETTER',
-    title: '3. Surat Permintaan Survei / Peminjaman Alat',
+    title: '3. Surat Permintaan Eksternal',
     required: false,
   },
   {
     docType: 'PKS_DOCUMENT',
-    title: '4. Dokumen PKS (Perjanjian Kerja Sama)',
+    title: '4. Perjanjian Kerja Sama (PKS)',
     required: false,
   },
 ];
