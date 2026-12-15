@@ -2,9 +2,11 @@ import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
+  LOGIN_PATH,
   mapToPortalPath,
-  PORTAL_LOGIN_PATH,
+  PORTAL_BASE,
   PortalKind,
+  roleToPortal,
 } from '../context/PortalContext';
 
 interface PortalLayoutProps {
@@ -13,24 +15,28 @@ interface PortalLayoutProps {
 
 /**
  * Pembungkus & Route Guard portal terisolasi per tab (`sessionStorage`):
- * - `/portal/user/*` wajib memiliki sesi aktif `bmkg_user_session` (jika tidak -> `/portal/login`).
- * - `/portal/admin/*` wajib memiliki sesi aktif `bmkg_admin_session` (jika tidak -> `/portal/admin/login`).
+ * - Jika tab belum memiliki sesi aktif -> redirect ke `/login`.
+ * - Jika tab ber-role `USER` mengakses `/portal/admin*` -> redirect ke `/portal/user`.
+ * - Jika tab ber-role `ADMIN` mengakses `/portal/user*` -> redirect ke `/portal/admin`.
  * Backend memvalidasi token Bearer per-tab, sehingga dua tab tidak saling menimpa.
  */
 export const PortalLayout: React.FC<PortalLayoutProps> = ({ portal }) => {
-  const { getSessionForPortal } = useAuth();
+  const { activeSession } = useAuth();
   const location = useLocation();
-
-  const activeSession = getSessionForPortal(portal);
 
   if (!activeSession) {
     return (
       <Navigate
-        to={PORTAL_LOGIN_PATH[portal]}
+        to={LOGIN_PATH}
         state={{ from: `${location.pathname}${location.search}` }}
         replace
       />
     );
+  }
+
+  const sessionPortal = roleToPortal(activeSession.role);
+  if (sessionPortal !== portal) {
+    return <Navigate to={PORTAL_BASE[sessionPortal]} replace />;
   }
 
   return <Outlet />;

@@ -26,12 +26,11 @@ export function App() {
         <AuthProvider>
           <SidebarProvider>
             <Routes>
-              {/* Root otomatis mengarah ke halaman Login Petugas Survei */}
-              <Route path="/" element={<Navigate to="/portal/login" replace />} />
-
-              {/* Halaman Login Terpisah */}
-              <Route path="/portal/login" element={<PortalLogin portal="user" />} />
-              <Route path="/portal/admin/login" element={<PortalLogin portal="admin" />} />
+              {/* Root & tautan login lama otomatis mengarah ke 1 pintu /login */}
+              <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="/login" element={<PortalLogin />} />
+              <Route path="/portal/login" element={<Navigate to="/login" replace />} />
+              <Route path="/portal/admin/login" element={<Navigate to="/login" replace />} />
 
               {/* PORTAL USER — Petugas / Ketua Tim Survei (Terproteksi bmkg_user_session) */}
               <Route path="/portal/user" element={<PortalLayout portal="user" />}>
@@ -88,11 +87,10 @@ export function App() {
               </Route>
 
               {/* Kompatibilitas rute lama */}
-              <Route path="/login" element={<Navigate to="/portal/login" replace />} />
               <Route path="/dashboard" element={<Navigate to="/portal/user" replace />} />
               <Route path="/surveys/*" element={<LegacyRedirect />} />
               <Route path="/admin/*" element={<LegacyRedirect />} />
-              <Route path="*" element={<Navigate to="/portal/login" replace />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           </SidebarProvider>
         </AuthProvider>

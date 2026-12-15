@@ -9,20 +9,24 @@ export const SEED_CREDENTIALS = {
 
 type AgentLike = { set: (k: string, v: string) => unknown };
 
-/** Login nyata ke portal sesuai role, lalu pasang token Bearer + X-Portal sebagai header default agent. */
+/** Login 1 pintu ke `/api/auth/login`, lalu pasang token Bearer + X-Portal sebagai header default agent. */
 export async function loginAs(agent: AgentLike, role: 'USER' | 'ADMIN') {
   const portal = role === 'ADMIN' ? 'admin' : 'user';
+  const expectedRedirect = role === 'ADMIN' ? '/portal/admin' : '/portal/user';
   const cred = SEED_CREDENTIALS[role];
   const res = await request(app)
     .post('/api/auth/login')
-    .set('X-Portal', portal)
     .send({ identifier: cred.nip, password: cred.password });
-  if (res.status !== 200 || !res.body.token) {
+  if (res.status !== 200 || !res.body.token || res.body.redirectTo !== expectedRedirect) {
     throw new Error(`Login ${role} gagal: ${res.status} ${JSON.stringify(res.body)}`);
   }
   agent.set('Authorization', `Bearer ${res.body.token}`);
   agent.set('X-Portal', portal);
-  return res.body as { token: string; user: { id: number; role: string; nip: string; name: string } };
+  return res.body as {
+    token: string;
+    redirectTo: string;
+    user: { id: number; role: string; nip: string; name: string };
+  };
 }
 
 export type { Test };

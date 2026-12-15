@@ -7,9 +7,11 @@ export const PORTAL_BASE: Record<PortalKind, string> = {
   admin: '/portal/admin',
 };
 
+export const LOGIN_PATH = '/login';
+
 export const PORTAL_LOGIN_PATH: Record<PortalKind, string> = {
-  user: '/portal/login',
-  admin: '/portal/admin/login',
+  user: LOGIN_PATH,
+  admin: LOGIN_PATH,
 };
 
 export const PORTAL_SESSION_KEYS: Record<PortalKind, string> = {
@@ -83,9 +85,31 @@ export function readPortalSession(portal: PortalKind): User | null {
   }
 }
 
+export interface ActiveTabSession {
+  portal: PortalKind;
+  user: User;
+  token: string;
+}
+
+export function readActiveSession(): ActiveTabSession | null {
+  for (const portal of ['admin', 'user'] as const) {
+    const user = readPortalSession(portal);
+    const token = readPortalToken(portal);
+    if (user && token) {
+      return { portal, user, token };
+    }
+  }
+  return null;
+}
+
 export function writePortalSession(portal: PortalKind, user: User, token: string): void {
   if (typeof window === 'undefined') return;
   try {
+    // Pastikan satu tab hanya menyimpan 1 sesi aktif agar tidak terjadi konflik peran di tab yang sama,
+    // sementara tab lain tetap terisolasi penuh lewat sessionStorage masing-masing tab.
+    const otherPortal: PortalKind = portal === 'admin' ? 'user' : 'admin';
+    window.sessionStorage.removeItem(PORTAL_SESSION_KEYS[otherPortal]);
+    window.sessionStorage.removeItem(PORTAL_TOKEN_KEYS[otherPortal]);
     window.sessionStorage.setItem(PORTAL_SESSION_KEYS[portal], JSON.stringify(user));
     window.sessionStorage.setItem(PORTAL_TOKEN_KEYS[portal], token);
   } catch {
@@ -101,6 +125,11 @@ export function clearPortalSession(portal: PortalKind): void {
   } catch {
     // Ignore storage remove errors
   }
+}
+
+export function clearActiveSession(): void {
+  clearPortalSession('user');
+  clearPortalSession('admin');
 }
 
 /**

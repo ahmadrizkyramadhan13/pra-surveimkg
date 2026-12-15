@@ -1,24 +1,30 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { Role, User } from '../types/domain';
 import {
-  clearPortalSession,
+  clearActiveSession,
   EMPTY_USER,
-  getPortalFromPath,
+  PORTAL_BASE,
   PortalKind,
-  readPortalSession,
+  readActiveSession,
   roleToPortal,
   writePortalSession,
 } from './portalSession';
 
+export interface LoginResult {
+  user: User;
+  redirectTo: string;
+}
+
 interface AuthContextValue {
   user: User;
   loading: boolean;
+  activeSession: User | null;
   userSession: User | null;
   adminSession: User | null;
   getSessionForPortal: (portal: PortalKind) => User | null;
+  login: (identifier: string, password: string) => Promise<LoginResult>;
   loginPortal: (portal: PortalKind, identifier: string, password: string) => Promise<User>;
-  logoutPortal: (portal: PortalKind) => void;
+  logoutPortal: (portal?: PortalKind) => void;
   loginWithCredentials: (identifier: string, password: string, role?: Role) => Promise<User>;
   logoutUser: () => Promise<void>;
 }
@@ -27,18 +33,26 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
  * Isolasi Sesi per Tab berbasis `sessionStorage` (user + token Bearer dari backend):
- * - `bmkg_user_session`  -> sesi Portal Petugas Survei (`/portal/user/*`)
- * - `bmkg_admin_session` -> sesi Portal Administrator (`/portal/admin/*`)
- *
- * Verifikasi kredensial memanggil `POST /api/auth/login` dengan `credentials: 'omit'`
- * agar tidak menulis cookie sesi global yang saling menimpa antar-tab.
+ * - Setiap tab browser memiliki `sessionStorage` sendiri, sehingga Tab 1 dapat login
+ *   sebagai `USER` di `/portal/user` dan Tab 2 sebagai `ADMIN` di `/portal/admin`
+ *   secara simultan tanpa saling menimpa saat refresh (F5).
+ * - Verifikasi kredensial memanggil `POST /api/auth/login` (1 pintu) dengan `credentials: 'omit'`
+ *   agar tidak menulis cookie sesi global.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const location = useLocation();
-  const portal = getPortalFromPath(location.pathname) ?? 'user';
+  const [activeSession, setActiveSession] = useState<User | null>(
+    () => readActiveSession()?.user ?? null
+  );
 
-  const [userSession, setUserSession] = useState<User | null>(() => readPortalSession('user'));
-  const [adminSession, setAdminSession] = useState<User | null>(() => readPortalSession('admin'));
+  const userSession = useMemo<User | null>(
+    () => (activeSession?.role === 'USER' ? activeSession : null),
+    [activeSession]
+  );
+
+  const adminSession = useMemo<User | null>(
+    () => (activeSession?.role === 'ADMIN' ? activeSession : null),
+    [activeSession]
+  );
 
   const getSessionForPortal = useCallback(
     (targetPortal: PortalKind): User | null =>
@@ -46,8 +60,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [adminSession, userSession]
   );
 
-  const loginPortal = useCallback(
-    async (targetPortal: PortalKind, rawIdentifier: string, password: string): Promise<User> => {
+  const login = useCallback(
+    async (rawIdentifier: string, password: string): Promise<LoginResult> => {
       const cleaned = rawIdentifier.trim();
       const trimmedPass = password;
 
@@ -55,81 +69,76 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('NIP / Email dan kata sandi wajib diisi.');
       }
 
-      const expectedRole: Role = targetPortal === 'admin' ? 'ADMIN' : 'USER';
-
       let res: Response;
       try {
         res = await fetch('/api/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Portal': targetPortal },
+          headers: { 'Content-Type': 'application/json' },
           credentials: 'omit', // tanpa cookie: sesi tiap tab dipisah lewat token sessionStorage
           body: JSON.stringify({
             identifier: cleaned,
             password: trimmedPass,
-            role: expectedRole,
           }),
         });
       } catch {
         throw new Error('Tidak dapat terhubung ke server autentikasi. Pastikan layanan backend aktif.');
       }
 
-      const data = (await res.json().catch(() => ({}))) as { user?: User; token?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        user?: User;
+        token?: string;
+        redirectTo?: string;
+        error?: string;
+      };
 
       if (!res.ok || !data.user || !data.token) {
         throw new Error(data.error || 'NIP / Email atau kata sandi tidak valid.');
       }
 
-      if (data.user.role !== expectedRole) {
-        if (targetPortal === 'user') {
-          throw new Error(
-            'Akun yang dimasukkan tidak memiliki akses ke Portal Petugas Survei.'
-          );
-        }
-        throw new Error('Akun yang dimasukkan tidak memiliki hak akses Administrator.');
-      }
+      const targetPortal = roleToPortal(data.user.role);
+      const redirectTo = data.redirectTo || PORTAL_BASE[targetPortal];
 
       writePortalSession(targetPortal, data.user, data.token);
-      if (targetPortal === 'admin') {
-        setAdminSession(data.user);
-      } else {
-        setUserSession(data.user);
-      }
+      setActiveSession(data.user);
 
-      return data.user;
+      return { user: data.user, redirectTo };
     },
     []
   );
 
-  const logoutPortal = useCallback((targetPortal: PortalKind) => {
-    clearPortalSession(targetPortal);
-    if (targetPortal === 'admin') {
-      setAdminSession(null);
-    } else {
-      setUserSession(null);
-    }
-  }, []);
+  const loginPortal = useCallback(
+    async (_targetPortal: PortalKind, rawIdentifier: string, password: string): Promise<User> => {
+      const result = await login(rawIdentifier, password);
+      return result.user;
+    },
+    [login]
+  );
 
-  const activeUser = useMemo<User>(() => {
-    const sess = portal === 'admin' ? adminSession : userSession;
-    return sess ?? EMPTY_USER;
-  }, [portal, adminSession, userSession]);
+  const logoutPortal = useCallback((_targetPortal?: PortalKind) => {
+    clearActiveSession();
+    setActiveSession(null);
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user: activeUser,
+      user: activeSession ?? EMPTY_USER,
       loading: false,
+      activeSession,
       userSession,
       adminSession,
       getSessionForPortal,
+      login,
       loginPortal,
       logoutPortal,
-      loginWithCredentials: async (identifier: string, password: string, role?: Role) =>
-        loginPortal(role ? roleToPortal(role) : portal, identifier, password),
+      loginWithCredentials: async (identifier: string, password: string) => {
+        const result = await login(identifier, password);
+        return result.user;
+      },
       logoutUser: async () => {
-        logoutPortal(portal);
+        logoutPortal();
       },
     }),
-    [activeUser, userSession, adminSession, getSessionForPortal, loginPortal, logoutPortal, portal]
+    [activeSession, userSession, adminSession, getSessionForPortal, login, loginPortal, logoutPortal]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

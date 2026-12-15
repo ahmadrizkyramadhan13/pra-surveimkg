@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import {
   EMPTY_USER,
   getPortalFromPath,
+  LOGIN_PATH,
   mapToPortalPath,
   PORTAL_BASE,
   PORTAL_LOGIN_PATH,
@@ -14,6 +15,7 @@ import {
 
 export {
   getPortalFromPath,
+  LOGIN_PATH,
   mapToPortalPath,
   PORTAL_BASE,
   PORTAL_LOGIN_PATH,

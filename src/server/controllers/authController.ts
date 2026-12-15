@@ -7,10 +7,9 @@ import { issueToken, PortalKind } from '../services/authToken';
 /**
  * POST /api/auth/login
  * Body: { identifier | email | nip, password }
- * Header wajib: `X-Portal: user | admin`.
- * - Portal `user`  hanya menerima role USER.
- * - Portal `admin` hanya menerima role ADMIN.
- * Mengembalikan token per-tab (disimpan klien di sessionStorage); tidak ada cookie bersama.
+ * Login 1 pintu: peran (`USER` atau `ADMIN`) dibaca langsung dari tabel `User` di `db_survei`.
+ * Mengembalikan token HMAC Bearer per-tab (disimpan klien di sessionStorage) dan `redirectTo`;
+ * tidak ada cookie bersama agar 2 tab dapat aktif secara simultan tanpa saling menimpa.
  */
 export async function login(req: Request, res: Response) {
   try {
@@ -20,11 +19,6 @@ export async function login(req: Request, res: Response) {
       nip?: string;
       password?: string;
     };
-
-    const portal = req.header('X-Portal') as PortalKind | undefined;
-    if (portal !== 'user' && portal !== 'admin') {
-      return res.status(400).json({ error: 'Portal login tidak valid (X-Portal: user | admin).' });
-    }
 
     const rawId = String(identifier || email || nip || '').trim();
     if (!rawId || !password) {
@@ -49,15 +43,8 @@ export async function login(req: Request, res: Response) {
       });
     }
 
-    const expectedRole = portal === 'admin' ? 'ADMIN' : 'USER';
-    if (user.role !== expectedRole) {
-      return res.status(403).json({
-        error:
-          portal === 'admin'
-            ? 'Akun ini tidak memiliki hak akses Administrator.'
-            : 'Akun ini tidak memiliki akses ke Portal Petugas Survei.',
-      });
-    }
+    const portal: PortalKind = user.role === 'ADMIN' ? 'admin' : 'user';
+    const redirectTo = user.role === 'ADMIN' ? '/portal/admin' : '/portal/user';
 
     const sessionUser = {
       id: user.id,
@@ -80,6 +67,7 @@ export async function login(req: Request, res: Response) {
       message: 'Login berhasil.',
       user: sessionUser,
       token: issueToken(user.id, user.role, portal),
+      redirectTo,
     });
   } catch (error) {
     return res.status(500).json({

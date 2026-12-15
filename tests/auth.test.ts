@@ -3,41 +3,71 @@ import request from 'supertest';
 import { app } from '../src/server/app';
 import { SEED_CREDENTIALS, loginAs } from './helpers/auth';
 
-describe('Autentikasi: isolasi peran & tab, tanpa demo/sync', () => {
-  const login = (portal: string, who: 'USER' | 'ADMIN', password?: string) =>
+describe('Autentikasi 1 pintu (/login): RBAC ketat & isolasi sesi 2 tab', () => {
+  const login = (who: 'USER' | 'ADMIN', password?: string) =>
     request(app)
       .post('/api/auth/login')
-      .set('X-Portal', portal)
-      .send({ identifier: SEED_CREDENTIALS[who].nip, password: password ?? SEED_CREDENTIALS[who].password });
+      .send({
+        identifier: SEED_CREDENTIALS[who].nip,
+        password: password ?? SEED_CREDENTIALS[who].password,
+      });
 
-  it('login USER di portal user berhasil dan mengembalikan token', async () => {
-    const res = await login('user', 'USER');
+  it('login 1 pintu USER via NIP berhasil dan mengarahkan ke /portal/user tanpa cookie', async () => {
+    const res = await login('USER');
     expect(res.status).toBe(200);
     expect(res.body.user.role).toBe('USER');
+    expect(res.body.redirectTo).toBe('/portal/user');
     expect(typeof res.body.token).toBe('string');
     expect(res.headers['set-cookie']).toBeUndefined();
   });
 
-  it('login via email juga diterima', async () => {
+  it('login 1 pintu ADMIN via email berhasil dan mengarahkan ke /portal/admin tanpa cookie', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .set('X-Portal', 'admin')
-      .send({ identifier: SEED_CREDENTIALS.ADMIN.email, password: SEED_CREDENTIALS.ADMIN.password });
+      .send({
+        identifier: SEED_CREDENTIALS.ADMIN.email,
+        password: SEED_CREDENTIALS.ADMIN.password,
+      });
     expect(res.status).toBe(200);
     expect(res.body.user.role).toBe('ADMIN');
+    expect(res.body.redirectTo).toBe('/portal/admin');
+    expect(typeof res.body.token).toBe('string');
+    expect(res.headers['set-cookie']).toBeUndefined();
   });
 
-  it('salah peran ditolak: ADMIN di /portal/login & USER di /portal/admin/login', async () => {
-    expect((await login('user', 'ADMIN')).status).toBe(403);
-    expect((await login('admin', 'USER')).status).toBe(403);
+  it('login 1 pintu membaca role asli dari database dan tidak gagal karena header X-Portal berbeda', async () => {
+    const adminRes = await request(app)
+      .post('/api/auth/login')
+      .set('X-Portal', 'user')
+      .send({
+        identifier: SEED_CREDENTIALS.ADMIN.nip,
+        password: SEED_CREDENTIALS.ADMIN.password,
+      });
+    expect(adminRes.status).toBe(200);
+    expect(adminRes.body.user.role).toBe('ADMIN');
+    expect(adminRes.body.redirectTo).toBe('/portal/admin');
+
+    const userRes = await request(app)
+      .post('/api/auth/login')
+      .set('X-Portal', 'admin')
+      .send({
+        identifier: SEED_CREDENTIALS.USER.nip,
+        password: SEED_CREDENTIALS.USER.password,
+      });
+    expect(userRes.status).toBe(200);
+    expect(userRes.body.user.role).toBe('USER');
+    expect(userRes.body.redirectTo).toBe('/portal/user');
   });
 
-  it('password salah, password demo lama, dan portal tidak valid ditolak', async () => {
-    expect((await login('user', 'USER', 'salah')).status).toBe(401);
+  it('password salah, password demo lama, dan kredensial kosong ditolak', async () => {
+    expect((await login('USER', 'salah')).status).toBe(401);
+    expect((await login('ADMIN', 'salah')).status).toBe(401);
     for (const demo of ['password123', 'admin123', 'secret', 'KalibrasiBmkg2025!', 'bmkg2026']) {
-      expect((await login('user', 'USER', demo)).status).toBe(401);
+      expect((await login('USER', demo)).status).toBe(401);
     }
-    expect((await login('lainnya', 'USER')).status).toBe(400);
+    expect(
+      (await request(app).post('/api/auth/login').send({ identifier: '', password: '' })).status
+    ).toBe(400);
   });
 
   it('endpoint demo-switch dan public sync sudah tidak ada', async () => {
@@ -47,7 +77,7 @@ describe('Autentikasi: isolasi peran & tab, tanpa demo/sync', () => {
     ).toBe(404);
   });
 
-  it('API tanpa token = 401; USER tidak bisa mengakses /api/admin (403)', async () => {
+  it('API tanpa token = 401; USER tidak bisa mengakses /api/admin/* (403)', async () => {
     expect((await request(app).get('/api/dashboard')).status).toBe(401);
     const userAgent = request.agent(app);
     await loginAs(userAgent, 'USER');

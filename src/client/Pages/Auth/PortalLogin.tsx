@@ -1,22 +1,15 @@
 import React, { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, ShieldCheck, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { PORTAL_BASE, PortalKind } from '../../context/PortalContext';
+import { PORTAL_BASE, roleToPortal } from '../../context/PortalContext';
 import BmkgLogo from '../../components/BmkgLogo';
 import ThemeToggle from '../../components/ThemeToggle';
 
-interface PortalLoginProps {
-  portal: PortalKind;
-}
-
-export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
-  const { getSessionForPortal, loginPortal } = useAuth();
+export const PortalLogin: React.FC = () => {
+  const { activeSession, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const isAdmin = portal === 'admin';
-  const existingSession = getSessionForPortal(portal);
 
   const [identifier, setIdentifier] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -25,10 +18,11 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const stateFrom = (location.state as { from?: string } | null)?.from;
-  const safeRedirect =
-    stateFrom && stateFrom.startsWith(PORTAL_BASE[portal]) ? stateFrom : PORTAL_BASE[portal];
 
-  if (existingSession) {
+  if (activeSession) {
+    const targetBase = PORTAL_BASE[roleToPortal(activeSession.role)];
+    const safeRedirect =
+      stateFrom && stateFrom.startsWith(targetBase) ? stateFrom : targetBase;
     return <Navigate to={safeRedirect} replace />;
   }
 
@@ -47,7 +41,9 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
 
     setSubmitting(true);
     try {
-      await loginPortal(portal, identifier, password);
+      const { redirectTo } = await login(identifier, password);
+      const safeRedirect =
+        stateFrom && stateFrom.startsWith(redirectTo) ? stateFrom : redirectTo;
       navigate(safeRedirect, { replace: true });
     } catch (err) {
       setErrorMessage(
@@ -70,7 +66,7 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
         <div className="w-full max-w-[430px] space-y-5">
           <section
             className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-900/5 dark:shadow-black/40 p-7 sm:p-8 space-y-6"
-            data-purpose={isAdmin ? 'admin-login-card' : 'user-login-card'}
+            data-purpose="unified-login-card"
           >
             {/* Header Branding */}
             <header className="text-center space-y-3">
@@ -82,22 +78,11 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
               </div>
 
               <div className="space-y-1.5">
-                {isAdmin && (
-                  <div className="flex justify-center">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-slate-100 dark:bg-indigo-500/15 text-slate-700 dark:text-indigo-300 border border-slate-300 dark:border-indigo-500/30">
-                      <ShieldCheck className="w-3 h-3" />
-                      ADMINISTRATOR
-                    </span>
-                  </div>
-                )}
-
                 <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                   Sistem Pra-Survei Lapangan
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  {isAdmin
-                    ? 'Portal Verifikasi & Pengelolaan Sistem'
-                    : 'Masuk ke Portal Petugas Survei'}
+                  Masuk menggunakan NIP atau email kedinasan
                 </p>
               </div>
             </header>
@@ -186,19 +171,9 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({ portal }) => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 disabled:opacity-60 disabled:cursor-not-allowed ${
-                    isAdmin
-                      ? 'bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white shadow-md shadow-slate-900/15 dark:shadow-indigo-950/40 focus-visible:ring-slate-900 dark:focus-visible:ring-indigo-500'
-                      : 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 dark:shadow-indigo-950/40 focus-visible:ring-indigo-600'
-                  }`}
+                  className="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 disabled:opacity-60 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 dark:shadow-indigo-950/40 focus-visible:ring-indigo-600"
                 >
-                  <span>
-                    {submitting
-                      ? 'Memverifikasi...'
-                      : isAdmin
-                      ? 'Masuk ke Panel Admin'
-                      : 'Masuk'}
-                  </span>
+                  <span>{submitting ? 'Memverifikasi...' : 'Masuk'}</span>
                   {!submitting && <ArrowRight className="w-4 h-4" />}
                 </button>
               </div>
