@@ -100,7 +100,56 @@ app.post('/api/auth/logout', logout);
 
 // Guard global: seluruh API selain health & auth wajib login; /api/admin/* wajib ADMIN
 app.use('/api/admin', requireRole('ADMIN'));
-app.use(['/api/dashboard', '/api/stations', '/api/surveys', '/api/catalog'], requireAuth);
+app.use(['/api/dashboard', '/api/stations', '/api/surveys', '/api/catalog', '/api/wilayah'], requireAuth);
+
+// Proxy ringan (cached) ke wilayah.id untuk Kecamatan & Desa (mendukung 38 provinsi Kemendagri tanpa CORS)
+const wilayahCache = new Map<string, Array<{ code: string; name: string }>>();
+async function fetchWilayahChildren(
+  level: 'districts' | 'villages',
+  parentCode: string
+): Promise<{ items: Array<{ code: string; name: string }>; offline: boolean }> {
+  const cacheKey = `${level}:${parentCode}`;
+  const cached = wilayahCache.get(cacheKey);
+  if (cached) return { items: cached, offline: false };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const resp = await fetch(`https://wilayah.id/api/${level}/${parentCode}.json`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const json = (await resp.json()) as { data?: Array<{ code: string; name: string }> };
+    const items = Array.isArray(json.data)
+      ? json.data.map((d) => ({ code: String(d.code), name: String(d.name) }))
+      : [];
+    if (items.length > 0) wilayahCache.set(cacheKey, items);
+    return { items, offline: false };
+  } catch {
+    return { items: [], offline: true };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+app.get('/api/wilayah/districts/:regencyCode', async (req: Request, res: Response) => {
+  const code = String(req.params.regencyCode || '').trim();
+  if (!/^\d{2}\.\d{2}$/.test(code)) {
+    return res.status(400).json({ error: 'Kode Kabupaten/Kota tidak valid.', items: [] });
+  }
+  const result = await fetchWilayahChildren('districts', code);
+  return res.status(200).json(result);
+});
+
+app.get('/api/wilayah/villages/:districtCode', async (req: Request, res: Response) => {
+  const code = String(req.params.districtCode || '').trim();
+  if (!/^\d{2}\.\d{2}\.\d{2}$/.test(code)) {
+    return res.status(400).json({ error: 'Kode Kecamatan tidak valid.', items: [] });
+  }
+  const result = await fetchWilayahChildren('villages', code);
+  return res.status(200).json(result);
+});
 
 // Fase F1 - Dashboard Data Route
 app.get('/api/dashboard', getDashboardData);
