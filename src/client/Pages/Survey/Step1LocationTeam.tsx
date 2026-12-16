@@ -641,13 +641,13 @@ export const Step1LocationTeam: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col text-sm antialiased transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col text-sm antialiased transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <SurveyWizardHeader
           currentStep={1}
           survey={survey}
@@ -667,7 +667,7 @@ export const Step1LocationTeam: React.FC = () => {
         )}
 
         <div
-          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-8"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-6"
           data-purpose="survey-step-1-form"
         >
           {/* SECTION 1: Identitas Survei, Divisi & 3 Kartu Matra */}
@@ -1283,9 +1283,9 @@ export const Step1LocationTeam: React.FC = () => {
                 </div>
               </div>
 
-              <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto shadow-xs">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
                     <tr>
                       <th className="px-4 py-3 w-12 text-center">No</th>
                       <th className="px-4 py-3">Nama Anggota</th>

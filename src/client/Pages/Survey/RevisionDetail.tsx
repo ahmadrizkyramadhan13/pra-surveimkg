@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { AlertTriangle, RefreshCw, Upload, Wrench } from 'lucide-react';
 import { Link, useNavigate } from '../../portal/portalRouter';
 import { useSidebar } from '../../context/SidebarContext';
 import NavbarCanto from '../../components/NavbarCanto';
@@ -121,8 +122,8 @@ export const RevisionDetail: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased text-[13px] transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased text-[13px] transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
@@ -167,31 +168,20 @@ export const RevisionDetail: React.FC = () => {
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                     {surveyCode}
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                    METEOROLOGI &amp; KLIMATOLOGI
-                  </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                    Layar 7 — Status &amp; Perbaikan Revisi
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                    {survey?.division || 'METEOROLOGI'}
                   </span>
                 </div>
-                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                   {survey?.title || '-'}
                 </h2>
               </div>
 
-              <div className="inline-flex items-center px-4 py-2 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 shadow-sm shrink-0">
-                <span className="relative flex h-3 w-3 mr-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500" />
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 shrink-0">
+                <span className="inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                  Perlu Revisi
                 </span>
-                <div>
-                  <div className="text-[9px] uppercase tracking-wider font-extrabold text-rose-500 dark:text-rose-400 leading-none">
-                    STATUS TIKET
-                  </div>
-                  <div className="text-xs font-black text-rose-700 dark:text-rose-300 tracking-tight mt-0.5">
-                    PERLU REVISI (NEEDS_REVISION)
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -214,8 +204,8 @@ export const RevisionDetail: React.FC = () => {
             data-purpose="admin-revision-callout"
           >
             <div className="flex items-start space-x-4">
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0 text-lg shadow-sm">
-                ⚠️
+              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4" />
               </div>
               <div className="flex-1 space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
@@ -400,12 +390,13 @@ export const RevisionDetail: React.FC = () => {
                             setTargetUploadType('BMN_EXIT_PERMIT');
                             fileInputRef.current?.click();
                           }}
-                          className="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors"
                         >
+                          <Upload className="w-3.5 h-3.5" />
                           <span>
                             {uploadingDoc === 'BMN_EXIT_PERMIT'
                               ? 'Mengunggah...'
-                              : '📄 Unggah Ulang Berkas Scan PDF'}
+                              : 'Unggah Ulang Berkas Scan PDF'}
                           </span>
                         </button>
                       </div>
@@ -461,9 +452,10 @@ export const RevisionDetail: React.FC = () => {
                 <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
                   <Link
                     to={`/surveys/${surveyCode}/step3`}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors shadow-sm"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors"
                   >
-                    <span>🔧 Tinjau / Ganti Unit Alat (Buka Langkah 3)</span>
+                    <Wrench className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                    <span>Tinjau / Ganti Unit Alat (Langkah 3)</span>
                   </Link>
                 </div>
               </div>
@@ -499,12 +491,13 @@ export const RevisionDetail: React.FC = () => {
                   type="button"
                   disabled={submitting}
                   onClick={handleResubmitToAdmin}
-                  className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors"
                 >
+                  <RefreshCw className="w-3.5 h-3.5" />
                   <span>
                     {submitting
                       ? 'Mengajukan Ulang...'
-                      : '🔄 Ajukan Ulang Verifikasi ke Admin (WAITING_ADMIN_VERIFY)'}
+                      : 'Ajukan Ulang Verifikasi ke Admin'}
                   </span>
                 </button>
               </div>

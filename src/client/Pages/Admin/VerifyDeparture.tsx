@@ -290,13 +290,13 @@ export const VerifyDeparture: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
         {/* Status Banner if ticket is NOT WAITING_ADMIN_VERIFY */}
         {survey && !isWaitingVerify && (
           <section className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
@@ -517,7 +517,7 @@ export const VerifyDeparture: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Panel 1: Pemeriksaan Dokumen Surat (2 Wajib + 2 Opsional)
+                Pemeriksaan Dokumen Surat (2 Wajib + 2 Opsional)
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Cukup <strong>2 surat WAJIB</strong> (Slot 1 &amp; 2) yang harus dicentang{' '}
@@ -665,7 +665,7 @@ export const VerifyDeparture: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Panel 2: Pemeriksaan Peralatan — Fokus Aset Alat Utama Ber-Nomor BMN
+                Pemeriksaan Peralatan — Fokus Aset Alat Utama Ber-Nomor BMN
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Fokus verifikasi Admin pada aset Alat Utama yang memiliki Nomor BMN resmi (
@@ -689,7 +689,7 @@ export const VerifyDeparture: React.FC = () => {
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[10px] uppercase font-semibold tracking-wider">
+                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold">
                     <th className="py-2.5 px-3">Nomor BMN (Fokus Aset)</th>
                     <th className="py-2.5 px-3">Kode Unit</th>
                     <th className="py-2.5 px-3">Nama Instrumen &amp; Matra</th>
@@ -791,7 +791,7 @@ export const VerifyDeparture: React.FC = () => {
         >
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Panel 3: Keputusan Akhir Verifikasi Keberangkatan
+              Keputusan Akhir Verifikasi Keberangkatan
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Persetujuan akan mengubah Alat Utama ke DIPINJAM, memotong stok Set Alat Pendukung,

@@ -317,13 +317,13 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto space-y-8">
+      <main className="flex-1 py-5 px-4 sm:px-6 max-w-[1400px] w-full mx-auto space-y-5">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
           <Link
@@ -433,7 +433,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                    Bagian 1: Verifikasi Laporan Pengembalian Alat &amp; Penutupan Siklus Survei
+                    Verifikasi Laporan Pengembalian Alat &amp; Penutupan Siklus Survei
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Admin tidak perlu menguji ulang alat; cukup verifikasi laporan pengembalian dari
@@ -486,7 +486,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
             </div>
 
             {/* Pratinjau Dampak Pembaruan Inventaris */}
-            <div className="bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-indigo-50/70 dark:from-indigo-500/10 dark:via-slate-800/60 dark:to-indigo-500/10 p-4 rounded-xl border border-indigo-200 dark:border-indigo-500/30 space-y-3">
+            <div className="bg-indigo-50/50 dark:bg-indigo-500/10 p-4 rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-300 font-bold text-xs">
                   <span>Pratinjau Dampak Pembaruan Inventaris</span>
@@ -828,7 +828,7 @@ export const ConfirmReturnAndCatalog: React.FC = () => {
               </div>
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Bagian 2: Katalog Master Peralatan &amp; Kontrol Stok Gudang
+                  Katalog Master Peralatan &amp; Kontrol Stok Gudang
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Pembaruan data inventaris pusat, unggah foto alat, nomor BMN opsional, dan pemeliharaan kuota stok

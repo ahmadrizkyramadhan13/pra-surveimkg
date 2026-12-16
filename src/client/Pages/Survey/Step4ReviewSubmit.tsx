@@ -101,13 +101,13 @@ export const Step4ReviewSubmit: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <SurveyWizardHeader currentStep={4} survey={survey} surveyCode={surveyCode} />
 
         {errorMsg && (
@@ -283,9 +283,9 @@ export const Step4ReviewSubmit: React.FC = () => {
                 <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block mb-2">
                   KOMPOSISI PERSONEL TIM ({(survey?.teamMembers?.length || 0) + 1} Orang)
                 </span>
-                <div className="p-2.5 rounded-xl bg-blue-50/60 dark:bg-indigo-500/15 border border-blue-100 dark:border-indigo-500/30 flex items-center justify-between mb-2">
+                <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/30 flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-blue-600 dark:bg-indigo-600 text-white font-semibold text-xs flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-indigo-600 text-white font-semibold text-xs flex items-center justify-center shrink-0">
                       KT
                     </div>
                     <div>
@@ -297,8 +297,8 @@ export const Step4ReviewSubmit: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 bg-blue-600 dark:bg-indigo-600 text-white text-[10px] font-bold rounded">
-                    KETUA TIM
+                  <span className="px-2 py-0.5 bg-indigo-600 text-white text-[10px] font-semibold rounded-full">
+                    Ketua Tim
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -441,10 +441,10 @@ export const Step4ReviewSubmit: React.FC = () => {
           className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm"
           data-purpose="equipment-test-results-table"
         >
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                Card 3: Rekapitulasi Hasil Uji Alat Siap Berangkat
+                Rekapitulasi Hasil Uji Alat Siap Berangkat
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Daftar Alat Utama (termasuk No. BMN &amp; tanggal uji fungsi) dan Paket Set Alat
@@ -464,13 +464,13 @@ export const Step4ReviewSubmit: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-semibold text-[10px] tracking-wider">
-                  <th className="py-3 px-4 w-12 text-center">NO</th>
-                  <th className="py-3 px-4">KODE, NAMA &amp; NO. BMN</th>
-                  <th className="py-3 px-4">MATRA / KATEGORI</th>
-                  <th className="py-3 px-4">TGL UJI &amp; KETERANGAN</th>
-                  <th className="py-3 px-4 text-center">STATUS UJI</th>
-                  <th className="py-3 px-4 text-center">QTY</th>
+                <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                  <th className="py-3 px-4 w-12 text-center">No</th>
+                  <th className="py-3 px-4">Kode, Nama &amp; No. BMN</th>
+                  <th className="py-3 px-4">Matra / Kategori</th>
+                  <th className="py-3 px-4">Tgl Uji &amp; Keterangan</th>
+                  <th className="py-3 px-4 text-center">Status Uji</th>
+                  <th className="py-3 px-4 text-center">Qty</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">

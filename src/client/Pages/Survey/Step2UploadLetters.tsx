@@ -184,13 +184,13 @@ export const Step2UploadLetters: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <SurveyWizardHeader currentStep={2} survey={survey} surveyCode={surveyCode} />
 
         {/* Helper Banner */}
@@ -214,9 +214,8 @@ export const Step2UploadLetters: React.FC = () => {
               (wajib untuk melanjutkan ke Langkah 3 dan mengajukan ke Admin), sedangkan Slot 3 &amp; 4 bersifat{' '}
               <strong>OPSIONAL</strong> (khusus kegiatan eksternal / kerja sama).{' '}
               <strong className="text-indigo-700 dark:text-indigo-300">
-                Langkah 3 baru dapat dibuka setelah kedua dokumen Wajib terunggah; Anda tetap bebas menyimpan draf kapan saja
-              </strong>{' '}
-              .
+                Langkah 3 baru dapat dibuka setelah kedua dokumen Wajib terunggah; Anda tetap bebas menyimpan draf kapan saja.
+              </strong>
             </p>
           </div>
         </section>
@@ -234,15 +233,15 @@ export const Step2UploadLetters: React.FC = () => {
 
         {/* Progress Banner */}
         <section
-          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 sm:p-5"
           data-purpose="progress-banner"
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 tracking-wider uppercase">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 Progres Kelengkapan Dokumen
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 tabular-nums">
                 <span
                   className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
                     mandatoryDocsCount === 2
@@ -275,10 +274,10 @@ export const Step2UploadLetters: React.FC = () => {
             return (
               <article
                 key={slot.docType}
-                className={`bg-white dark:bg-slate-900 rounded-2xl border shadow-sm p-6 hover:shadow-md transition-shadow ${
+                className={`bg-white dark:bg-slate-900 rounded-2xl border shadow-xs p-4 sm:p-5 transition-colors ${
                   slot.required
                     ? 'border-slate-200 dark:border-slate-800'
-                    : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-900/70'
+                    : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/70'
                 }`}
               >
                 <input

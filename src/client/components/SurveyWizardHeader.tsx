@@ -95,13 +95,13 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
         </div>
 
         <div className="flex items-center flex-wrap gap-2 shrink-0 md:pt-1">
-          <div className="inline-flex items-center flex-wrap gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              STATUS TIKET:
+          <div className="inline-flex items-center flex-wrap gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              Status Tiket
             </span>
             <StatusBadge status={effectiveStatus} plannedDeparture={survey?.plannedDeparture} compact />
             {activeCode && (
-              <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+              <span className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap tabular-nums">
                 {activeCode}
               </span>
             )}
@@ -111,7 +111,7 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
 
       {/* Stepper Lingkaran Seragam (4 Tahap) */}
       <section
-        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 shadow-xs"
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs"
         data-purpose="survey-progress-stepper"
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-0">
@@ -155,11 +155,11 @@ export const SurveyWizardHeader: React.FC<SurveyWizardHeaderProps> = ({
 
                   {/* Uniform Circular Node */}
                   <div
-                    className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all ${
+                    className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold tabular-nums shrink-0 transition-colors ${
                       isCompleted
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-emerald-600 text-white'
                         : isActive
-                        ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-500/25 shadow-sm'
+                        ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-500/25'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
                     }`}
                   >

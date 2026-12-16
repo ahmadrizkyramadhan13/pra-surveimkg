@@ -278,14 +278,14 @@ export const Step3EquipmentTest: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col text-sm transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col text-sm transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
       <main
-        className="flex-1 p-6 sm:p-8 max-w-7xl w-full mx-auto space-y-6"
+        className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5"
         data-purpose="survey-step-container"
       >
         <SurveyWizardHeader
@@ -325,7 +325,7 @@ export const Step3EquipmentTest: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 dark:bg-slate-800/70 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 bg-slate-50/80 dark:bg-slate-800/70 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700/80 tabular-nums">
             <div className="text-center px-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Total Item
@@ -528,7 +528,7 @@ export const Step3EquipmentTest: React.FC = () => {
           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-a-primary-equipment"
         >
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800/70 dark:to-slate-900">
+          <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
             <div>
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
@@ -755,7 +755,7 @@ export const Step3EquipmentTest: React.FC = () => {
           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
           data-purpose="table-b-supporting-equipment"
         >
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800/70 dark:to-slate-900">
+          <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
             <div>
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">

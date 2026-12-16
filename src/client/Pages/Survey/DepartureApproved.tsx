@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { PackageCheck, Printer } from 'lucide-react';
 import { Link } from '../../portal/portalRouter';
 import { usePortal } from '../../context/PortalContext';
 import { useSidebar } from '../../context/SidebarContext';
@@ -37,30 +38,30 @@ export const DepartureApproved: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
         {/* Header Card */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <Link to="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold">
                 Beranda Survei
               </Link>
               <span>›</span>
-              <span>Layar 9 — Bukti Verifikasi Keberangkatan</span>
+              <span>Bukti Verifikasi Keberangkatan</span>
               <span>›</span>
               <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
                 {surveyCode}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              STATUS TIKET: {survey?.status || 'ON_SURVEY'} (Sedang Survei di Lapangan)
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              {survey?.status || 'ON_SURVEY'} · Sedang Survei di Lapangan
             </span>
           </div>
 
@@ -80,16 +81,18 @@ export const DepartureApproved: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <Link
                 to={`/surveys/${surveyCode}/print-checklist`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-xs transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold shadow-xs transition-colors"
               >
-                <span>🖨️ Cetak Ceklis A4</span>
+                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <span>Cetak Ceklis A4</span>
               </Link>
               {!isAdminPortal && (
                 <Link
                   to={`/portal/user/surveys/${surveyCode}/return-checklist`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors"
                 >
-                  <span>📦 Menuju Ceklis Pengembalian Alat →</span>
+                  <PackageCheck className="w-3.5 h-3.5" />
+                  <span>Ceklis Pengembalian Alat →</span>
                 </Link>
               )}
             </div>

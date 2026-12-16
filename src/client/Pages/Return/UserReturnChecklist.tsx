@@ -215,14 +215,14 @@ export const UserReturnChecklist: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased text-[13px] transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased text-[13px] transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       } print:pl-0`}
     >
       <NavbarCanto />
 
       <main
-        className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 py-6 space-y-6 pb-20"
+        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 pb-16"
         data-purpose="survey-detail-container"
       >
         {/* Header Card & Breadcrumbs */}
@@ -246,8 +246,8 @@ export const UserReturnChecklist: React.FC = () => {
             </nav>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="font-bold text-[11px] tracking-wider uppercase text-amber-700 dark:text-amber-300 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
+              <span className="font-semibold text-[11px] text-amber-700 dark:text-amber-300 whitespace-nowrap">
                 Ceklis Pengembalian Lapangan
               </span>
             </div>
@@ -596,7 +596,7 @@ export const UserReturnChecklist: React.FC = () => {
                 <span className="w-6 h-6 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold font-mono">
                   3
                 </span>
-                3. Ceklis Pengembalian Alat Pendukung
+                Ceklis Pengembalian Alat Pendukung
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Dicek per kuantitas Set. Pastikan seluruh perkakas yang dibawa terdistribusi ke

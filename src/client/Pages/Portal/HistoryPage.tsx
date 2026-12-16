@@ -78,16 +78,16 @@ export const HistoryPage: React.FC = () => {
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+      className={`bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-[padding] duration-200 ease-out ${
+        isSidebarOpen ? 'lg:pl-60' : 'lg:pl-0'
       }`}
     >
       <NavbarCanto searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       <main className="flex-1 min-w-0">
-        <div className="p-6 xl:p-8 space-y-5 max-w-7xl w-full mx-auto">
+        <div className="p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
           <section className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Histori Survei
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
@@ -95,7 +95,7 @@ export const HistoryPage: React.FC = () => {
                 Selesai.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold tabular-nums">
               {items.length} Tiket
             </span>
           </section>
@@ -131,7 +131,7 @@ export const HistoryPage: React.FC = () => {
           ) : (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto shadow-sm">
               <table className="w-full text-left text-xs" data-purpose="history-table">
-                <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+                <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
                   <tr>
                     <th className="px-4 py-3">Kode Tiket</th>
                     <th className="px-4 py-3">Kegiatan</th>
